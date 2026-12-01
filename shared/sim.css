@@ -331,9 +331,9 @@ svg { max-width: 100%; }
 .meter { text-align: center; }
 .meter .control-label { margin: 0; }
 .meter-svg { display: block; width: 100%; max-width: 15.75rem; height: auto; margin: 0 auto; }
-.meter-track, .meter-fill { fill: none; stroke-width: 18; }
-.meter-track { stroke: var(--blue-dark); }
-.meter-fill { stroke: var(--light); stroke-dasharray: 0 101; }
+/* המסלול שקט, והערך בולט. לצהוב יש קו מתאר כהה, כי על רקע בהיר הוא כמעט לא נראה */
+.meter-track { fill: none; stroke: var(--line); stroke-width: 18; }
+.meter-fill { fill: var(--light); stroke: var(--warn); stroke-width: 2; stroke-linejoin: round; }
 .meter-ticks line { stroke: var(--text-2); stroke-width: 2; }
 .meter-ticks text {
   font-family: var(--font-head);
@@ -378,6 +378,7 @@ svg { max-width: 100%; }
   margin-top: var(--sp-3);
 }
 .measurements-tools p { margin: 0; }
+.measurements-tools .measurements-note { flex-basis: 100%; min-height: 1.6em; color: var(--text-2); font-size: var(--fs-small); }
 .marker { width: 20px; height: 20px; flex: none; vertical-align: middle; overflow: visible; }
 .marker-shape { stroke-linejoin: round; stroke-linecap: round; }
 
@@ -457,11 +458,15 @@ html.has-pseudo-full { overflow: hidden; }
   }
 }
 
-/* ===== 10. מצב הטמעה (?embed=1) ===== */
+/* ===== 10. מצב הטמעה =====
+   ?embed=1          רק ההדמיה
+   ?embed=1&data=1   ההדמיה, "רשמו מדידה", הטבלה והגרף */
 .is-embed body { background: var(--surface); }
 .is-embed .page { max-width: none; padding: 0; }
-.is-embed :is(.skip-link, .site-head, .sim-head, .data, .findings, .teacher-link, .sim-record) { display: none; }
-.is-embed .sim { border: 0; border-radius: 0; }
+.is-embed :is(.skip-link, .site-head, .sim-head, .findings, .teacher-link) { display: none; }
+.is-embed:not(.has-data) :is(.data, .sim-record) { display: none; }
+.is-embed :is(.sim, .data) { border: 0; border-radius: 0; }
+.is-embed .data { margin-top: 0; border-top: 1px solid var(--line); }
 .is-embed .sim-main { row-gap: var(--sp-3); }
 
 /* ===== 11. צמצום תנועה ===== */

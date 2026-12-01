@@ -9,11 +9,18 @@
 // =========================================================
 
 const CX = 120, CY = 112, R = 78;
+const HALF = 9; // חצי מהעובי של הקשת
 
 export function createMeter(host, { label, max = 100, step = 20 }) {
   const point = (v, radius) => {
     const a = Math.PI * (1 - v / max);
     return [CX + radius * Math.cos(a), CY - radius * Math.sin(a)].map((n) => n.toFixed(1));
+  };
+  // החלק הצהוב: מ-0 ועד v. זו צורה סגורה, כדי שיהיה לה קו מתאר מכל הצדדים
+  const band = (v) => {
+    const outer = R + HALF;
+    const inner = R - HALF;
+    return `M${point(0, outer)} A${outer} ${outer} 0 0 1 ${point(v, outer)} L${point(v, inner)} A${inner} ${inner} 0 0 0 ${point(0, inner)}Z`;
   };
   const arc = `M${CX - R} ${CY} A${R} ${R} 0 0 1 ${CX + R} ${CY}`;
 
@@ -32,7 +39,7 @@ export function createMeter(host, { label, max = 100, step = 20 }) {
     <p class="control-label"></p>
     <svg class="meter-svg" viewBox="-6 -4 252 126" aria-hidden="true" focusable="false">
       <path class="meter-track" d="${arc}"/>
-      <path class="meter-fill" d="${arc}" pathLength="100"/>
+      <path class="meter-fill"/>
       <g class="meter-ticks">${ticks}</g>
       <line class="meter-needle" x1="${CX}" y1="${CY}" x2="${CX}" y2="${CY}"/>
       <circle class="meter-hub" cx="${CX}" cy="${CY}" r="7"/>
@@ -56,7 +63,7 @@ export function createMeter(host, { label, max = 100, step = 20 }) {
     const [x, y] = point(v, R - 16);
     needle.setAttribute("x2", x);
     needle.setAttribute("y2", y);
-    fill.style.strokeDasharray = `${(v / max) * 100} 101`;
+    fill.setAttribute("d", v > 0 ? band(v) : "");
     const text = String(Math.round(v));
     if (num.textContent !== text) num.textContent = text;
   }

@@ -145,6 +145,8 @@ const chart = createChart($("chart"), {
   seriesOf,
 });
 const table = createMeasurements($("table"), {
+  title: "המחולל",
+  storageKey: "generator", // שונה בכל הדמיה
   caption: "המדידות שלי",
   columns: [
     { key: "speed", label: "מהירות" },

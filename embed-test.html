@@ -8,16 +8,28 @@
   <link rel="stylesheet" href="shared/tokens.css">
   <link rel="stylesheet" href="shared/sim.css">
   <style>
-    iframe { display: block; width: 100%; height: 640px; border: 1px solid var(--line-strong); }
-    /* בהטמעה צרה ההדמיה מסודרת בטור, ולכן היא גבוהה יותר */
-    @media (max-width: 900px) { iframe { height: 1000px; } }
+    iframe { display: block; width: 100%; margin-bottom: var(--sp-6); border: 1px solid var(--line-strong); }
+    /* אותם גבהים שמומלצים בהערות למורה */
+    #with-data { height: 1280px; }
+    #sim-only { height: 680px; }
+    @media (max-width: 900px) {
+      #with-data { height: 2000px; }
+      #sim-only { height: 950px; }
+    }
   </style>
 </head>
 <body>
   <main class="page">
     <h1>בדיקת הטמעה</h1>
-    <p>כך נראית הדמיה בתוך אתר אחר. צריכה להופיע רק ההדמיה, בלי כותרת, טבלה או שאלות. בדקו גם את כפתור המסך המלא.</p>
-    <iframe src="sims/generator/index.html?embed=1" title="הדמיית המחולל" allow="fullscreen"></iframe>
+    <p>כך נראית הדמיה בתוך אתר אחר, בשני מצבים. בשניהם אין כותרת ואין שאלות. בדקו בכל אחד גם את כפתור המסך המלא.</p>
+
+    <h2>עם מדידות</h2>
+    <p>צריכים להופיע ההדמיה, הכפתור "רשמו מדידה", הטבלה והגרף. בדקו גם את "העתקת הטבלה".</p>
+    <iframe id="with-data" src="sims/generator/index.html?embed=1&amp;data=1" title="הדמיית המחולל עם מדידות" allow="fullscreen; clipboard-write"></iframe>
+
+    <h2>בלי מדידות</h2>
+    <p>צריכה להופיע רק ההדמיה.</p>
+    <iframe id="sim-only" src="sims/generator/index.html?embed=1" title="הדמיית המחולל" allow="fullscreen"></iframe>
   </main>
 </body>
 </html>

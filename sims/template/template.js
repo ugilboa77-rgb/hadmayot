@@ -75,6 +75,8 @@ const chart = createChart($("chart"), {
   seriesOf,
 });
 const table = createMeasurements($("table"), {
+  title: "שם ההדמיה",
+  storageKey: "template", // שונה בכל הדמיה
   caption: "המדידות שלי",
   columns: [
     { key: "a", label: "א׳" },

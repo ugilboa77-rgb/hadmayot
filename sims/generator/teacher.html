@@ -10,7 +10,8 @@
   <script type="module">
     import { setupCopy } from "../../shared/kit/copy.js";
     const $ = (id) => document.getElementById(id);
-    setupCopy($("copy"), $("embed-code"), $("copy-status"));
+    setupCopy($("copy-data"), $("embed-data"), $("copy-data-status"));
+    setupCopy($("copy-sim"), $("embed-sim"), $("copy-sim-status"));
   </script>
 </head>
 <body>
@@ -91,20 +92,39 @@
     <p class="fill-in">מקום ריק. אודי ימלא.</p>
 
     <h2>איך מטמיעים את ההדמיה</h2>
-    <p><strong>הקוד יעבוד רק אחרי שהאתר יפורסם ב-GitHub Pages.</strong></p>
+    <p><strong>הקודים יעבדו רק אחרי שהאתר יפורסם ב-GitHub Pages.</strong></p>
     <ol>
-      <li>לוחצים על "העתקת הקוד".</li>
+      <li>בוחרים קוד אחד ולוחצים על כפתור ההעתקה שמתחתיו.</li>
       <li>מדביקים במקום שמיועד לקוד הטמעה. ב-Google Sites פותחים את אפשרות ההטמעה, עוברים ללשונית של הקוד ומדביקים שם.</li>
-      <li>מרחיבים את המסגרת אם צריך, ובודקים שההדמיה ומסך מלא עובדים. אם האתר חוסם מסך מלא, ההדמיה תמלא את המסגרת שלה.</li>
+      <li>מתאימים את גודל המסגרת, ובודקים שההדמיה, העתקת הטבלה ומסך מלא עובדים. אם האתר חוסם מסך מלא, ההדמיה תמלא את המסגרת שלה.</li>
     </ol>
-    <label class="control-label" for="embed-code">קוד להטמעה</label>
-    <textarea class="code-box" id="embed-code" dir="ltr" rows="5" readonly spellcheck="false">&lt;iframe src="https://ugilboa77-rgb.github.io/hadmayot/sims/generator/index.html?embed=1" title="הדמיית המחולל" width="100%" height="680" style="border:0" allow="fullscreen"&gt;&lt;/iframe&gt;</textarea>
+
+    <h3>עם מדידות (מומלץ לעבודת חקר)</h3>
+    <p>ההדמיה, הכפתור "רשמו מדידה", הטבלה והגרף.</p>
+    <p><strong>גובה מומלץ:</strong> 1280 במסגרת רחבה, או 2000 במסגרת צרה (ברוחב של בערך 780). הגובה מספיק ל-9 מדידות. אם יש יותר, או בטלפון, גוללים בתוך המסגרת.</p>
+    <label class="control-label" for="embed-data">קוד להטמעה עם מדידות</label>
+    <textarea class="code-box" id="embed-data" dir="ltr" rows="5" readonly spellcheck="false">&lt;iframe src="https://ugilboa77-rgb.github.io/hadmayot/sims/generator/index.html?embed=1&amp;amp;data=1" title="הדמיית המחולל עם מדידות" width="100%" height="1280" style="border:0" allow="fullscreen; clipboard-write"&gt;&lt;/iframe&gt;</textarea>
     <div class="copy-row">
-      <button type="button" class="btn btn-primary" id="copy">העתקת הקוד</button>
-      <p id="copy-status" role="status"></p>
+      <button type="button" class="btn btn-primary" id="copy-data">העתקת הקוד עם המדידות</button>
+      <p id="copy-data-status" role="status"></p>
     </div>
-    <p>הגובה 680 מתאים למסגרת רחבה. במסגרת צרה הפקדים יורדים מתחת לציור. כדי שלא יהיה צורך לגלול בתוך המסגרת, אפשר לשנות את 680 ל-950.</p>
-    <p>בהדמיה מוטמעת אין טבלת מדידות וגרף. כדי להשתמש בהם, שלחו לתלמידים קישור לעמוד המלא.</p>
+
+    <h3>בלי מדידות (מתאים להדגמה)</h3>
+    <p>רק ההדמיה, בלי טבלה וגרף.</p>
+    <p><strong>גובה מומלץ:</strong> 680 במסגרת רחבה, או 950 במסגרת צרה.</p>
+    <label class="control-label" for="embed-sim">קוד להטמעה בלי מדידות</label>
+    <textarea class="code-box" id="embed-sim" dir="ltr" rows="5" readonly spellcheck="false">&lt;iframe src="https://ugilboa77-rgb.github.io/hadmayot/sims/generator/index.html?embed=1" title="הדמיית המחולל" width="100%" height="680" style="border:0" allow="fullscreen"&gt;&lt;/iframe&gt;</textarea>
+    <div class="copy-row">
+      <button type="button" class="btn btn-primary" id="copy-sim">העתקת הקוד בלי המדידות</button>
+      <p id="copy-sim-status" role="status"></p>
+    </div>
+
+    <h2>המדידות של התלמידים</h2>
+    <ul>
+      <li><strong>העתקה למסמך:</strong> מתחת לטבלה יש כפתור "העתקת הטבלה". התלמידים לוחצים עליו ומדביקים את הטבלה במסמך שלהם. עמודת הסימן לא מועתקת.</li>
+      <li><strong>רענון:</strong> המדידות נשארות אחרי רענון של העמוד. בדרך כלל הן נמחקות כשסוגרים את הלשונית, אבל דפדפן שמשחזר לשוניות יכול לשחזר גם אותן. במחשב משותף כדאי ללחוץ על "ניקוי הכול" בסוף העבודה.</li>
+      <li><strong>אם הדפדפן חוסם שמירה:</strong> ההדמיה עובדת כרגיל, אבל המדידות יימחקו ברענון. זה יכול לקרות גם בהדמיה מוטמעת.</li>
+    </ul>
   </main>
 </body>
 </html>

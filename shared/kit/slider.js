@@ -1,5 +1,7 @@
 // =========================================================
 // slider.js – מחוון עם מספר גלוי ותוויות קצה צמודות לפס
+// הערכים עולים משמאל לימין, כמו במד ובגרף. חץ ימינה מגביר.
+// הכותרת והתוויות עצמן בעברית, מימין לשמאל.
 //   const speed = createSlider(host, {
 //     label: "מהירות סיבוב", min: 0, max: 10, value: 0,
 //     startLabel: "עומד", endLabel: "מהר מאוד", onInput: (v) => …
@@ -19,8 +21,8 @@ export function createSlider(host, { label, min = 0, max = 10, step = 1, value =
       <label class="control-label" for="${id}"></label>
       <output class="slider-value" for="${id}" aria-live="off"></output>
     </div>
-    <input type="range" id="${id}" min="${min}" max="${max}" step="${step}">
-    <div class="slider-ends" aria-hidden="true"><span></span><span></span></div>`;
+    <input type="range" dir="ltr" id="${id}" min="${min}" max="${max}" step="${step}">
+    <div class="slider-ends" dir="ltr" aria-hidden="true"><span dir="rtl"></span><span dir="rtl"></span></div>`;
   const input = box.querySelector("input");
   const out = box.querySelector("output");
   const [start, end] = box.querySelectorAll(".slider-ends span");
