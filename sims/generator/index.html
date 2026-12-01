@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>המחולל | מאגר ההדמיות</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="../../shared/tokens.css">
+  <link rel="stylesheet" href="../../shared/sim.css">
+  <link rel="stylesheet" href="generator.css">
+  <script src="../../shared/kit/embed.js"></script>
+  <script type="module" src="generator.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#sim">דילוג להדמיה</a>
+
+  <header class="site-head">
+    <div class="site-head-in">
+      <!-- בשלב 5, כשיהיה קטלוג, זה יהפוך לקישור אליו -->
+      <p class="brand">
+        <svg viewBox="0 0 32 24" aria-hidden="true" focusable="false">
+          <path d="M4 20A12 12 0 0 1 28 20" fill="none" stroke="#FFCF4A" stroke-width="4"/>
+          <path d="M16 20L21 12" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+        </svg>
+        <span>מאגר ההדמיות</span>
+      </p>
+    </div>
+  </header>
+
+  <main class="page">
+    <!-- 1. כותרת, שכבה ונושא   2. שאלת חקר -->
+    <div class="sim-head">
+      <div class="sim-title">
+        <h1>המחולל</h1>
+        <p class="sim-meta">כיתה ו׳. נושא: הפקת חשמל</p>
+      </div>
+      <p class="question">מה משפיע על כמות החשמל שמחולל מייצר?</p>
+    </div>
+
+    <!-- 3. ההדמיה -->
+    <section class="sim" id="sim" tabindex="-1" aria-label="הדמיית המחולל" aria-describedby="sim-desc">
+      <p class="visually-hidden" id="sim-desc">מחולל פתוח: מגנט נמצא בין שני סלילים, והסלילים מחוברים לנורה. למגנט יש קוטב צפון, שמסומן באות צ, וקוטב דרום, שמסומן באות ד. אפשר לשנות את מהירות הסיבוב, את חוזק המגנט, את מספר הליפופים ומה מסתובב, ולבדוק מה קורה לנורה ולמד החשמל.</p>
+      <div class="sim-bar">
+        <p class="sim-hint" id="hint"></p>
+        <button type="button" class="btn" id="reset"></button>
+        <button type="button" class="btn" id="full"></button>
+      </div>
+      <div class="sim-main">
+        <div class="sim-stage">
+          <svg id="drawing" viewBox="0 0 640 370" aria-hidden="true" focusable="false">
+            <defs>
+              <radialGradient id="glow-fill">
+                <stop offset="0.35" stop-color="#FFCF4A" stop-opacity="0.95"/>
+                <stop offset="1" stop-color="#FFCF4A" stop-opacity="0"/>
+              </radialGradient>
+            </defs>
+
+            <!-- הנורה -->
+            <circle id="glow" class="gen-glow" cx="515" cy="140" r="108" fill="url(#glow-fill)"/>
+            <g id="rays" class="gen-rays">
+              <path d="M515 64V46M569 86L582 73M461 86L448 73M591 140H609M439 140H421"/>
+            </g>
+            <circle class="gen-glass" cx="515" cy="140" r="62"/>
+            <circle id="light" class="gen-light" cx="515" cy="140" r="59"/>
+            <path id="filament" class="gen-filament" d="M501 198V152L508 136L515 152L522 136L529 152V198"/>
+            <rect class="gen-base" x="490" y="196" width="50" height="44" rx="6"/>
+            <text class="gen-label" x="515" y="304">נורה</text>
+
+            <!-- כל המחולל מצויר סביב המרכז שלו, בנקודה 0,0 -->
+            <g transform="translate(196 185)">
+              <circle class="gen-body" r="178"/>
+              <!-- שתי טבעות מגע. כך החיבור לנורה נשמר גם כשהסליל מסתובב -->
+              <circle class="gen-ring" r="178"/>
+              <circle class="gen-ring" r="170"/>
+            </g>
+
+            <!-- חוטים מטבעות המגע לנורה. החוט התחתון עובר מעל הטבעת החיצונית בלי לגעת בה -->
+            <path class="gen-gap" d="M353 262H361"/>
+            <g class="gen-wire">
+              <path d="M342 83H402V216H490"/>
+              <path d="M348 262H562V216H540"/>
+            </g>
+            <g id="flow" class="gen-flow">
+              <path d="M342 83H402V216H490"/>
+              <path d="M540 216H562V262H348"/>
+            </g>
+
+            <g transform="translate(196 185)">
+              <g id="coils">
+                <!-- חוט שמחבר בין הסלילים, וחוט מכל סליל לטבעת שלו -->
+                <path class="gen-lead" d="M90 60A108 108 0 0 1 -90 60"/>
+                <path class="gen-lead" d="M-144 -58L-156 -67"/>
+                <path class="gen-gap gen-gap-in" d="M153 -64.5L160 -68"/>
+                <path class="gen-lead" d="M144 -58L164 -70"/>
+                <g id="coil-right" transform="translate(118 0)"></g>
+                <g id="coil-left" transform="translate(-118 0)"></g>
+                <g transform="translate(118 0)"><g data-upright><g class="gen-tag"><rect x="-28" y="-15" width="56" height="30" rx="5"/><text y="7">סליל</text></g></g></g>
+                <g transform="translate(-118 0)"><g data-upright><g class="gen-tag"><rect x="-28" y="-15" width="56" height="30" rx="5"/><text y="7">סליל</text></g></g></g>
+                <!-- חץ במצב צמצום תנועה, כשהסליל מסתובב -->
+                <path id="arrow-coil" class="gen-arrow" d="M26 -148A150 150 0 0 1 112 -100M94 -101L113 -98L112 -117"/>
+              </g>
+              <text id="magnet-label" class="gen-label" y="-114">מגנט</text>
+              <g id="magnet">
+                <rect id="pole-n" class="gen-north" x="-75" width="75"/>
+                <rect id="pole-s" class="gen-south" x="0" width="75"/>
+                <g transform="translate(-44 0)"><text class="gen-pole" y="9" data-upright>צ</text></g>
+                <g transform="translate(44 0)"><text class="gen-pole" y="9" data-upright>ד</text></g>
+                <circle class="gen-axle" r="9"/>
+              </g>
+              <!-- חץ במצב צמצום תנועה, כשהמגנט מסתובב -->
+              <path id="arrow-magnet" class="gen-arrow" d="M16 -96A97 97 0 0 1 71 -66M54 -69L72 -64L73 -82"/>
+              <!-- המגעים שמחברים את הטבעות לחוטים. הם לא מסתובבים -->
+              <rect class="gen-brush" x="140" y="-109" width="13" height="14" rx="2"/>
+              <rect class="gen-brush" x="145" y="70" width="11" height="14" rx="2"/>
+              <!-- אזור הגרירה -->
+              <circle id="grab" class="gen-grab" r="182"/>
+            </g>
+          </svg>
+        </div>
+        <div class="sim-primary" id="primary"></div>
+        <div class="sim-readings" id="readings"></div>
+        <div class="sim-choices" id="choices"></div>
+        <div class="sim-record">
+          <button type="button" class="btn btn-primary" id="record">רשמו מדידה</button>
+          <p class="record-status" id="record-status"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. טבלת מדידות וגרף -->
+    <section class="data" aria-labelledby="data-title">
+      <h2 id="data-title">המדידות שלי</h2>
+      <div class="data-grid">
+        <div id="table"></div>
+        <div id="chart"></div>
+      </div>
+    </section>
+
+    <!-- 5. מה גיליתם? (בלי תשובות) -->
+    <section class="findings" aria-labelledby="findings-title">
+      <h2 id="findings-title">מה גיליתם?</h2>
+      <ul>
+        <li>מה קורה למד כשמסובבים מהר יותר?</li>
+        <li>מה משנה מגנט חזק יותר? ומספר ליפופים גדול יותר?</li>
+        <li>האם משנה אם מסתובב המגנט או הסליל?</li>
+      </ul>
+    </section>
+
+    <!-- 6. הערות למורה -->
+    <p class="teacher-link"><a href="teacher.html">הערות למורה</a></p>
+  </main>
+</body>
+</html>

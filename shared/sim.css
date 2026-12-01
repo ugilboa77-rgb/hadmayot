@@ -134,6 +134,24 @@ svg { max-width: 100%; }
 @media (min-width: 901px) and (min-height: 600px) {
   .data-grid .chart { position: sticky; top: var(--sp-4); }
 }
+.page-text li { margin-bottom: var(--sp-1); }
+.code-box {
+  display: block;
+  width: 100%;
+  padding: var(--sp-3);
+  border: 2px solid var(--line-strong);
+  border-radius: var(--radius-s);
+  background: var(--surface);
+  color: var(--text);
+  font-family: Consolas, "Courier New", monospace;
+  font-size: var(--fs-small);
+  line-height: 1.5;
+  text-align: left;
+  resize: vertical;
+}
+.copy-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2) var(--sp-4); margin: var(--sp-3) 0; }
+.copy-row p { margin: 0; }
+
 @media (max-width: 900px) {
   .data-grid { grid-template-columns: minmax(0, 1fr); }
 }
@@ -174,11 +192,13 @@ svg { max-width: 100%; }
 }
 .sim-bar {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: flex-end;
   gap: var(--sp-2);
   margin-bottom: var(--sp-3);
 }
+.sim-hint { margin: 0; margin-inline-end: auto; color: var(--text-2); }
 /* הסדר ב-HTML הוא גם סדר המעבר במקלדת:
    ציור, מחוון ראשי, מד, בחירות, רישום מדידה */
 .sim-main {
@@ -427,6 +447,14 @@ html.has-pseudo-full { overflow: hidden; }
   .sim.is-full .sim-main { height: calc(100% - var(--tap) - var(--sp-3)); min-height: 34rem; }
   .sim.is-full .sim-stage { position: relative; }
   .sim.is-full .sim-stage > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+}
+/* במסך גדול (הקרנה) גם המד והפקדים גדלים, כדי שיראו אותם מסוף הכיתה */
+@media (min-width: 1500px) and (min-height: 850px) {
+  .sim.is-full :is(.sim-bar, .sim-readings, .sim-choices, .sim-primary, .sim-record) { zoom: 1.4; }
+  .sim.is-full .sim-main {
+    grid-template-columns: minmax(0, 1fr) 28rem;
+    height: calc(100% - 1.4 * (var(--tap) + var(--sp-3)));
+  }
 }
 
 /* ===== 10. מצב הטמעה (?embed=1) ===== */

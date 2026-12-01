@@ -1,0 +1,63 @@
+/* =========================================================
+   generator.css – ציור המחולל
+   העיצוב של העמוד ושל הפקדים נמצא ב-shared/sim.css
+   ========================================================= */
+
+/* ----- גוף המחולל, טבעות וחוטים ----- */
+.gen-body { fill: #fff; }
+.gen-ring { fill: none; stroke: #B8692E; stroke-width: 4; }
+.gen-wire path, .gen-lead { fill: none; stroke: var(--copper); stroke-width: 6; stroke-linejoin: round; }
+.gen-gap { fill: none; stroke: var(--blue-pale); stroke-width: 14; }
+.gen-gap-in { stroke: #fff; stroke-width: 12; }
+.gen-brush { fill: var(--blue-dark); }
+.gen-flow { opacity: 0; }
+.gen-flow path {
+  fill: none;
+  stroke: var(--light);
+  stroke-width: 4;
+  stroke-dasharray: 4 16;
+  stroke-linecap: round;
+}
+
+/* ----- סלילים ----- */
+.gen-core { fill: #8C99AD; }
+.gen-wind rect { fill: #B8692E; stroke: #7A3C12; stroke-width: 1.5; }
+.gen-tag rect { fill: #fff; stroke: #7A3C12; stroke-width: 1.5; }
+
+/* ----- מגנט. הקטבים מסומנים בצבע וגם באות ----- */
+.gen-north { fill: #B3261E; }
+.gen-south { fill: var(--blue-grid); }
+.gen-axle { fill: #E6EDF7; stroke: var(--text); stroke-width: 3; }
+
+/* ----- טקסט בציור ----- */
+.gen-label, .gen-tag text, .gen-pole { font-family: var(--font-head); text-anchor: middle; }
+.gen-label { font-size: 24px; font-weight: 600; fill: var(--blue-dark); }
+.gen-tag text { font-size: 21px; font-weight: 600; fill: var(--blue-dark); }
+.gen-pole { font-size: 27px; font-weight: 700; fill: #fff; }
+
+/* ----- נורה ----- */
+.gen-glass { fill: #fff; stroke: var(--text-2); stroke-width: 3; }
+.gen-light { fill: var(--light); opacity: 0; }
+.gen-glow, .gen-rays { opacity: 0; }
+.gen-rays path { fill: none; stroke: #C98A00; stroke-width: 5; stroke-linecap: round; }
+.gen-filament { fill: none; stroke: #6B7A91; stroke-width: 3.5; stroke-linejoin: round; }
+.gen-filament.is-on { stroke: var(--warn); }
+.gen-base { fill: var(--text-2); }
+
+/* ----- חצי סיבוב וגרירה ----- */
+.gen-arrow {
+  display: none;
+  fill: none;
+  stroke: var(--blue-grid);
+  stroke-width: 5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.gen-grab { fill: transparent; cursor: grab; }
+.is-dragging .gen-grab { cursor: grabbing; }
+
+/* במסך צר הציור קטן, ולכן הטקסט בתוכו גדול יותר */
+@container sim (max-width: 35rem) {
+  .gen-label { font-size: 32px; }
+  .gen-tag { transform: scale(1.22); }
+}
