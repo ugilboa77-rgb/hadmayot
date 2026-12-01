@@ -1,0 +1,92 @@
+/* =========================================================
+   tokens.css – צבעים, גופנים וגדלים של מאגר ההדמיות
+   כל הצבעים מוגדרים כאן פעם אחת. שאר הקבצים משתמשים בשמות.
+   הבסיס זהה ללומדה "מסע החשמל", כדי ששני האתרים ייראו כמו משפחה.
+   ========================================================= */
+
+/* ----- גופנים (שמורים בתוך האתר, בלי חיבור לאינטרנט) ----- */
+@font-face {
+  font-family: "Rubik";
+  src: url("fonts/Rubik-Variable.ttf") format("truetype");
+  font-weight: 300 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Assistant";
+  src: url("fonts/Assistant-Variable.ttf") format("truetype");
+  font-weight: 200 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: light;       /* ערכה בהירה בלבד (מקרן בכיתה) */
+
+  /* ----- צבעים ----- */
+  --blue-grid: #1D3A66;      /* כחול – צבע ראשי */
+  --blue-dark: #12284A;      /* כחול כהה יותר */
+  --blue-pale: #EEF3FA;      /* כחול בהיר מאוד – משטחים */
+  --copper: #A5561F;         /* נחושת – הדגשה ומסגרת מיקוד */
+  --copper-light: #F3E3D6;   /* נחושת בהיר */
+  --light: #FFCF4A;          /* צהוב אור – רק למה שמאיר או מודד */
+  --bg: #F6F8FB;             /* רקע */
+  --surface: #FFFFFF;        /* כרטיסים */
+  --text: #16233A;           /* טקסט */
+  --text-2: #4A5870;         /* טקסט משני */
+  --line: #D9E0EA;           /* קווים עדינים */
+  --line-strong: #74839A;    /* מסגרת של פקדים (ניגודיות 3:1 ומעלה) */
+  --success: #1F7A4D;        /* הצלחה */
+  --warn: #9A5B00;           /* אזהרה עדינה */
+  --danger: #8A2A1A;         /* מחיקה */
+
+  /* ----- צבעי הסדרות בגרף -----
+     נבחרו בחישוב: כל שני צבעים נבדלים זה מזה גם בעיוורון צבעים,
+     ולכולם ניגודיות 3:1 ומעלה על לבן. לכל צבע יש גם סימן (kit/markers.js).
+     לא להחליף צבע בלי לבדוק שוב את כל הזוגות. */
+  --series-1: #4830C0;
+  --series-2: #C03000;
+  --series-3: #1890D8;
+  --series-4: #900078;
+  --series-5: #909000;
+  --series-6: #F018A8;
+  --series-7: #007848;
+  --series-8: #D87878;
+  --series-9: #A800F0;
+
+  /* ----- גופנים ----- */
+  --font-head: "Rubik", "Assistant", Arial, sans-serif;
+  --font-body: "Assistant", "Rubik", Arial, sans-serif;
+
+  /* ----- גדלי טקסט ----- */
+  --fs-body: 1.125rem;       /* 18px – טקסט גוף */
+  --fs-small: 1rem;          /* 16px – רק לתוויות ולשורות עזר קצרות */
+  --fs-h2: 1.5rem;
+  --fs-h1: 1.25rem;          /* שם ההדמיה. השאלה גדולה ממנו בכוונה */
+  --fs-question: clamp(1.5rem, 1.1rem + 1.6vw, 2.25rem);
+  --lh-body: 1.6;
+  --lh-head: 1.25;
+
+  /* ----- ריווחים ----- */
+  --sp-1: 0.25rem;
+  --sp-2: 0.5rem;
+  --sp-3: 0.75rem;
+  --sp-4: 1rem;
+  --sp-5: 1.5rem;
+  --sp-6: 2rem;
+  --sp-7: 3rem;
+
+  /* ----- צורות ----- */
+  --radius-s: 6px;
+  --radius-m: 12px;
+
+  /* ----- נגישות ----- */
+  --tap: 44px;               /* גודל מינימלי לאזור לחיצה */
+  --focus-ring: 3px solid var(--copper);
+  --focus-offset: 3px;
+
+  /* ----- פריסה ----- */
+  --text-max: 46rem;
+  --page-max: 72rem;
+}

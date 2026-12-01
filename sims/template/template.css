@@ -1,0 +1,14 @@
+/* הציור לדוגמה של עמוד התבנית. בכל הדמיה חדשה מחליפים את הקובץ הזה. */
+.demo-wheel { fill: #fff; stroke: var(--blue-grid); stroke-width: 8; }
+.demo-spokes { fill: none; stroke: var(--line-strong); stroke-width: 5; }
+.demo-dot { fill: var(--copper); }
+.demo-hub { fill: var(--blue-grid); }
+.demo-arrow { display: none; }
+.demo-arrow path { fill: none; stroke: var(--copper); stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; }
+.demo-text {
+  font-family: var(--font-head);
+  font-size: 24px;
+  font-weight: 500;
+  fill: var(--text-2);
+  text-anchor: middle;
+}

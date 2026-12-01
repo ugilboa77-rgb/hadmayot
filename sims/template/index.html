@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>עמוד תבנית | מאגר ההדמיות</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="../../shared/tokens.css">
+  <link rel="stylesheet" href="../../shared/sim.css">
+  <link rel="stylesheet" href="template.css">
+  <script src="../../shared/kit/embed.js"></script>
+  <script type="module" src="template.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#sim">דילוג להדמיה</a>
+
+  <header class="site-head">
+    <div class="site-head-in">
+      <!-- בשלב 5, כשיהיה קטלוג, זה יהפוך לקישור אליו -->
+      <p class="brand">
+        <svg viewBox="0 0 32 24" aria-hidden="true" focusable="false">
+          <path d="M4 20A12 12 0 0 1 28 20" fill="none" stroke="#FFCF4A" stroke-width="4"/>
+          <path d="M16 20L21 12" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+        </svg>
+        <span>מאגר ההדמיות</span>
+      </p>
+    </div>
+  </header>
+
+  <main class="page">
+    <!-- 1. כותרת, שכבה ונושא   2. שאלת חקר -->
+    <div class="sim-head">
+      <div class="sim-title">
+        <h1>שם ההדמיה</h1>
+        <p class="sim-meta">כיתה: השכבה. נושא: הנושא</p>
+      </div>
+      <p class="question">כאן תופיע שאלת חקר אחת וקצרה?</p>
+    </div>
+
+    <!-- 3. ההדמיה -->
+    <section class="sim" id="sim" tabindex="-1" aria-label="ההדמיה" aria-describedby="sim-desc">
+      <p class="visually-hidden" id="sim-desc">כאן יופיע תיאור מילולי של ההדמיה. בעמוד התבנית יש גלגל לדוגמה. משתנה א׳ קובע כמה מהר הוא מסתובב, ומד מציג מספר לדוגמה.</p>
+      <div class="sim-bar">
+        <button type="button" class="btn" id="reset"></button>
+        <button type="button" class="btn" id="full"></button>
+      </div>
+      <div class="sim-main">
+        <div class="sim-stage">
+          <svg viewBox="0 0 640 370" aria-hidden="true" focusable="false">
+            <g id="wheel">
+              <circle class="demo-wheel" cx="320" cy="165" r="110"/>
+              <path class="demo-spokes" d="M320 55V275M210 165H430"/>
+              <circle class="demo-dot" cx="320" cy="85" r="13"/>
+              <circle class="demo-hub" cx="320" cy="165" r="14"/>
+            </g>
+            <!-- חץ קבוע שמחליף את הסיבוב במצב צמצום תנועה -->
+            <g id="arrow" class="demo-arrow">
+              <path d="M410 40A154 154 0 0 1 474 165M460 150L474 168L489 151"/>
+            </g>
+            <text class="demo-text" x="320" y="335">כאן יבוא הציור של ההדמיה</text>
+          </svg>
+        </div>
+        <div class="sim-primary" id="primary"></div>
+        <div class="sim-readings" id="readings"></div>
+        <div class="sim-choices" id="choices"></div>
+        <div class="sim-record">
+          <button type="button" class="btn btn-primary" id="record">רשמו מדידה</button>
+          <p class="record-status" id="record-status"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. טבלת מדידות וגרף -->
+    <section class="data" aria-labelledby="data-title">
+      <h2 id="data-title">המדידות שלי</h2>
+      <div class="data-grid">
+        <div id="table"></div>
+        <div id="chart"></div>
+      </div>
+    </section>
+
+    <!-- 5. מה גיליתם? (2–3 שאלות, בלי תשובות) -->
+    <section class="findings" aria-labelledby="findings-title">
+      <h2 id="findings-title">מה גיליתם?</h2>
+      <ul>
+        <li>כאן תופיע שאלה מכוונת ראשונה?</li>
+        <li>כאן תופיע שאלה מכוונת שנייה?</li>
+      </ul>
+    </section>
+
+    <!-- 6. הערות למורה -->
+    <p class="teacher-link"><a href="teacher.html">הערות למורה</a></p>
+  </main>
+</body>
+</html>

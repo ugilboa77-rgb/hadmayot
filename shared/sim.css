@@ -1,0 +1,447 @@
+/* =========================================================
+   sim.css – עיצוב משותף לכל ההדמיות
+   1. בסיס   2. עמוד   3. כפתורים   4. ההדמיה   5. פקדים
+   6. מד     7. טבלה   8. גרף       9. מסך מלא  10. הטמעה
+   11. צמצום תנועה
+   ציור של הדמיה מסוימת מעוצב בתיקייה שלה, לא כאן.
+   ========================================================= */
+
+/* ===== 1. בסיס ===== */
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  text-align: start;
+  overflow-wrap: break-word;
+}
+em, i, cite, address { font-style: normal; } /* בעברית אין הטיה */
+h1, h2, h3 {
+  margin: 0 0 var(--sp-3);
+  font-family: var(--font-head);
+  line-height: var(--lh-head);
+  color: var(--blue-dark);
+}
+h1 { font-size: var(--fs-h1); font-weight: 600; }
+h2 { font-size: var(--fs-h2); font-weight: 600; }
+h3 { font-size: 1.25rem; font-weight: 600; }
+p { margin: 0 0 var(--sp-4); }
+a { color: var(--blue-grid); text-underline-offset: 3px; }
+a:hover { color: var(--copper); }
+svg { max-width: 100%; }
+[hidden] { display: none !important; }
+
+:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
+  border-radius: var(--radius-s);
+}
+.visually-hidden {
+  position: absolute !important;
+  width: 1px; height: 1px;
+  padding: 0; margin: -1px;
+  overflow: hidden; clip-path: inset(50%);
+  white-space: nowrap; border: 0;
+}
+.skip-link {
+  position: absolute;
+  inset-inline-start: var(--sp-4);
+  top: -100px;
+  z-index: 100;
+  padding: var(--sp-2) var(--sp-4);
+  border-radius: var(--radius-s);
+  background: var(--blue-dark);
+  color: #fff;
+}
+.skip-link:focus { top: var(--sp-2); color: #fff; }
+.icon { width: 1.25em; height: 1.25em; flex: none; }
+
+/* ===== 2. עמוד ===== */
+.site-head { background: var(--blue-dark); color: #fff; }
+.site-head-in {
+  max-width: var(--page-max);
+  margin: 0 auto;
+  padding: var(--sp-2) var(--sp-4);
+}
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  margin: 0;
+  font-family: var(--font-head);
+  font-weight: 600;
+}
+.brand svg { width: 2rem; height: 1.5rem; flex: none; }
+.site-head a.brand { min-height: var(--tap); color: #fff; text-decoration: none; }
+.site-head :focus-visible { outline-color: var(--light); }
+
+.page {
+  max-width: var(--page-max);
+  margin: 0 auto;
+  padding: var(--sp-4) var(--sp-4) var(--sp-7);
+}
+.page-text { max-width: calc(var(--text-max) + 2 * var(--sp-4)); }
+.page-text h1 { font-size: var(--fs-question); font-weight: 700; }
+.page-text h2 { margin-top: var(--sp-5); }
+
+.sim-head { margin-bottom: var(--sp-4); }
+.sim-title { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--sp-4); }
+.sim-title h1, .sim-title p { margin: 0; }
+.sim-meta { color: var(--text-2); }
+.question {
+  max-width: 30em;
+  margin: var(--sp-1) 0 0;
+  font-family: var(--font-head);
+  font-size: var(--fs-question);
+  font-weight: 700;
+  line-height: var(--lh-head);
+  color: var(--blue-grid);
+  text-wrap: balance;
+}
+
+/* רקע לבן: צבעי הסימנים נבדקו מולו */
+.data {
+  margin-top: var(--sp-5);
+  padding: var(--sp-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-m);
+  background: var(--surface);
+}
+.data-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--sp-5) var(--sp-6);
+  align-items: start;
+}
+.findings { max-width: var(--text-max); margin-top: var(--sp-6); }
+.findings ul { margin: 0; padding-inline-start: 1.4em; }
+.findings li { margin-bottom: var(--sp-2); }
+.findings li::marker { color: var(--copper); }
+.teacher-link { margin: var(--sp-6) 0 0; padding-top: var(--sp-3); border-top: 1px solid var(--line); }
+.teacher-link a, .back-link { display: inline-flex; align-items: center; min-height: var(--tap); }
+.fill-in {
+  padding: var(--sp-3) var(--sp-4);
+  border: 2px dashed var(--line-strong);
+  border-radius: var(--radius-s);
+  color: var(--text-2);
+}
+
+/* הגרף נשאר מול העיניים גם כשהטבלה ארוכה */
+@media (min-width: 901px) and (min-height: 600px) {
+  .data-grid .chart { position: sticky; top: var(--sp-4); }
+}
+@media (max-width: 900px) {
+  .data-grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* ===== 3. כפתורים ===== */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-2);
+  min-width: var(--tap);
+  min-height: var(--tap);
+  padding: var(--sp-1) var(--sp-4);
+  border: 2px solid var(--blue-grid);
+  border-radius: var(--radius-s);
+  background: var(--surface);
+  color: var(--blue-grid);
+  font-family: var(--font-head);
+  font-size: var(--fs-small);
+  font-weight: 500;
+  line-height: 1.2;
+  cursor: pointer;
+}
+.btn:hover { background: var(--blue-pale); }
+.btn-primary { background: var(--blue-grid); color: #fff; font-size: var(--fs-body); }
+.btn-primary:hover { background: var(--blue-dark); }
+.btn-danger { border-color: var(--danger); color: var(--danger); }
+.btn-danger:hover { background: #FBEDEA; }
+.btn-icon { padding: 0; border-color: transparent; background: transparent; }
+
+/* ===== 4. ההדמיה ===== */
+.sim {
+  container: sim / inline-size;
+  padding: var(--sp-3) var(--sp-4) var(--sp-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-m);
+  background: var(--surface);
+}
+.sim-bar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--sp-2);
+  margin-bottom: var(--sp-3);
+}
+/* הסדר ב-HTML הוא גם סדר המעבר במקלדת:
+   ציור, מחוון ראשי, מד, בחירות, רישום מדידה */
+.sim-main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 20rem;
+  grid-template-rows: auto 1fr auto;
+  grid-template-areas:
+    "stage   readings"
+    "stage   choices"
+    "primary record";
+  gap: var(--sp-3) var(--sp-5);
+}
+.sim-stage {
+  grid-area: stage;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 0;
+  border-radius: var(--radius-s);
+  background: var(--blue-pale);
+}
+.sim-stage > svg { display: block; width: 100%; height: auto; max-height: 100%; }
+.sim-primary { grid-area: primary; }
+.sim-readings { grid-area: readings; }
+.sim-choices { grid-area: choices; display: grid; gap: var(--sp-3); align-content: start; }
+.sim-record { grid-area: record; display: grid; align-content: center; gap: var(--sp-1); }
+.record-status { min-height: 1.6em; margin: 0; color: var(--text-2); font-size: var(--fs-small); text-align: center; }
+
+@container sim (max-width: 56rem) {
+  .sim-main {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    grid-template-rows: none;
+    grid-template-areas:
+      "stage    stage"
+      "primary  primary"
+      "readings choices"
+      "record   choices";
+  }
+}
+@container sim (max-width: 35rem) {
+  .sim-main {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "stage" "primary" "readings" "choices" "record";
+  }
+}
+
+/* ===== 5. פקדים ===== */
+.control { min-width: 0; margin: 0; padding: 0; border: 0; }
+.control-label {
+  display: block;
+  margin: 0 0 var(--sp-1);
+  padding: 0;
+  font-family: var(--font-head);
+  font-size: var(--fs-body);
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--blue-dark);
+}
+
+/* מחוון: השם והמספר למעלה, תוויות הקצה צמודות לפס */
+.slider-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--sp-3); }
+.slider-head .control-label { margin: 0; }
+.slider-value {
+  font-family: var(--font-head);
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--blue-dark);
+  font-variant-numeric: tabular-nums;
+}
+.slider input {
+  display: block;
+  width: 100%;
+  height: var(--tap);
+  margin: 0;
+  accent-color: var(--copper);
+  cursor: pointer;
+}
+/* מסגרת המיקוד מקיפה את כל המחוון, כדי שלא תעבור על הפס או על התוויות */
+@supports selector(:has(a)) {
+  .slider input:focus-visible { outline: none; }
+  .slider:has(input:focus-visible) { outline: var(--focus-ring); outline-offset: 4px; border-radius: var(--radius-s); }
+}
+.slider-ends {
+  display: flex;
+  justify-content: space-between;
+  margin-top: -0.625rem;
+  color: var(--text-2);
+  font-size: var(--fs-small);
+  line-height: 1.4;
+  pointer-events: none; /* לא חוסם את אזור הלחיצה של המחוון */
+}
+
+/* בורר: תמיד שורה אחת ברוחב מלא, כל הכפתורים באותו רוחב */
+.seg { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+.seg label { position: relative; display: block; }
+.seg input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.seg span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--tap);
+  padding: 0 var(--sp-1);
+  border: 2px solid var(--line-strong);
+  background: var(--surface);
+  font-family: var(--font-head);
+  font-size: var(--fs-small);
+  font-weight: 500;
+  line-height: 1.2;
+  color: var(--blue-dark);
+  text-align: center;
+}
+.seg label + label span { border-inline-start-width: 0; }
+.seg label:first-child span { border-start-start-radius: var(--radius-s); border-end-start-radius: var(--radius-s); }
+.seg label:last-child span { border-start-end-radius: var(--radius-s); border-end-end-radius: var(--radius-s); }
+.seg label:hover span { background: var(--blue-pale); }
+.seg input:checked + span { background: var(--blue-grid); border-color: var(--blue-grid); color: #fff; }
+.seg input:checked + span::before { content: "✓"; margin-inline-end: 0.35em; }
+.seg input:focus-visible + span { position: relative; z-index: 1; outline: var(--focus-ring); outline-offset: 2px; }
+
+/* ===== 6. מד ===== */
+.meter { text-align: center; }
+.meter .control-label { margin: 0; }
+.meter-svg { display: block; width: 100%; max-width: 15.75rem; height: auto; margin: 0 auto; }
+.meter-track, .meter-fill { fill: none; stroke-width: 18; }
+.meter-track { stroke: var(--blue-dark); }
+.meter-fill { stroke: var(--light); stroke-dasharray: 0 101; }
+.meter-ticks line { stroke: var(--text-2); stroke-width: 2; }
+.meter-ticks text {
+  font-family: var(--font-head);
+  font-size: 14px;
+  font-weight: 500;
+  fill: var(--text-2);
+  text-anchor: middle;
+  direction: ltr;
+}
+.meter-needle { stroke: var(--copper); stroke-width: 4; stroke-linecap: round; }
+.meter-hub { fill: var(--copper); }
+.meter-value { margin: 0; font-family: var(--font-head); line-height: 1.1; color: var(--blue-dark); }
+.meter-num { font-size: 2.25rem; font-weight: 700; }
+.meter-of { color: var(--text-2); font-size: var(--fs-small); }
+
+/* ===== 7. טבלת מדידות ===== */
+.measurements { container: measurements / inline-size; }
+.measurements table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.measurements th, .measurements td {
+  padding: var(--sp-1) var(--sp-2);
+  border-bottom: 1px solid var(--line);
+  font-size: 1.0625rem;
+  text-align: start;
+}
+.measurements thead th {
+  border-bottom: 2px solid var(--blue-grid);
+  font-family: var(--font-head);
+  font-size: var(--fs-small);
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--blue-dark);
+  vertical-align: bottom;
+}
+.measurements .cell-result { font-weight: 700; }
+.measurements .cell-action { width: var(--tap); padding: 0; }
+.measurements-empty { padding: var(--sp-4) 0; border-block: 1px solid var(--line); color: var(--text-2); }
+.measurements-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2);
+  margin-top: var(--sp-3);
+}
+.measurements-tools p { margin: 0; }
+.marker { width: 20px; height: 20px; flex: none; vertical-align: middle; overflow: visible; }
+.marker-shape { stroke-linejoin: round; stroke-linecap: round; }
+
+/* במקום צר כל מדידה הופכת לכרטיס, כדי שלא תהיה גלילה לרוחב */
+@container measurements (max-width: 30rem) {
+  .measurements table, .measurements tbody { display: block; }
+  .measurements thead {
+    position: absolute;
+    width: 1px; height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .measurements tbody tr {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 var(--sp-3);
+    padding: var(--sp-3) 0;
+    padding-inline-end: var(--tap);
+    border-bottom: 1px solid var(--line-strong);
+  }
+  .measurements tbody th, .measurements tbody td {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--sp-2);
+    padding: 2px 0;
+    border: 0;
+  }
+  .measurements tbody [data-label]::before { content: attr(data-label) ":"; color: var(--text-2); font-weight: 400; }
+  .measurements tbody .cell-action { position: absolute; top: var(--sp-2); inset-inline-end: 0; }
+}
+
+/* ===== 8. גרף ===== */
+.chart-plot { position: relative; border-radius: var(--radius-s); background: var(--surface); }
+.chart-svg { display: block; width: 100%; height: auto; touch-action: pan-y; }
+.chart-grid line { stroke: var(--line); stroke-width: 1; }
+.chart-grid .chart-axis { stroke: var(--line-strong); }
+.chart-svg text { font-family: var(--font-head); font-size: 14px; fill: var(--text-2); }
+.chart-num { direction: ltr; }
+.chart-svg .chart-title { font-size: 15px; font-weight: 500; fill: var(--text); text-anchor: middle; direction: rtl; }
+.chart-active { fill: none; stroke: var(--blue-dark); stroke-width: 2; }
+.chart-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-1) var(--sp-4);
+  margin: var(--sp-2) 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--fs-small);
+}
+.chart-legend li { display: inline-flex; align-items: center; gap: var(--sp-2); }
+.chart-readout { min-height: 3.2em; margin: var(--sp-2) 0 0; color: var(--text-2); font-size: var(--fs-small); }
+
+/* ===== 9. מסך מלא ===== */
+.sim.is-full {
+  width: 100%;
+  height: 100%;
+  overflow: auto;
+  border: 0;
+  border-radius: 0;
+  padding: var(--sp-3) var(--sp-5) var(--sp-4);
+}
+.sim.is-pseudo-full { position: fixed; inset: 0; z-index: 1000; }
+html.has-pseudo-full { overflow: hidden; }
+/* הציור ממלא את הגובה שנשאר, בלי לגלול */
+@media (min-width: 1000px) and (min-height: 600px) {
+  .sim.is-full .sim-main { height: calc(100% - var(--tap) - var(--sp-3)); min-height: 34rem; }
+  .sim.is-full .sim-stage { position: relative; }
+  .sim.is-full .sim-stage > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+}
+
+/* ===== 10. מצב הטמעה (?embed=1) ===== */
+.is-embed body { background: var(--surface); }
+.is-embed .page { max-width: none; padding: 0; }
+.is-embed :is(.skip-link, .site-head, .sim-head, .data, .findings, .teacher-link, .sim-record) { display: none; }
+.is-embed .sim { border: 0; border-radius: 0; }
+.is-embed .sim-main { row-gap: var(--sp-3); }
+
+/* ===== 11. צמצום תנועה ===== */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
