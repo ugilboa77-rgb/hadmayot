@@ -86,7 +86,7 @@
               <path d="M540 216H562V262H348"/>
             </g>
 
-            <g transform="translate(196 185)">
+            <g id="center" transform="translate(196 185)">
               <g id="coils">
                 <!-- חוט שמחבר בין הסלילים, וחוט מכל סליל לטבעת שלו -->
                 <path class="gen-lead" d="M90 60A108 108 0 0 1 -90 60"/>
@@ -115,8 +115,14 @@
               <!-- המגעים שמחברים את הטבעות לחוטים. הם לא מסתובבים -->
               <rect class="gen-brush" x="140" y="-109" width="13" height="14" rx="2"/>
               <rect class="gen-brush" x="145" y="70" width="11" height="14" rx="2"/>
-              <!-- אזור הגרירה -->
-              <circle id="grab" class="gen-grab" r="182"/>
+              <!-- אזור הגרירה: רק סביב החלק שמסתובב. ממקומות אחרים בציור אפשר לגלול -->
+              <g id="grab" class="gen-grab">
+                <circle id="grab-magnet" r="90"/>
+                <g id="grab-coils">
+                  <rect x="72" y="-72" width="94" height="144" rx="8"/>
+                  <rect x="-166" y="-72" width="94" height="144" rx="8"/>
+                </g>
+              </g>
             </g>
           </svg>
         </div>

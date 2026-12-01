@@ -118,6 +118,9 @@ function drawParts() {
 
   // התווית "מגנט" תמיד ליד המגנט, במקום שהחלק המסתובב לא מגיע אליו
   $("magnet-label").setAttribute("y", spin.value === "magnet" ? -114 : -46);
+  // גוררים רק את החלק שמסתובב
+  $("grab-magnet").style.display = spin.value === "magnet" ? "" : "none";
+  $("grab-coils").style.display = spin.value === "coil" ? "" : "none";
   $("hint").textContent = `סובבו את ${SPIN_NAMES[spin.value]} בגרירה או בעזרת המחוון.`;
 }
 
@@ -182,18 +185,19 @@ $("record").addEventListener("click", () => {
 });
 
 // ----- גרירה בעכבר או באצבע. החלופה בלי גרירה היא המחוון -----
-const drawing = $("drawing");
 const grab = $("grab");
+const center = $("center"); // לא מסתובב, ולכן מודדים ממנו את הזווית
 let lastAngle = 0;
 let lastMove = 0;
 
 function pointerAngle(e) {
   // המרה מנקודה על המסך לנקודה בציור, סביב מרכז המחולל
-  const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(grab.getScreenCTM().inverse());
+  const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(center.getScreenCTM().inverse());
   return (Math.atan2(p.y, p.x) * 180) / Math.PI;
 }
 
-// נגיעה במחולל מסובבת אותו ולא גוללת את הדף. משאר הציור אפשר לגלול כרגיל.
+// נגיעה במגנט (או בסלילים, כשהם מסתובבים) מסובבת אותם ולא גוללת את הדף.
+// משאר הציור אפשר לגלול כרגיל.
 // (touch-action על צורה בתוך SVG לא מספיק: הדפדפן קוטע את הגרירה)
 grab.addEventListener("touchstart", (e) => e.preventDefault(), { passive: false });
 
@@ -232,7 +236,7 @@ grab.addEventListener("lostpointercapture", () => {
 const parts = {
   magnet: $("magnet"), coils: $("coils"), flow: $("flow"), light: $("light"),
   glow: $("glow"), rays: $("rays"), filament: $("filament"),
-  arrowMagnet: $("arrow-magnet"), arrowCoil: $("arrow-coil"),
+  grabCoils: $("grab-coils"), arrowMagnet: $("arrow-magnet"), arrowCoil: $("arrow-coil"),
 };
 let shown = 0; // הערך שהמחוג מראה כרגע, בדרך לערך החדש
 let flowOffset = 0;
@@ -261,6 +265,7 @@ createLoop(sim, (dt) => {
   const magnetSpins = spin.value === "magnet";
   rotate(parts.magnet, uprightInMagnet, magnetSpins ? angle : 0);
   rotate(parts.coils, uprightInCoils, magnetSpins ? 0 : angle);
+  rotate(parts.grabCoils, [], magnetSpins ? 0 : angle);
 
   // המחוג זז בעדינות לערך החדש. בצמצום תנועה הוא קופץ ישר אליו
   const target = output();

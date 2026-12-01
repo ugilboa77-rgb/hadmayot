@@ -12,3 +12,7 @@
   fill: var(--text-2);
   text-anchor: middle;
 }
+/* ברוחב 360 כל טקסט בציור צריך להיות לפחות 14 פיקסלים על המסך */
+@container sim (max-width: 35rem) {
+  .demo-text { font-size: 30px; }
+}

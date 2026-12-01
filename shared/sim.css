@@ -125,6 +125,18 @@ svg { max-width: 100%; }
 .findings li::marker { color: var(--copper); }
 .teacher-link { margin: var(--sp-6) 0 0; padding-top: var(--sp-3); border-top: 1px solid var(--line); }
 .teacher-link a, .back-link { display: inline-flex; align-items: center; min-height: var(--tap); }
+.teacher-link a {
+  padding: var(--sp-2) var(--sp-5);
+  border: 2px solid var(--copper);
+  border-radius: var(--radius-s);
+  background: var(--copper-light);
+  color: var(--blue-dark);
+  font-family: var(--font-head);
+  font-size: 1.25rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+.teacher-link a:hover { background: var(--surface); text-decoration: underline; }
 .fill-in {
   padding: var(--sp-3) var(--sp-4);
   border: 2px dashed var(--line-strong);
@@ -186,8 +198,9 @@ svg { max-width: 100%; }
 
 /* ===== 4. ההדמיה ===== */
 .sim {
+  --sim-pad: var(--sp-4); /* השוליים הפנימיים בצדדים */
   container: sim / inline-size;
-  padding: var(--sp-3) var(--sp-4) var(--sp-4);
+  padding: var(--sp-3) var(--sim-pad) var(--sp-4);
   border: 1px solid var(--line);
   border-radius: var(--radius-m);
   background: var(--surface);
@@ -245,6 +258,8 @@ svg { max-width: 100%; }
     grid-template-columns: minmax(0, 1fr);
     grid-template-areas: "stage" "primary" "readings" "choices" "record";
   }
+  /* הציור מקבל את כל הרוחב, בלי השוליים הפנימיים */
+  .sim-stage { margin-inline: calc(-1 * var(--sim-pad)); border-radius: 0; }
 }
 
 /* ===== 5. פקדים ===== */
@@ -442,7 +457,7 @@ svg { max-width: 100%; }
   overflow: auto;
   border: 0;
   border-radius: 0;
-  padding: var(--sp-3) var(--sp-5) var(--sp-4);
+  --sim-pad: var(--sp-5);
 }
 .sim.is-pseudo-full { position: fixed; inset: 0; z-index: 1000; }
 html.has-pseudo-full { overflow: hidden; }

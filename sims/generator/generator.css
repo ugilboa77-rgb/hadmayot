@@ -57,8 +57,11 @@
 .gen-grab { fill: transparent; cursor: grab; }
 .is-dragging .gen-grab { cursor: grabbing; }
 
-/* במסך צר הציור קטן, ולכן הטקסט בתוכו גדול יותר */
+/* במסך צר הציור קטן, ולכן הטקסט והנקודות בתוכו גדולים יותר.
+   ברוחב 360 כל טקסט בציור צריך להיות לפחות 14 פיקסלים על המסך */
 @container sim (max-width: 35rem) {
   .gen-label { font-size: 32px; }
-  .gen-tag { transform: scale(1.22); }
+  .gen-tag { transform: scale(1.38); }
+  .gen-pole { font-size: 30px; }
+  .gen-dots circle { r: 5.5px; }
 }
