@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>מאגר ההדמיות</title>
+  <!-- עמוד הקטלוג. כדי להוסיף הדמיה עורכים רק את catalog.js -->
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="shared/tokens.css">
+  <link rel="stylesheet" href="shared/sim.css">
+  <style>
+    .catalog h1 { margin-bottom: var(--sp-1); font-size: var(--fs-question); font-weight: 700; color: var(--blue-grid); }
+    .filters {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 24rem));
+      gap: var(--sp-4) var(--sp-6);
+      margin: var(--sp-5) 0;
+    }
+    .filters select {
+      width: 100%;
+      min-height: var(--tap);
+      padding: 0 var(--sp-3);
+      border: 2px solid var(--line-strong);
+      border-radius: var(--radius-s);
+      background: var(--surface);
+      color: var(--blue-dark);
+      font-family: var(--font-head);
+      font-size: var(--fs-small);
+      font-weight: 500;
+    }
+    .count { margin: 0 0 var(--sp-3); color: var(--text-2); }
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
+      gap: var(--sp-5);
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+    /* הקישור שבכותרת מכסה את כל הכרטיס, ולכן אפשר ללחוץ בכל מקום */
+    .card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      padding: var(--sp-5);
+      border: 2px solid var(--line);
+      border-radius: var(--radius-m);
+      background: var(--surface);
+    }
+    .card:hover { border-color: var(--blue-grid); }
+    .card h2 { margin: 0; }
+    .card h2 a { color: var(--blue-dark); text-decoration: none; }
+    .card h2 a::after { content: ""; position: absolute; inset: 0; border-radius: var(--radius-m); }
+    .card h2 a:focus-visible { outline: none; }
+    .card h2 a:focus-visible::after { outline: var(--focus-ring); outline-offset: var(--focus-offset); }
+    .card-meta { margin: 0 0 var(--sp-3); color: var(--text-2); }
+    .card-open {
+      margin: auto 0 0;
+      font-family: var(--font-head);
+      font-weight: 600;
+      color: var(--blue-grid);
+      text-decoration: underline;
+      text-underline-offset: 4px;
+    }
+    @media (max-width: 600px) {
+      .filters { grid-template-columns: minmax(0, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main">דילוג לתוכן</a>
+
+  <header class="site-head">
+    <div class="site-head-in">
+      <p class="brand">
+        <svg viewBox="0 0 32 24" aria-hidden="true" focusable="false">
+          <path d="M4 20A12 12 0 0 1 28 20" fill="none" stroke="#FFCF4A" stroke-width="4"/>
+          <path d="M16 20L21 12" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+        </svg>
+        <span>מאגר ההדמיות</span>
+      </p>
+    </div>
+  </header>
+
+  <main class="page catalog" id="main" tabindex="-1">
+    <h1>בוחרים הדמיה ומתחילים לחקור</h1>
+    <p>הדמיות מדעיות לכיתות ה׳–ח׳</p>
+
+    <div class="filters" id="filters" hidden>
+      <div id="grade"></div>
+      <div>
+        <label class="control-label" for="topic">נושא</label>
+        <select id="topic"></select>
+      </div>
+    </div>
+
+    <p class="count" id="count" role="status"></p>
+    <button type="button" class="btn" id="show-all" hidden>הצגת כל ההדמיות</button>
+    <ul class="cards" id="cards" role="list"></ul>
+    <noscript><p>כדי לראות את ההדמיות צריך להפעיל JavaScript בדפדפן.</p></noscript>
+  </main>
+
+  <script type="module">
+    import { createSegmented } from "./shared/kit/segmented.js";
+
+    const ALL = "";
+    const GRADE_ORDER = ["ה", "ו", "ז", "ח"];
+    const $ = (id) => document.getElementById(id);
+
+    // מתקבלים "ו", "ו׳" ו-"ו'", כיתה אחת או רשימה
+    const place = (g) => (GRADE_ORDER.includes(g) ? GRADE_ORDER.indexOf(g) : GRADE_ORDER.length);
+    const unique = (list) => [...new Set(list)];
+    const gradesOf = (sim) =>
+      unique([sim.grades ?? []].flat().map((g) => String(g).replace(/['׳’]/g, "").trim()).filter(Boolean))
+        .sort((a, b) => place(a) - place(b));
+
+    function card(sim) {
+      const grades = gradesOf(sim).map((g) => `${g}׳`);
+      const li = document.createElement("li");
+      li.className = "card";
+      li.innerHTML = `<h2><a></a></h2><p class="card-meta"></p><p class="card-text"></p>
+        <p class="card-open" aria-hidden="true">לפתיחת ההדמיה</p>`;
+      const link = li.querySelector("a");
+      link.textContent = sim.name;
+      link.href = sim.link;
+      li.querySelector(".card-meta").textContent =
+        `${grades.length > 1 ? "כיתות" : "כיתה"} ${grades.join(", ")}. נושא: ${sim.topic}`;
+      li.querySelector(".card-text").textContent = sim.description;
+      return li;
+    }
+
+    function start(all) {
+      // הדמיה שחסר בה פרט לא מוצגת, ושאר הקטלוג ממשיך לעבוד
+      const sims = all.filter((sim) => {
+        const ok = sim?.name && sim.topic && sim.description && sim.link && gradesOf(sim).length;
+        if (!ok) console.warn("catalog.js: בהדמיה הזו חסר פרט, ולכן היא לא מוצגת", sim);
+        return ok;
+      });
+
+      const grades = unique(sims.flatMap(gradesOf)).sort((a, b) => place(a) - place(b));
+      const grade = createSegmented($("grade"), {
+        label: "כיתה",
+        options: [[ALL, "הכול"], ...grades.map((g) => [g, `${g}׳`])],
+        value: ALL,
+        onChange: show,
+      });
+      const topic = $("topic");
+      topic.append(new Option("כל הנושאים", ALL), ...unique(sims.map((s) => s.topic)).map((t) => new Option(t, t)));
+      topic.addEventListener("change", show);
+
+      function show() {
+        const found = sims.filter((sim) =>
+          (grade.value === ALL || gradesOf(sim).includes(grade.value)) &&
+          (topic.value === ALL || sim.topic === topic.value));
+        $("cards").replaceChildren(...found.map(card));
+        $("show-all").hidden = found.length > 0 || !sims.length;
+        $("count").textContent =
+          found.length === 1 ? "הדמיה אחת"
+          : found.length ? `${found.length} הדמיות`
+          : sims.length ? "אין עדיין הדמיה שמתאימה לכיתה ולנושא שבחרתם."
+          : "עדיין אין הדמיות בקטלוג.";
+      }
+
+      $("show-all").addEventListener("click", () => {
+        grade.set(ALL);
+        topic.value = ALL;
+        show();
+        topic.focus(); // הכפתור נעלם, ולכן המיקוד עובר למסננים
+      });
+
+      $("filters").hidden = !sims.length;
+      show();
+    }
+
+    // טעות הקלדה ב-catalog.js לא תשאיר עמוד ריק
+    try {
+      start((await import("./catalog.js")).sims);
+    } catch (error) {
+      console.error("יש בעיה ב-catalog.js. בדקו פסיקים, מרכאות וסוגריים.", error);
+      $("count").textContent = "לא הצלחנו לטעון את רשימת ההדמיות. נסו לרענן את העמוד.";
+    }
+  </script>
+</body>
+</html>

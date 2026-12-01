@@ -65,19 +65,21 @@ svg { max-width: 100%; }
 .site-head-in {
   max-width: var(--page-max);
   margin: 0 auto;
-  padding: var(--sp-2) var(--sp-4);
+  padding: var(--sp-1) var(--sp-4);
 }
 .brand {
   display: inline-flex;
   align-items: center;
   gap: var(--sp-2);
+  min-height: var(--tap);
   margin: 0;
   font-family: var(--font-head);
   font-weight: 600;
 }
 .brand svg { width: 2rem; height: 1.5rem; flex: none; }
-.site-head a.brand { min-height: var(--tap); color: #fff; text-decoration: none; }
-.site-head :focus-visible { outline-color: var(--light); }
+.site-head a.brand { color: #fff; text-decoration: none; }
+.site-head a.brand:hover { text-decoration: underline; }
+.site-head :focus-visible { outline-color: var(--light); outline-offset: 0; }
 
 .page {
   max-width: var(--page-max);
