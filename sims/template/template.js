@@ -68,8 +68,11 @@ const combos = Object.keys(B).flatMap((bKey) => Object.keys(C).map((cKey) => [bK
 const seriesOf = (row) => combos.findIndex(([bKey, cKey]) => bKey === row.b && cKey === row.c);
 
 const chart = createChart($("chart"), {
-  label: "גרף: המד לפי משתנה א׳",
-  x: { key: "a", label: "משתנה א׳", max: MAX_A, step: 2 },
+  x: [
+    { key: "a", label: "משתנה א׳", max: MAX_A, step: 2 },
+    { key: "b", label: "משתנה ב׳", categories: Object.entries(B_NAMES) },
+    { key: "c", label: "משתנה ג׳", categories: Object.entries(C_NAMES) },
+  ],
   y: { key: "value", label: "מד לדוגמה", max: 100, step: 20 },
   series: combos.map(([bKey, cKey]) => `ב׳ ${B_NAMES[bKey]}, ג׳ ${C_NAMES[cKey]}`),
   seriesOf,

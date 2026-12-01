@@ -103,6 +103,8 @@ svg { max-width: 100%; }
   text-wrap: balance;
 }
 
+.prediction { margin: var(--sp-1) 0 0; text-wrap: pretty; }
+
 /* רקע לבן: צבעי הסימנים נבדקו מולו */
 .data {
   margin-top: var(--sp-5);
@@ -412,6 +414,7 @@ svg { max-width: 100%; }
 }
 
 /* ===== 8. גרף ===== */
+.chart-axis-picker { margin-bottom: var(--sp-3); }
 .chart-plot { position: relative; border-radius: var(--radius-s); background: var(--surface); }
 .chart-svg { display: block; width: 100%; height: auto; touch-action: pan-y; }
 .chart-grid line { stroke: var(--line); stroke-width: 1; }

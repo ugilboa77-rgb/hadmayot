@@ -31,6 +31,7 @@ const FLICKER_BELOW = 4;   // מתחת למהירות הזו הנורה מהבה
 
 // ----- השמות שמופיעים לתלמיד -----
 const MAGNET_NAMES = { weak: "חלש", mid: "בינוני", strong: "חזק" };
+const MAGNET_DOTS = { weak: 1, mid: 2, strong: 3 }; // נקודות על כל קוטב. זה סימון בלבד, בלי קשר לחישוב
 const TURNS_NAMES = { t40: "40", t70: "70", t100: "100" };
 const SPIN_NAMES = { magnet: "המגנט", coil: "הסליל" };
 const START = { speed: 0, magnet: "mid", turns: "t70", spin: "magnet" };
@@ -106,12 +107,14 @@ function drawParts() {
   $("coil-right").innerHTML = coil;
   $("coil-left").innerHTML = coil;
 
-  // מגנט חזק יותר מצויר עבה יותר
-  const thickness = MAGNET[magnet.value] * 0.66;
-  for (const pole of [$("pole-n"), $("pole-s")]) {
-    pole.setAttribute("y", -thickness / 2);
-    pole.setAttribute("height", thickness);
+  // כל המגנטים באותו גודל, כדי לא לרמוז שמגנט גדול יותר הוא חזק יותר
+  const dots = MAGNET_DOTS[magnet.value];
+  let marks = "";
+  for (let i = 0; i < dots; i++) {
+    const y = (i - (dots - 1) / 2) * 14;
+    marks += `<circle cx="-65" cy="${y}" r="4.5"/><circle cx="65" cy="${y}" r="4.5"/>`;
   }
+  $("magnet-dots").innerHTML = marks;
 
   // התווית "מגנט" תמיד ליד המגנט, במקום שהחלק המסתובב לא מגיע אליו
   $("magnet-label").setAttribute("y", spin.value === "magnet" ? -114 : -46);
@@ -138,8 +141,11 @@ const combos = Object.keys(MAGNET).flatMap((m) => Object.keys(TURNS).map((t) => 
 const seriesOf = (row) => combos.findIndex(([m, t]) => m === row.magnet && t === row.turns);
 
 const chart = createChart($("chart"), {
-  label: "גרף: מד החשמל לפי מהירות הסיבוב",
-  x: { key: "speed", label: "מהירות סיבוב", max: MAX_SPEED, step: 2 },
+  x: [
+    { key: "speed", label: "מהירות סיבוב", name: "מהירות", max: MAX_SPEED, step: 2 },
+    { key: "magnet", label: "חוזק המגנט", categories: Object.entries(MAGNET_NAMES) },
+    { key: "turns", label: "מספר ליפופים", categories: Object.entries(TURNS_NAMES) },
+  ],
   y: { key: "value", label: "מד חשמל", max: MAX_METER, step: 20 },
   series: combos.map(([m, t]) => `מגנט ${MAGNET_NAMES[m]}, ${TURNS_NAMES[t]} ליפופים`),
   seriesOf,

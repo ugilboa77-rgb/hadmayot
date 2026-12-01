@@ -27,6 +27,7 @@
 /* ----- מגנט. הקטבים מסומנים בצבע וגם באות ----- */
 .gen-north { fill: #B3261E; }
 .gen-south { fill: var(--blue-grid); }
+.gen-dots { fill: #fff; }
 .gen-axle { fill: #E6EDF7; stroke: var(--text); stroke-width: 3; }
 
 /* ----- טקסט בציור ----- */

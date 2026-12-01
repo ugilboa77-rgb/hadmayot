@@ -1,13 +1,20 @@
 // =========================================================
 // chart.js – גרף נקודות של המדידות
 //   const chart = createChart(host, {
-//     label: "גרף: מד חשמל לפי מהירות",
-//     x: { key: "speed", label: "מהירות", max: 10, step: 2 },
+//     x: [                                       // ציר אחד, או רשימה של כמה
+//       { key: "speed", label: "מהירות סיבוב", name: "מהירות", max: 10, step: 2 },
+//       { key: "magnet", label: "חוזק המגנט",
+//         categories: [["weak", "חלש"], ["mid", "בינוני"], ["strong", "חזק"]] },
+//     ],
 //     y: { key: "value", label: "מד חשמל", max: 100, step: 20 },
 //     series: ["מגנט חלש, 10 ליפופים", …],     // עד 9, בסדר קבוע
 //     seriesOf: (row) => 0,                     // המקום ברשימת series
 //   });
 //   chart.draw(rows)
+//
+// כשיש כמה צירים, מעל הגרף מופיע הבורר "ציר אופקי". name הוא השם
+// הקצר בבורר (בלעדיו מופיע label). ציר עם categories מציג קטגוריות,
+// משמאל לימין לפי הסדר ברשימה. הצבעים והסימנים לא משתנים.
 //
 // בכוונה אין קו בין הנקודות: התלמידים מגלים את הקשר בעצמם.
 // נגיעה, עכבר או מקשי החצים בוחרים נקודה, והפרטים שלה מופיעים
@@ -15,12 +22,15 @@
 // =========================================================
 
 import { markerIcon, markerShape, MAX_SERIES } from "./markers.js";
+import { createSegmented } from "./segmented.js";
 
 const PAD = { top: 14, right: 16, bottom: 54, left: 66 };
 const HEIGHT = 320;
 const REACH = 32; // כמה קרוב לנקודה צריך להיות כדי לבחור אותה (פיקסלים)
 
-export function createChart(host, { label, x, y, series, seriesOf }) {
+export function createChart(host, { x, y, series, seriesOf }) {
+  const axes = [x].flat();
+  let axis = axes[0];
   if (series.length > MAX_SERIES) throw new Error(`אפשר עד ${MAX_SERIES} סדרות בגרף`);
 
   host.classList.add("chart");
@@ -28,6 +38,20 @@ export function createChart(host, { label, x, y, series, seriesOf }) {
     <div class="chart-plot"><svg class="chart-svg" role="img"></svg></div>
     <p class="chart-readout" role="status"></p>
     <ul class="chart-legend" aria-label="מקרא"></ul>`;
+  if (axes.length > 1) {
+    const picker = document.createElement("div");
+    picker.className = "chart-axis-picker";
+    host.prepend(picker);
+    createSegmented(picker, {
+      label: "ציר אופקי",
+      options: axes.map((a) => [a.key, a.name ?? a.label]),
+      value: axis.key,
+      onChange: (key) => {
+        axis = axes.find((a) => a.key === key);
+        draw(rows);
+      },
+    });
+  }
   const plot = host.querySelector(".chart-plot");
   const svg = host.querySelector("svg");
   const legend = host.querySelector(".chart-legend");
@@ -38,7 +62,10 @@ export function createChart(host, { label, x, y, series, seriesOf }) {
   let active = -1;
   let width = 0;
 
-  const px = (v) => PAD.left + ((width - PAD.left - PAD.right) * v) / x.max;
+  // המקום של ערך על הציר: מספר, או אמצע הרצועה של הקטגוריה
+  const place = (a, value) => (a.categories ? a.categories.findIndex(([key]) => key === value) + 0.5 : value);
+  const nameOf = (a, value) => (a.categories ? a.categories.find(([key]) => key === value)[1] : value);
+  const px = (v) => PAD.left + ((width - PAD.left - PAD.right) * v) / (axis.categories?.length ?? axis.max);
   const py = (v) => HEIGHT - PAD.bottom - ((HEIGHT - PAD.top - PAD.bottom) * v) / y.max;
 
   function gridSVG() {
@@ -48,11 +75,14 @@ export function createChart(host, { label, x, y, series, seriesOf }) {
       out += `<line class="${v === 0 ? "chart-axis" : ""}" x1="${l}" x2="${r}" y1="${py(v)}" y2="${py(v)}"/>`;
       out += `<text class="chart-num" text-anchor="end" x="${l - 8}" y="${py(v) + 5}">${v}</text>`;
     }
-    for (let v = 0; v <= x.max; v += x.step) {
-      out += `<text class="chart-num" text-anchor="middle" x="${px(v)}" y="${b + 20}">${v}</text>`;
+    const ticks = axis.categories
+      ? axis.categories.map(([key, text]) => [place(axis, key), text])
+      : Array.from({ length: Math.floor(axis.max / axis.step) + 1 }, (_, i) => [i * axis.step, i * axis.step]);
+    for (const [v, text] of ticks) {
+      out += `<text class="chart-num" text-anchor="middle" x="${px(v)}" y="${b + 20}">${text}</text>`;
     }
     out += `<line class="chart-axis" x1="${l}" x2="${l}" y1="${t}" y2="${b}"/>`;
-    out += `<text class="chart-title" x="${(l + r) / 2}" y="${HEIGHT - 8}">${x.label}</text>`;
+    out += `<text class="chart-title" x="${(l + r) / 2}" y="${HEIGHT - 8}">${axis.label}</text>`;
     out += `<text class="chart-title" transform="translate(18 ${(t + b) / 2}) rotate(-90)">${y.label}</text>`;
     return out;
   }
@@ -60,7 +90,7 @@ export function createChart(host, { label, x, y, series, seriesOf }) {
   function render() {
     if (!width) return;
     svg.setAttribute("viewBox", `0 0 ${width} ${HEIGHT}`);
-    const marks = rows.map((row) => markerShape(seriesOf(row), px(row[x.key]), py(row[y.key]))).join("");
+    const marks = rows.map((row) => markerShape(seriesOf(row), px(place(axis, row[axis.key])), py(row[y.key]))).join("");
     svg.innerHTML = `<g class="chart-grid">${gridSVG()}</g>${marks}<circle class="chart-active" r="13"/>`;
     showActive();
   }
@@ -77,8 +107,10 @@ export function createChart(host, { label, x, y, series, seriesOf }) {
     }
     let text = "כל מדידה שתרשמו תופיע כאן כנקודה.";
     if (spot) {
-      const who = spot.rows.map((r) => `מדידה ${r.n} (${series[seriesOf(r)]})`).join("; ");
-      text = `${x.label}: ${spot.x}. ${y.label}: ${spot.y}. ${who}`;
+      // בציר של קטגוריות לא רואים את הערך המספרי (למשל המהירות), ולכן הוא נכתב כאן
+      const hidden = (r) => axes.filter((a) => a !== axis && !a.categories).map((a) => `, ${a.label} ${r[a.key]}`).join("");
+      const who = spot.rows.map((r) => `מדידה ${r.n} (${series[seriesOf(r)]}${hidden(r)})`).join("; ");
+      text = `${axis.label}: ${nameOf(axis, spot.rows[0][axis.key])}. ${y.label}: ${spot.y}. ${who}`;
     } else if (rows.length) {
       text = "בחרו נקודה בגרף כדי לראות את הפרטים שלה.";
     }
@@ -96,9 +128,9 @@ export function createChart(host, { label, x, y, series, seriesOf }) {
     active = -1;
     const places = new Map();
     for (const row of rows) {
-      const place = `${row[x.key]}|${row[y.key]}`;
-      if (!places.has(place)) places.set(place, { x: row[x.key], y: row[y.key], rows: [] });
-      places.get(place).rows.push(row);
+      const id = `${row[axis.key]}|${row[y.key]}`;
+      if (!places.has(id)) places.set(id, { x: place(axis, row[axis.key]), y: row[y.key], rows: [] });
+      places.get(id).rows.push(row);
     }
     spots = [...places.values()].sort((a, b) => a.x - b.x || a.y - b.y);
 
@@ -113,7 +145,7 @@ export function createChart(host, { label, x, y, series, seriesOf }) {
       return li;
     }));
 
-    svg.setAttribute("aria-label", `${label}. ${rows.length ? "כל המספרים מופיעים גם בטבלה." : "עדיין אין מדידות."}`);
+    svg.setAttribute("aria-label", `גרף: ${y.label} לפי ${axis.label}. ${rows.length ? "כל המספרים מופיעים גם בטבלה." : "עדיין אין מדידות."}`);
     if (rows.length) {
       plot.tabIndex = 0;
       plot.setAttribute("role", "group");

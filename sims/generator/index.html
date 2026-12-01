@@ -35,6 +35,7 @@
         <p class="sim-meta">כיתה ו׳. נושא: הפקת חשמל</p>
       </div>
       <p class="question">מה משפיע על כמות החשמל שמחולל מייצר?</p>
+      <p class="prediction">לפני שמתחילים, כתבו במסמך שלכם: מה לדעתכם ישפיע הכי הרבה על כמות החשמל?</p>
     </div>
 
     <!-- 3. ההדמיה -->
@@ -101,8 +102,10 @@
               </g>
               <text id="magnet-label" class="gen-label" y="-114">מגנט</text>
               <g id="magnet">
-                <rect id="pole-n" class="gen-north" x="-75" width="75"/>
-                <rect id="pole-s" class="gen-south" x="0" width="75"/>
+                <rect class="gen-north" x="-75" y="-27" width="75" height="54"/>
+                <rect class="gen-south" x="0" y="-27" width="75" height="54"/>
+                <!-- נקודות שמסמנות את חוזק המגנט -->
+                <g id="magnet-dots" class="gen-dots"></g>
                 <g transform="translate(-44 0)"><text class="gen-pole" y="9" data-upright>צ</text></g>
                 <g transform="translate(44 0)"><text class="gen-pole" y="9" data-upright>ד</text></g>
                 <circle class="gen-axle" r="9"/>
