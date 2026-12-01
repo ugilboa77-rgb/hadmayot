@@ -12,9 +12,12 @@
     /* אותם גבהים שמומלצים בהערות למורה */
     #with-data { height: 1340px; }
     #sim-only { height: 680px; }
-    @media (max-width: 900px) {
-      #with-data { height: 2120px; }
-      #sim-only { height: 950px; }
+    /* רוחב המסגרת קטן מרוחב החלון בגלל שולי העמוד ופס הגלילה */
+    @media (max-width: 1170px) {
+      #with-data { height: 2200px; }
+    }
+    @media (max-width: 1010px) {
+      #sim-only { height: 1010px; }
     }
   </style>
 </head>
