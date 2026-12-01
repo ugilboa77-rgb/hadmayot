@@ -87,6 +87,7 @@
 | `shared/fonts/` | הגופנים Rubik ו-Assistant |
 | `sims/template/` | עמוד תבנית עם מספרים לדוגמה, ותבנית להערות למורה |
 | `embed-test.html` | עמוד לבדיקת ההטמעה. כרגע מציג את התבנית |
+| `docs/calibration.md` | טבלת הכיול של המחולל (הצעה, מחכה לאישור) |
 | `tools/serve.ps1`, `.claude/launch.json` | תצוגה במחשב. לא חלק מההדמיות |
 
 ### מתוכנן 🔧
