@@ -11,6 +11,7 @@ export const BAG_MAX = 1.5;       // שקית חטיף: מתוחה ב-150%, ול
 export const BALLOON_BURST = 2;   // בלון: מתפוצץ כשהנפח מוכפל
 export const MARSH_PART = 0.1;    // מרשמלו: עשירית מהשינוי של בלון
 const SAME = 0.02;                // שינוי קטן מזה נחשב "לא השתנה" בהודעות לקורא מסך
+export const CREASE_BELOW = 0.85; // שקית ובקבוק מתקמטים רק מתחת לנפח הזה. מעליו הם רק קטנים מעט
 
 // sealed: true אם יש בו אוויר כלוא שהגודל שלו תלוי בגובה הסגירה
 export const OBJECTS = [
@@ -44,7 +45,8 @@ export function describe(key, v) {
   if (v === null) return "התפוצץ";
   if (key === "bag" && v >= BAG_MAX - 1e-9) return "גדלה ונמתחה עד הסוף";
   if (Math.abs(v - 1) < SAME) return "הגודל לא השתנה";
-  return v > 1 ? "הגודל גדל" : "הגודל קטן";
+  if (v > 1) return "הגודל גדל";
+  return v >= CREASE_BELOW ? "הגודל קטן מעט" : "הגודל קטן";
 }
 
 // ----- הציור. כל חפץ עומד על הנקודה 0,0, ובגודל הרגיל גובהו כ-60 -----

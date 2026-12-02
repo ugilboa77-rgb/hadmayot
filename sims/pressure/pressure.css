@@ -217,6 +217,7 @@
   .pr-toggle[aria-pressed="true"]::before { content: "✓" / ""; }
 }
 .pr-lens-note { margin: 0; color: var(--text-2); }
+.pr-taut { display: block; margin-top: var(--sp-2); color: var(--text); }
 .pr-lens-note strong { color: var(--accent-strong); font-family: var(--font-head); }
 
 /* ההערות שמעל הנוף: "כמה אוויר מעליכם" ובתחנת המטוס */

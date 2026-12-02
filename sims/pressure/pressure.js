@@ -14,7 +14,7 @@ import { setupFullscreen } from "../../shared/kit/fullscreen.js";
 import { setupReset } from "../../shared/kit/reset.js";
 import { createMeasurements } from "../../shared/kit/measurements.js";
 import { createChart } from "../../shared/kit/chart.js";
-import { OBJECTS, objectByKey, volume, describe, shape, iconSvg, BAG_MAX } from "./objects.js";
+import { OBJECTS, objectByKey, volume, describe, shape, iconSvg, BAG_MAX, CREASE_BELOW } from "./objects.js";
 import { createLens, lensCounts, LENS_R } from "./explain.js";
 
 // ----- כיול: האטמוספרה הסטנדרטית (ISA), השכבה התחתונה -----
@@ -27,6 +27,7 @@ const MAX_ALT = 11000;
 const START_ALT = 0;
 const KEY_STEP = 100;   // חץ במקלדת
 const PAGE_STEP = 1000; // PageUp ו-PageDown
+const DRAG_STEP = 100; // גרירה בעכבר ובמגע נצמדת למאות
 const METER_MAX = 1100; // סוף הקשת בברומטר, בהקטופסקל, בכל היחידות
 
 const STATIONS = [
@@ -95,6 +96,7 @@ const altitude = createVSlider($("primary"), {
   label: "גובה",
   min: MIN_ALT, max: MAX_ALT, value: START_ALT,
   small: KEY_STEP, big: PAGE_STEP,
+  dragStep: DRAG_STEP, // בגרירה: מאות. המקלדת והתחנות מדויקות
   format: altHtml,
   topLabel: `<bdi dir="ltr">${fmt(MAX_ALT)}</bdi>`,
   bottomLabel: `<bdi dir="ltr">${fmt(MIN_ALT)}</bdi>`,
@@ -519,7 +521,7 @@ function sizeTray(h) {
     }
     const v = volumeAt(key, h);
     g.classList.toggle("is-burst", v === null);
-    g.classList.toggle("is-crushed", v !== null && v < 0.97 && (key === "bag" || key === "bottle"));
+    g.classList.toggle("is-crushed", v !== null && v < CREASE_BELOW && (key === "bag" || key === "bottle"));
     g.classList.toggle("is-taut", key === "bag" && v >= BAG_MAX - 1e-9);
     if (v === null) { g.removeAttribute("transform"); return; }
     if (key === "bottle") {
@@ -579,11 +581,14 @@ function lensState(h) {
 const NO_BAG = ["שימו שקית", "חטיף על המגש", "כדי להציץ", "לתוכה"];
 /** בדופן השקית, כשאין שקית על המגש, בזכוכית המגדלת מופיעה הודעה */
 const bagMissing = () => lens.mode === "bag" && !tray.includes("bag");
+const TAUT_TEXT = "השקית מתוחה עד הסוף. החומר שלה מחזיק את הדופן, למרות שמבפנים יש יותר פגיעות.";
+/** השקית בזכוכית המגדלת מתוחה עד הסוף */
+const bagTaut = (h) => lens.mode === "bag" && !bagMissing() && lensState(h).bagV >= BAG_MAX - 1e-9;
 function lensText(h) {
   if (bagMissing()) return `בזכוכית המגדלת: ${NO_BAG.join(" ")}.`;
   const n = lensCounts(lens.mode, lensState(h));
   return lens.mode === "bag"
-    ? `בזכוכית המגדלת: ${n.in} חלקיקי אוויר בתוך השקית, ו-${n.out} בחוץ.`
+    ? `בזכוכית המגדלת: ${n.in} חלקיקי אוויר בתוך השקית, ו-${n.out} בחוץ.${bagTaut(h) ? ` ${TAUT_TEXT}` : ""}`
     : `בזכוכית המגדלת: ${n.out} חלקיקי אוויר.`;
 }
 
@@ -631,7 +636,8 @@ function drawExplain(h) {
   lens.setMessage(bagMissing() ? NO_BAG : null);
   lens.update(lensState(h));
   lensNote.hidden = !(explainOn && lens.mode === "bag") || bagMissing();
-  lensNote.innerHTML = `השקית בזכוכית המגדלת נסגרה בגובה <strong>${altHtml(sealAlt)}</strong>.`;
+  lensNote.innerHTML = `השקית בזכוכית המגדלת נסגרה בגובה <strong>${altHtml(sealAlt)}</strong>.`
+    + (bagTaut(h) ? `<span class="pr-taut">${TAUT_TEXT}</span>` : "");
 }
 updateExplain();
 
