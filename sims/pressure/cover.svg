@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" width="640" height="400">
+  <!-- תמונת השער של לחץ האוויר: קפסולה מעל הרים, ושמיים שמתכהים כלפי מעלה. בלי טקסט -->
+  <defs>
+    <linearGradient id="sky" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0" stop-color="#D9EEF9"/>
+      <stop offset="0.35" stop-color="#B4DBF2"/>
+      <stop offset="0.65" stop-color="#86BEE6"/>
+      <stop offset="0.88" stop-color="#4F8DCD"/>
+      <stop offset="1" stop-color="#2F63AC"/>
+    </linearGradient>
+  </defs>
+
+  <!-- שמיים -->
+  <rect width="640" height="400" fill="url(#sky)"/>
+
+  <!-- הרים רחוקים -->
+  <path d="M0 330L70 270L130 300L210 240L300 300L380 250L470 290L560 230L640 280V400H0Z" fill="#A9C4DC"/>
+  <!-- הרים קרובים עם שלג -->
+  <path d="M-10 400L110 238L170 300L250 200L360 400Z" fill="#6E8196"/>
+  <path d="M250 200L360 400H300L262 300Z" fill="#5A6B80"/>
+  <path d="M250 200L276 236L262 230L250 246L238 232L226 238Z" fill="#FFFFFF"/>
+  <path d="M110 238L130 266L118 262L106 272L96 258Z" fill="#FFFFFF"/>
+  <path d="M330 400L480 214L560 320L600 290L660 360V400Z" fill="#6E8196"/>
+  <path d="M480 214L560 320L520 400H470L494 300Z" fill="#5A6B80"/>
+  <path d="M480 214L502 242L490 238L478 252L466 240L456 244Z" fill="#FFFFFF"/>
+
+  <!-- עננים -->
+  <g fill="#FFFFFF" opacity="0.92">
+    <path d="M60 150a18 18 0 0 1 30-14a24 24 0 0 1 44 6a16 16 0 0 1 6 30H66a12 12 0 0 1-6-22Z"/>
+    <path d="M500 110a14 14 0 0 1 24-11a20 20 0 0 1 36 5a13 13 0 0 1 5 24H506a10 10 0 0 1-6-18Z"/>
+  </g>
+  <!-- מטוס קטן ורחוק, למעלה -->
+  <g transform="translate(110 64) scale(0.7)">
+    <path d="M-60 0H-150" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" opacity="0.55"/>
+    <path d="M-50 -8H40Q58 -8 60 0Q58 8 40 8H-50Q-58 0 -50 -8Z" fill="#F7F9FC" stroke="#33475E" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M-44 -8L-56 -30H-42L-26 -8Z" fill="#0F5A80" stroke="#33475E" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M-6 6L-22 26H-8L14 6Z" fill="#0F5A80" stroke="#33475E" stroke-width="3" stroke-linejoin="round"/>
+  </g>
+
+  <!-- הקפסולה, במרכז -->
+  <g transform="translate(330 318) scale(1.18)">
+    <rect x="-40" y="-214" width="80" height="18" rx="6" fill="#33475E"/>
+    <path d="M-108 -70L-126 -24L-108 -28ZM108 -70L126 -24L108 -28Z" fill="#33475E"/>
+    <rect x="-110" y="-202" width="220" height="202" rx="44" fill="#FFFFFF" fill-opacity="0.42" stroke="#0B2F45" stroke-width="5"/>
+    <path d="M-86 -132Q-84 -172 -50 -180" fill="none" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round" opacity="0.8"/>
+    <!-- ברומטר קטן -->
+    <circle cx="0" cy="-164" r="23" fill="#FFFFFF" stroke="#0B2F45" stroke-width="3"/>
+    <path d="M-15 -160A15 15 0 0 1 15 -160" fill="none" stroke="#9DB0C3" stroke-width="4"/>
+    <path d="M0 -160L-9 -172" stroke="#B44A12" stroke-width="3.5" stroke-linecap="round"/>
+    <circle cx="0" cy="-160" r="3.5" fill="#33475E"/>
+    <!-- המגש -->
+    <rect x="-100" y="-36" width="200" height="12" rx="3" fill="#9DB0C3" stroke="#33475E" stroke-width="2"/>
+    <path d="M-110 -24H110V-10Q110 0 100 0H-100Q-110 0 -110 -10Z" fill="#33475E"/>
+    <!-- בלון מנופח, גדול מעט -->
+    <g transform="translate(-50 -36) scale(1.35)">
+      <path d="M0 -10Q-4 -5 0 0" fill="none" stroke="#741612" stroke-width="2"/>
+      <path d="M-4 -8L0 -13L4 -8Z" fill="#D23A30" stroke="#741612" stroke-width="2.5" stroke-linejoin="round"/>
+      <path d="M0 -60C14 -60 21 -48 21 -36C21 -22 10 -12 0 -12C-10 -12 -21 -22 -21 -36C-21 -48 -14 -60 0 -60Z" fill="#D23A30" stroke="#741612" stroke-width="2.5" stroke-linejoin="round"/>
+      <path d="M-12 -44Q-10 -52 -4 -54" fill="none" stroke="#FFFFFF" stroke-width="3.5" stroke-linecap="round" opacity="0.8"/>
+    </g>
+    <!-- שקית חטיף מתוחה -->
+    <g transform="translate(46 -36) scale(1.3 1.2)">
+      <path d="M-24 -52Q-30 -29 -24 -6H24Q30 -29 24 -52Z" fill="#E8862A" stroke="#6B3608" stroke-width="2.5" stroke-linejoin="round"/>
+      <path d="M-25 -58H25V-52H-25ZM-25 -6H25V0H-25Z" fill="#C9661A" stroke="#6B3608" stroke-width="2"/>
+      <rect x="-14" y="-37" width="28" height="13" rx="3" fill="#FFE9A8"/>
+      <path d="M-17 -45Q-21 -30 -17 -14" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" opacity="0.7"/>
+    </g>
+  </g>
+</svg>
