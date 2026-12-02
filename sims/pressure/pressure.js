@@ -13,6 +13,7 @@ import { createSegmented } from "../../shared/kit/segmented.js";
 import { setupFullscreen } from "../../shared/kit/fullscreen.js";
 import { setupReset } from "../../shared/kit/reset.js";
 import { OBJECTS, objectByKey, volume, describe, shape, iconSvg, BAG_MAX } from "./objects.js";
+import { createLens, lensCounts, LENS_R } from "./explain.js";
 
 // ----- כיול: האטמוספרה הסטנדרטית (ISA), השכבה התחתונה -----
 const P0 = 1013.25; // הקטופסקל בגובה פני הים
@@ -63,6 +64,8 @@ const UNITS = {
 };
 const params = new URLSearchParams(location.search);
 const START_UNIT = params.get("unit") in UNITS ? params.get("unit") : "hpa";
+const START_EXPLAIN = params.get("explain") === "1"; // מורה יכול לפתוח עם שכבת ההסבר
+const START_LENS = "around";
 
 // ----- מספרים לתלמיד -----
 const formats = {};
@@ -135,6 +138,35 @@ const unitControl = createSegmented($("choices"), {
     meter.setScale({ ticks: u.ticks, unit: u.unit });
     live.say(`היחידות: ${u.speech}. לחץ האוויר: ${speakPressure(altitude.value)}.`, 0);
   },
+});
+
+// ----- שכבת ההסבר: "הצצה פנימה" ומצב הזכוכית המגדלת -----
+let explainOn = START_EXPLAIN;
+const explainBox = document.createElement("div");
+explainBox.className = "pr-explain";
+explainBox.innerHTML = `
+  <button type="button" class="btn pr-toggle" id="explain" aria-pressed="false" aria-controls="lens-mode">הצצה פנימה</button>
+  <div class="pr-lens-mode" id="lens-mode"></div>
+  <p class="pr-lens-note" id="lens-note"></p>`;
+$("choices").append(explainBox);
+const explainButton = $("explain");
+const lensModeBox = $("lens-mode");
+const lensMode = createSegmented(lensModeBox, {
+  label: "זכוכית מגדלת",
+  options: [["around", "האוויר סביבכם"], ["bag", "דופן השקית"]],
+  value: START_LENS,
+  onChange: (m) => {
+    lens.setMode(m);
+    updateExplain();
+    live.say(`זכוכית מגדלת: ${m === "bag" ? "דופן השקית" : "האוויר סביבכם"}. ${lensText(altitude.value)}`, 0);
+  },
+});
+explainButton.addEventListener("click", () => {
+  explainOn = !explainOn;
+  updateExplain();
+  live.say(explainOn
+    ? `ההצצה פנימה מוצגת: עמוד האוויר מעל הקפסולה, וזכוכית מגדלת. ${airText(altitude.value)} ${lensText(altitude.value)}`
+    : "ההצצה פנימה הוסתרה.", 0);
 });
 
 const speakPressure = (h) => `${pressureText(pressureAt(h), unitKey).replace("%", "")} ${UNITS[unitKey].speech}`;
@@ -235,9 +267,9 @@ function changed() {
   stationButtons.forEach((b, i) => b.setAttribute("aria-pressed", String(STATIONS[i].alt === h)));
   const s = stationAt(h);
   // אם הבלון יתפוצץ בדרך לגובה החדש, trayText כבר אומר את זה
-  live.say(`גובה ${altSpeech(h)} מטר${s ? `, ${s.name}` : ""}. לחץ האוויר: ${speakPressure(h)}. ${trayText(h)}`);
+  const extra = explainOn ? ` ${airText(h)} ${lensText(h)}` : "";
+  live.say(`גובה ${altSpeech(h)} מטר${s ? `, ${s.name}` : ""}. לחץ האוויר: ${speakPressure(h)}. ${trayText(h)}${extra}`);
 }
-changed();
 
 setupFullscreen($("full"), sim);
 setupReset($("reset"), () => {
@@ -252,6 +284,10 @@ setupReset($("reset"), () => {
   balloonBurst = false;
   trayNote.textContent = "";
   drawTray();
+  explainOn = START_EXPLAIN;
+  lensMode.set(START_LENS);
+  lens.setMode(START_LENS);
+  updateExplain();
 }, live);
 
 // =========================================================
@@ -268,6 +304,10 @@ const CAPSULE_X = 465; // מרכז הקפסולה. מתחתיה ים המלח
 let needle;           // המחוג של הברומטר הקטן בקפסולה
 let current = START_ALT; // הגובה של הקפסולה בציור, בזמן תנועה
 let shownAlt = null;     // הגובה שצויר בפעם האחרונה
+let airColumn;           // עמוד האוויר
+const COL_TOP = 20000;   // ראש עמוד האוויר בציור. מעל 11,000 מ׳ האוויר ממשיך להתדלדל
+/** כמה אוויר יש בגובה h, יחסית לגובה פני הים. מעל 11 ק״מ: ירידה הדרגתית, רק בשביל הציור */
+const airShare = (h) => h <= MAX_ALT ? pressureAt(h) / P0 : (pressureAt(MAX_ALT) / P0) * Math.exp(-(h - MAX_ALT) / 6340);
 
 /** מסלול מנקודות [x, גובה] */
 const path = (pts, close = true) => "M" + pts.map(([x, h]) => `${x} ${y(h)}`).join("L") + (close ? "Z" : "");
@@ -285,7 +325,7 @@ function buildWorld() {
   sky.setAttribute("y2", y(14000));
   [[0, "#D9EEF9"], [3000, "#B4DBF2"], [6000, "#86BEE6"], [9000, "#4F8DCD"], [11000, "#2F63AC"], [14000, "#1A3F80"]]
     .forEach(([h, c]) => add(sky, "stop", { offset: h / 14000, "stop-color": c }));
-  add(world, "rect", { x: 0, y: y(17000), width: W, height: y(-6000) - y(17000), fill: "url(#sky)" });
+  add(world, "rect", { x: 0, y: y(COL_TOP), width: W, height: y(-6000) - y(COL_TOP), fill: "url(#sky)" });
 
   // הרים רחוקים: שכבה בהירה מאחור
   add(world, "path", { class: "sc-far", d: path([[0, -200], [0, 2500], [50, 4300], [110, 3200], [170, 5600], [260, 4000], [330, 6400], [420, 3600], [500, 5200], [580, 3000], [640, 4600], [640, -200]]) });
@@ -333,6 +373,16 @@ function buildWorld() {
   add(plane, "path", { class: "sc-plane-body", d: "M-58 4Q-60 -8 -40 -10H50Q66 -10 66 0Q66 10 50 10H-40Q-56 10 -58 4Z" });
   add(plane, "path", { class: "sc-plane-tail", d: "M-6 2L22 2L4 26H-10Z" });
   for (let i = 0; i < 6; i++) add(plane, "rect", { class: "sc-plane-window", x: -30 + i * 12, y: -5, width: 6, height: 5, rx: 2 });
+
+  // עמוד האוויר מעל הקפסולה (שכבת ההסבר). הוא שקוף יותר למעלה, כי שם האוויר דליל
+  const col = $("air-col");
+  col.setAttribute("y1", y(MIN_ALT));
+  col.setAttribute("y2", y(COL_TOP));
+  for (let h = MIN_ALT; h <= COL_TOP; h += 500) {
+    const o = (0.8 * airShare(h)) / airShare(MIN_ALT);
+    add(col, "stop", { offset: ((h - MIN_ALT) / (COL_TOP - MIN_ALT)).toFixed(4), "stop-color": "#FFFFFF", "stop-opacity": o.toFixed(3) });
+  }
+  airColumn = add(world, "rect", { class: "sc-air-col", y: y(COL_TOP) });
 
   // סרגל גובה בצד, כל 1,000 מ׳
   for (let h = 0; h <= 14000; h += 500) {
@@ -411,6 +461,9 @@ drawTray();
 // ----- גודל הציור: במסך צר הנוף גבוה יותר, כדי שיראו יותר שמיים -----
 let H = 512;
 let capsuleScale = 1;
+// מקום הזכוכית המגדלת: בפינה השמאלית התחתונה, מימין לסרגל הגובה.
+// במסך צר היא גדולה יותר, ונמצאת מתחת לרצפה של הקפסולה, כדי לא להסתיר את הסרגל
+let lensX = 178, lensScale = 1;
 let floorY = 333;
 function fitScene() {
   const svg = scene;
@@ -424,10 +477,80 @@ function fitScene() {
   }
   floorY = Math.round(H * 0.66);
   capsuleScale = box.clientWidth < 480 ? 1.3 : 1; // במסך צר הקפסולה והחפצים גדולים יותר
+  [lensX, lensScale] = box.clientWidth < 480 ? [250, 1.15] : [178, 1];
   shownAlt = null; // לצייר מחדש
 }
 new ResizeObserver(fitScene).observe($("stage"));
 fitScene();
+
+// =========================================================
+// שכבת ההסבר: עמוד האוויר והזכוכית המגדלת
+// =========================================================
+const lensGroup = $("lens");
+const lensLink = $("lens-link");
+const lens = createLens(lensGroup, "pr-lens");
+lens.setMode(START_LENS);
+const airLabel = $("air-label");
+const lensNote = $("lens-note");
+
+const airPct = (h) => fmt((pressureAt(h) / P0) * 100);
+const airText = (h) => `מעליכם יש ${airPct(h)} אחוז מכמות האוויר שמעל פני הים.`;
+function lensState(h) {
+  const p = pressureAt(h);
+  return { outside: p / P0, sealed: pressureAt(sealAlt) / P0, bagV: volume("bag", pressureAt(sealAlt) / p) };
+}
+function lensText(h) {
+  const n = lensCounts(lens.mode, lensState(h));
+  return lens.mode === "bag"
+    ? `בזכוכית המגדלת: ${n.in} חלקיקי אוויר בתוך השקית, ו-${n.out} בחוץ.`
+    : `בזכוכית המגדלת: ${n.out} חלקיקי אוויר.`;
+}
+
+function updateExplain() {
+  explainButton.setAttribute("aria-pressed", String(explainOn));
+  lensModeBox.hidden = !explainOn;
+  airLabel.hidden = !explainOn;
+  lensGroup.toggleAttribute("hidden", !explainOn); // ב-SVG אין ‎.hidden, ולכן משתמשים במאפיין
+  lensLink.toggleAttribute("hidden", !explainOn);
+  airColumn.style.display = explainOn ? "" : "none";
+  lensNote.hidden = !(explainOn && lens.mode === "bag");
+  lensNote.innerHTML = `השקית בזכוכית המגדלת נסגרה בגובה <strong>${altHtml(sealAlt)}</strong>.`;
+  shownAlt = null; // לצייר מחדש
+}
+
+/** הקו מהזכוכית המגדלת אל המקום שהיא מגדילה */
+function drawLensLink(lensY) {
+  const s = capsuleScale;
+  let mx, my, mr;
+  if (lens.mode === "bag") {
+    const i = tray.indexOf("bag");
+    if (i < 0) { lensLink.innerHTML = ""; return; }
+    mx = CAPSULE_X + SLOT_X[i] * s; my = floorY + (TRAY_TOP - 36) * s; mr = 30 * s;
+  } else {
+    mx = CAPSULE_X - 98 * s; my = floorY - 230 * s; mr = 14 * s; // ליד הקפסולה, בצד של הזכוכית המגדלת
+  }
+  const dx = mx - lensX, dy = my - lensY, d = Math.hypot(dx, dy);
+  const [ux, uy] = [dx / d, dy / d];
+  const r = LENS_R * lensScale + 4;
+  const x1 = lensX + ux * r, y1 = lensY + uy * r;
+  const x2 = mx - ux * mr, y2 = my - uy * mr;
+  lensLink.innerHTML = `<path class="lens-link-line" d="M${x1.toFixed(1)} ${y1.toFixed(1)}L${x2.toFixed(1)} ${y2.toFixed(1)}"/>`
+    + `<circle class="lens-link-mark" cx="${mx.toFixed(1)}" cy="${my.toFixed(1)}" r="${mr.toFixed(1)}"/>`;
+}
+
+function drawExplain(h) {
+  const s = capsuleScale;
+  airColumn.setAttribute("x", (CAPSULE_X - 60 * s).toFixed(1));
+  airColumn.setAttribute("width", (120 * s).toFixed(1));
+  airColumn.setAttribute("height", Math.max(0, y(current) - 214 * s - y(COL_TOP)).toFixed(1));
+  airLabel.innerHTML = `מעליכם יש <strong><bdi dir="ltr">${airPct(h)}%</bdi></strong> מכמות האוויר שמעל פני הים`;
+  const lensY = H - LENS_R * lensScale - (lensScale > 1 ? 6 : 24);
+  lensGroup.setAttribute("transform", `translate(${lensX} ${lensY}) scale(${lensScale})`);
+  drawLensLink(lensY);
+  lens.update(lensState(h));
+  lensNote.innerHTML = `השקית בזכוכית המגדלת נסגרה בגובה <strong>${altHtml(sealAlt)}</strong>.`;
+}
+updateExplain();
 
 // =========================================================
 // תנועה: הקפסולה עולה ויורדת, והמצלמה עוקבת אחריה
@@ -445,6 +568,9 @@ createLoop(sim, (dt) => {
     current = Math.abs(move) >= Math.abs(diff) ? target : current + move;
   }
 
+  // החלקיקים בזכוכית המגדלת זזים כל הזמן, חוץ מבצמצום תנועה
+  if (explainOn && !reducedMotion()) lens.step(dt);
+
   const h = Math.round(current); // הגובה שמוצג. הלחץ מחושב ממנו
   if (h === shownAlt) return;
   shownAlt = h;
@@ -461,4 +587,7 @@ createLoop(sim, (dt) => {
   meter.set(p);
   altReadout.innerHTML = `בגובה <strong>${altHtml(h)}</strong>`;
   note.hidden = h < PLANE_NOTE_FROM;
+  if (explainOn) drawExplain(h);
 });
+
+changed(); // בסוף, אחרי שכל החלקים מוכנים

@@ -40,7 +40,7 @@
 
     <!-- 3. ההדמיה -->
     <section class="sim" id="sim" tabindex="-1" aria-label="הדמיית לחץ האוויר והגובה" aria-describedby="sim-desc">
-      <p class="visually-hidden" id="sim-desc">חתך של נוף: ים המלח בשקע מתחת לגובה פני הים, חוף הים, הרים שעולים עד פסגה מושלגת, ומעליהם שמיים. קפסולת מחקר שקופה, ובתוכה ברומטר ומגש עם שלושה חפצים, זזה למעלה ולמטה. אפשר לשנות את הגובה במחוון הגובה או בכפתורי התחנות, לבחור את יחידות המידה של לחץ האוויר, לבחור אילו חפצים יהיו על המגש, ולסגור את החפצים בגובה מסוים.</p>
+      <p class="visually-hidden" id="sim-desc">חתך של נוף: ים המלח בשקע מתחת לגובה פני הים, חוף הים, הרים שעולים עד פסגה מושלגת, ומעליהם שמיים. קפסולת מחקר שקופה, ובתוכה ברומטר ומגש עם שלושה חפצים, זזה למעלה ולמטה. אפשר לשנות את הגובה במחוון הגובה או בכפתורי התחנות, לבחור את יחידות המידה של לחץ האוויר, לבחור אילו חפצים יהיו על המגש, ולסגור את החפצים בגובה מסוים. הכפתור "הצצה פנימה" מציג עמוד של האוויר שמעל הקפסולה, וזכוכית מגדלת שמראה את חלקיקי האוויר סביב הקפסולה, או את חלקיקי האוויר משני הצדדים של דופן השקית.</p>
       <div class="sim-bar">
         <p class="sim-hint">הזיזו את הקפסולה בעזרת מחוון הגובה או כפתורי התחנות.</p>
         <button type="button" class="btn" id="reset"></button>
@@ -52,12 +52,18 @@
           <svg id="scene" viewBox="0 0 640 512" aria-hidden="true" focusable="false">
             <defs>
               <linearGradient id="sky" gradientUnits="userSpaceOnUse" x1="0" x2="0"></linearGradient>
+              <linearGradient id="air-col" gradientUnits="userSpaceOnUse" x1="0" x2="0"></linearGradient>
               <clipPath id="snow-line"><path id="snow-clip"/></clipPath>
             </defs>
             <g id="world"></g>
             <g id="capsule"></g>
+            <g id="lens-link" class="lens-link" hidden></g>
+            <g id="lens" hidden></g>
           </svg>
-          <p class="pr-note" id="note" hidden>בתוך המטוס שומרים על לחץ גבוה יותר, בערך כמו בגובה של 2 ק״מ. לכן שקית חטיף בטיסה מתנפחת קצת, אבל לא מתפוצצת.</p>
+          <div class="pr-overlays">
+            <p class="pr-air-label" id="air-label" hidden></p>
+            <p class="pr-note" id="note" hidden>בתוך המטוס שומרים על לחץ גבוה יותר, בערך כמו בגובה של 2 ק״מ. לכן שקית חטיף בטיסה מתנפחת קצת, אבל לא מתפוצצת.</p>
+          </div>
         </div>
         <div class="sim-primary pr-altitude" id="primary"></div>
         <div class="pr-stations" id="stations" role="group" aria-labelledby="stations-label">
