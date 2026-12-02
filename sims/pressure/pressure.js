@@ -275,6 +275,9 @@ function changed() {
 setupFullscreen($("full"), sim);
 setupReset($("reset"), () => {
   altitude.set(START_ALT);
+  // הקפסולה עוברת מיד לגובה ההתחלה. אחרת, בירידה באנימציה, בלון חדש היה מתפוצץ בדרך
+  current = START_ALT;
+  shownAlt = null;
   unitControl.set(START_UNIT);
   applyUnit(START_UNIT);
   stationButtons.forEach((b, i) => b.setAttribute("aria-pressed", String(STATIONS[i].alt === START_ALT)));
@@ -573,7 +576,11 @@ function lensState(h) {
   const p = pressureAt(h);
   return { outside: p / P0, sealed: pressureAt(sealAlt) / P0, bagV: volume("bag", pressureAt(sealAlt) / p) };
 }
+const NO_BAG = ["שימו שקית", "חטיף על המגש", "כדי להציץ", "לתוכה"];
+/** בדופן השקית, כשאין שקית על המגש, בזכוכית המגדלת מופיעה הודעה */
+const bagMissing = () => lens.mode === "bag" && !tray.includes("bag");
 function lensText(h) {
+  if (bagMissing()) return `בזכוכית המגדלת: ${NO_BAG.join(" ")}.`;
   const n = lensCounts(lens.mode, lensState(h));
   return lens.mode === "bag"
     ? `בזכוכית המגדלת: ${n.in} חלקיקי אוויר בתוך השקית, ו-${n.out} בחוץ.`
@@ -587,7 +594,7 @@ function updateExplain() {
   lensGroup.toggleAttribute("hidden", !explainOn); // ב-SVG אין ‎.hidden, ולכן משתמשים במאפיין
   lensLink.toggleAttribute("hidden", !explainOn);
   airColumn.style.display = explainOn ? "" : "none";
-  lensNote.hidden = !(explainOn && lens.mode === "bag");
+  lensNote.hidden = !(explainOn && lens.mode === "bag") || bagMissing();
   lensNote.innerHTML = `השקית בזכוכית המגדלת נסגרה בגובה <strong>${altHtml(sealAlt)}</strong>.`;
   shownAlt = null; // לצייר מחדש
 }
@@ -621,7 +628,9 @@ function drawExplain(h) {
   const lensY = H - LENS_R * lensScale - (lensScale > 1 ? 6 : 24);
   lensGroup.setAttribute("transform", `translate(${lensX} ${lensY}) scale(${lensScale})`);
   drawLensLink(lensY);
+  lens.setMessage(bagMissing() ? NO_BAG : null);
   lens.update(lensState(h));
+  lensNote.hidden = !(explainOn && lens.mode === "bag") || bagMissing();
   lensNote.innerHTML = `השקית בזכוכית המגדלת נסגרה בגובה <strong>${altHtml(sealAlt)}</strong>.`;
 }
 updateExplain();

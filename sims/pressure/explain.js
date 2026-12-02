@@ -69,6 +69,7 @@ export function createLens(host, id = "lens") {
   const sideOut = el(inner, "text", { class: "lens-side", y: 8 });
   sideOut.textContent = "בחוץ";
   el(host, "circle", { class: "lens-ring", r: R });
+  const message = el(host, "text", { class: "lens-msg" }); // הודעה במקום החלקיקים, למשל כשאין שקית
   const caption = el(host, "text", { class: "lens-caption", y: -R - 14 });
 
   let mode = "around";
@@ -160,6 +161,19 @@ export function createLens(host, id = "lens") {
     draw();
   }
 
+  /** lines – רשימת שורות, או null כדי להציג שוב את החלקיקים */
+  function setMessage(lines) {
+    host.classList.toggle("has-msg", Boolean(lines));
+    const text = lines ? lines.join("|") : "";
+    if (message.dataset.text === text) return;
+    message.dataset.text = text;
+    message.innerHTML = "";
+    (lines || []).forEach((line, i) => {
+      const t = el(message, "tspan", { x: 0, dy: i ? "1.25em" : `${(-(lines.length - 1) * 1.25) / 2 + 0.35}em` });
+      t.textContent = line;
+    });
+  }
+
   function setMode(m) {
     mode = m;
     host.classList.toggle("is-bag", m === "bag");
@@ -214,5 +228,5 @@ export function createLens(host, id = "lens") {
   }
 
   setMode(mode);
-  return { update, setMode, step, draw, get mode() { return mode; } };
+  return { update, setMode, setMessage, step, draw, get mode() { return mode; } };
 }

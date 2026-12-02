@@ -268,6 +268,8 @@
 .lens-side { font-size: 15px; }
 .lens:not(.is-bag) :is(.lens-side, .lens-wall, .lens-bag-side, .lens-arrows) { display: none; }
 .lens-caption { font-size: 22px; }
+.lens-msg { font-family: var(--font-head); font-weight: 600; font-size: 19px; fill: #16233A; text-anchor: middle; }
+.lens.has-msg [clip-path] { display: none; }
 .lens-link-line { fill: none; stroke: #33475E; stroke-width: 2.5; stroke-dasharray: 6 5; }
 .lens-link-mark { fill: none; stroke: #33475E; stroke-width: 3; }
 
@@ -277,6 +279,7 @@
   /* הזכוכית המגדלת מוגדלת פי 1.15 במסך צר, ולכן הגופן קטן קצת יותר */
   .lens-side { font-size: 31px; stroke-width: 7px; }
   .lens-caption { font-size: 31px; stroke-width: 7px; }
+  .lens-msg { font-size: 27px; }
 }
 
 /* ===== הגרף: המתג של עקומת המודל ===== */
