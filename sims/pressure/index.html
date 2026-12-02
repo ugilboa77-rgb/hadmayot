@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>לחץ האוויר והגובה | מאגר ההדמיות</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="../../shared/tokens.css">
+  <link rel="stylesheet" href="../../shared/sim.css">
+  <link rel="stylesheet" href="theme.css">
+  <link rel="stylesheet" href="pressure.css">
+  <script src="../../shared/kit/embed.js"></script>
+  <script type="module" src="pressure.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#sim">דילוג להדמיה</a>
+
+  <header class="site-head">
+    <div class="site-head-in">
+      <a class="brand" href="../../index.html">
+        <svg viewBox="0 0 32 24" aria-hidden="true" focusable="false">
+          <path d="M4 20A12 12 0 0 1 28 20" fill="none" stroke="#FFCF4A" stroke-width="4"/>
+          <path d="M16 20L21 12" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+        </svg>
+        <span>מאגר ההדמיות</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="page">
+    <!-- 1. כותרת, שכבה ונושא   2. שאלת חקר -->
+    <div class="sim-head">
+      <div class="sim-title">
+        <h1>לחץ האוויר והגובה</h1>
+        <p class="sim-meta">כיתה ז׳. נושא: לחץ אוויר</p>
+      </div>
+      <p class="question">מה קורה ללחץ האוויר ככל שעולים גבוה יותר, ולמה?</p>
+      <p class="prediction">לפני שמתחילים, כתבו במסמך שלכם: מה יקרה ללחץ האוויר כשהקפסולה תעלה?</p>
+    </div>
+
+    <!-- 3. ההדמיה -->
+    <section class="sim" id="sim" tabindex="-1" aria-label="הדמיית לחץ האוויר והגובה" aria-describedby="sim-desc">
+      <p class="visually-hidden" id="sim-desc">חתך של נוף: ים המלח בשקע מתחת לגובה פני הים, חוף הים, הרים שעולים עד פסגה מושלגת, ומעליהם שמיים. קפסולת מחקר שקופה, ובתוכה ברומטר, זזה למעלה ולמטה. אפשר לשנות את הגובה במחוון הגובה או בכפתורי התחנות, ולבחור את יחידות המידה של לחץ האוויר.</p>
+      <div class="sim-bar">
+        <p class="sim-hint">הזיזו את הקפסולה בעזרת מחוון הגובה או כפתורי התחנות.</p>
+        <button type="button" class="btn" id="reset"></button>
+        <button type="button" class="btn" id="full"></button>
+      </div>
+      <div class="sim-main pr-main">
+        <div class="sim-stage pr-stage" id="stage">
+          <!-- הנוף נבנה ב-pressure.js, לפי הגובה האמיתי של כל מקום -->
+          <svg id="scene" viewBox="0 0 640 512" aria-hidden="true" focusable="false">
+            <defs>
+              <linearGradient id="sky" gradientUnits="userSpaceOnUse" x1="0" x2="0"></linearGradient>
+              <clipPath id="snow-line"><path id="snow-clip"/></clipPath>
+            </defs>
+            <g id="world"></g>
+            <g id="capsule"></g>
+          </svg>
+          <p class="pr-note" id="note" hidden>בתוך המטוס שומרים על לחץ גבוה יותר, בערך כמו בגובה של 2 ק״מ. לכן שקית חטיף בטיסה מתנפחת קצת, אבל לא מתפוצצת.</p>
+        </div>
+        <div class="sim-primary pr-altitude" id="primary"></div>
+        <div class="pr-stations" id="stations" role="group" aria-labelledby="stations-label">
+          <p class="control-label" id="stations-label">קפיצה לתחנה</p>
+        </div>
+        <div class="sim-readings" id="readings"></div>
+        <div class="sim-choices" id="choices"></div>
+      </div>
+    </section>
+
+    <!-- 5. מה גיליתם? -->
+    <section class="findings" aria-labelledby="findings-title">
+      <h2 id="findings-title">מה גיליתם?</h2>
+      <ul>
+        <li>מה קורה ללחץ ככל שעולים?</li>
+        <li>האם הלחץ יורד באותה מידה בכל קילומטר? איך רואים את זה בגרף?</li>
+        <li>אילו חפצים השתנו ואילו לא? מה משותף לחפצים שהשתנו?</li>
+        <li>מה הקשר בין "כמה אוויר נמצא מעליכם" לבין הלחץ?</li>
+      </ul>
+    </section>
+  </main>
+</body>
+</html>

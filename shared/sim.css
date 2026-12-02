@@ -351,6 +351,45 @@ svg { max-width: 100%; }
 }
 .seg input:focus-visible + span { position: relative; z-index: 1; outline: var(--focus-ring); outline-offset: 2px; }
 
+/* מחוון אנכי: למעלה = יותר. השם והמספר למעלה, הקצוות צמודים לפס */
+.vslider {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  height: 100%;
+  min-height: 16rem;
+  text-align: center;
+}
+.vslider .control-label { margin: 0; }
+.vslider-value {
+  font-family: var(--font-head);
+  font-size: 1.375rem;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--accent-strong);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.vslider-end { color: var(--text-2); font-size: var(--fs-small); line-height: 1.3; white-space: nowrap; }
+/* הפס ממלא את הגובה שנשאר, אבל לא קובע אותו: הגובה בא מהציור שלידו */
+.vslider-track { position: relative; flex: 1; min-height: 10rem; width: 100%; }
+.vslider input {
+  position: absolute;
+  top: 0;
+  inset-inline-start: calc(50% - var(--tap) / 2);
+  writing-mode: vertical-lr;
+  direction: rtl; /* כך הערך הקטן למטה והגדול למעלה */
+  width: var(--tap);
+  height: 100%;
+  margin: 0;
+  accent-color: var(--accent-2);
+  cursor: pointer;
+}
+@supports selector(:has(a)) {
+  .vslider input:focus-visible { outline: none; }
+  .vslider:has(input:focus-visible) { outline: var(--focus-ring); outline-offset: 2px; border-radius: var(--radius-s); }
+}
+
 /* ===== 6. מד ===== */
 .meter { text-align: center; }
 .meter .control-label { margin: 0; }
@@ -372,6 +411,7 @@ svg { max-width: 100%; }
 .meter-value { margin: 0; font-family: var(--font-head); line-height: 1.1; color: var(--accent-strong); }
 .meter-num { font-size: 2.25rem; font-weight: 700; }
 .meter-of { color: var(--text-2); font-size: var(--fs-small); }
+.meter-unit { display: block; color: var(--text-2); font-size: var(--fs-small); line-height: 1.4; }
 
 /* ===== 7. טבלת מדידות ===== */
 .measurements { container: measurements / inline-size; }

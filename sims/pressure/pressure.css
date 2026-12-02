@@ -1,0 +1,134 @@
+/* =========================================================
+   pressure.css – הציור והפריסה של הדמיית לחץ האוויר
+   הצבעים של הפקדים בערכת הנושא (theme.css), והעיצוב המשותף ב-shared/sim.css
+   ========================================================= */
+
+/* ----- פריסה: מחוון הגובה צמוד לנוף, ממש לידו ----- */
+.pr-main {
+  grid-template-columns: auto minmax(0, 1fr) 24rem;
+  grid-template-rows: auto auto 1fr;
+  grid-template-areas:
+    "alt stage readings"
+    "alt stage stations"
+    "alt stage choices";
+}
+.pr-altitude { grid-area: alt; min-width: 6.5rem; }
+.pr-stations { grid-area: stations; }
+.pr-stage { position: relative; overflow: hidden; align-items: flex-start; }
+.pr-stage > svg { max-height: none; }
+
+@container sim (max-width: 56rem) {
+  .pr-main {
+    grid-template-columns: auto minmax(0, 2fr) minmax(0, 3fr);
+    grid-template-rows: none;
+    grid-template-areas:
+      "alt      stage    stage"
+      "stations stations stations"
+      "readings readings choices";
+  }
+}
+@container sim (max-width: 35rem) {
+  .pr-main {
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas: "alt stage" "stations stations" "readings readings" "choices choices";
+    column-gap: var(--sp-2);
+  }
+  /* הנוף מגיע עד קצה הכרטיס בצד אחד. בצד השני מחוון הגובה */
+  .sim-main.pr-main .pr-stage { margin-inline: 0 calc(-1 * var(--sim-pad)); border-radius: 0; }
+  /* עמודת הגובה צרה: המספר בלי "מ׳". הגובה המלא מופיע גם מתחת לברומטר */
+  .pr-altitude { min-width: 0; }
+  .pr-altitude .vslider-value { font-size: 1.0625rem; }
+  .pr-altitude .pr-unit { display: none; }
+}
+
+/* ----- כפתורי התחנות: שורה אחת, כל הכפתורים באותו רוחב ----- */
+.pr-stations .control-label { margin-bottom: var(--sp-1); }
+.pr-station-row { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: var(--sp-2); }
+.pr-station {
+  flex-direction: column;
+  gap: 0;
+  padding: var(--sp-1) var(--sp-1);
+  text-align: center;
+}
+.pr-station small { color: var(--text-2); font-family: var(--font-body); font-size: 0.9375rem; font-weight: 400; }
+.pr-station[aria-pressed="true"] { background: var(--accent); color: #fff; }
+.pr-station[aria-pressed="true"] small { color: #fff; }
+.pr-station[aria-pressed="true"]::before { content: "✓"; line-height: 1; }
+@supports (content: "✓" / "") {
+  .pr-station[aria-pressed="true"]::before { content: "✓" / ""; }
+}
+
+/* ----- הגובה ליד המספר של הברומטר ----- */
+.pr-alt-readout { margin: var(--sp-1) 0 0; text-align: center; color: var(--text-2); }
+.pr-alt-readout strong { color: var(--accent-strong); font-family: var(--font-head); }
+
+/* ----- הערה בתחנת המטוס: מעל הנוף, בלי להזיז את העמוד ----- */
+.pr-note {
+  position: absolute;
+  inset: var(--sp-2) var(--sp-2) auto;
+  margin: 0;
+  padding: var(--sp-2) var(--sp-3);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-s);
+  background: rgba(255, 255, 255, 0.96);
+  color: var(--text);
+  font-size: var(--fs-small);
+  line-height: 1.45;
+}
+
+/* ===== הציור ===== */
+/* קרקע וסלעים */
+.sc-earth { fill: #C49A68; }
+.sc-earth-deep { fill: #A47B4E; }
+.sc-layer { fill: none; stroke: #8E6A43; stroke-width: 2; stroke-dasharray: 10 8; opacity: 0.6; }
+.sc-far { fill: #A9C4DC; }
+.sc-rock { fill: #6E8196; }
+.sc-rock-shade { fill: #5A6B80; }
+.sc-snow { fill: #FFFFFF; }
+.sc-sand { fill: #E8D2A2; }
+/* מים */
+.sc-sea { fill: #2F7DB6; }
+.sc-deadsea { fill: #4FAFB8; }
+.sc-salt { fill: #F4F1E8; }
+.sc-wave { fill: none; stroke: #FFFFFF; stroke-width: 2.5; stroke-linecap: round; opacity: 0.75; }
+/* עננים ומטוס */
+.sc-cloud { fill: #FFFFFF; opacity: 0.92; }
+.sc-plane-body { fill: #F7F9FC; stroke: #33475E; stroke-width: 2.5; stroke-linejoin: round; }
+.sc-plane-tail { fill: var(--accent); stroke: #33475E; stroke-width: 2.5; stroke-linejoin: round; }
+.sc-plane-window { fill: #33475E; }
+.sc-trail { fill: none; stroke: #FFFFFF; stroke-width: 5; stroke-linecap: round; opacity: 0.55; }
+
+/* סרגל הגובה. לטקסט יש הילה לבנה, כך שהוא קריא גם על שמיים כהים */
+.sc-tick { stroke: var(--stage-ink); stroke-width: 2.5; }
+.sc-tick-minor { stroke: var(--stage-ink); stroke-width: 1.5; }
+.sc-label {
+  font-family: var(--font-head);
+  font-size: 20px;
+  font-weight: 600;
+  fill: var(--stage-ink);
+  stroke: #FFFFFF;
+  stroke-width: 5px;
+  stroke-linejoin: round;
+  paint-order: stroke;
+  direction: ltr;
+}
+.sc-marker { fill: var(--accent-2); stroke: #FFFFFF; stroke-width: 2; }
+.sc-level { stroke: var(--accent-2); stroke-width: 2.5; stroke-dasharray: 8 6; }
+
+/* הקפסולה */
+.cap-glass { fill: rgba(255, 255, 255, 0.42); stroke: #0B2F45; stroke-width: 5; }
+.cap-shine { fill: none; stroke: #FFFFFF; stroke-width: 6; stroke-linecap: round; opacity: 0.8; }
+.cap-metal { fill: #33475E; }
+.cap-tray { fill: #9DB0C3; stroke: #33475E; stroke-width: 2; }
+.cap-dial { fill: #FFFFFF; stroke: #0B2F45; stroke-width: 3; }
+.cap-dial-arc { fill: none; stroke: #9DB0C3; stroke-width: 4; }
+.cap-needle { stroke: var(--accent-2); stroke-width: 3.5; stroke-linecap: round; }
+
+/* במסך צר הציור קטן, ולכן הטקסט בתוכו גדול יותר.
+   ברוחב 360 כל טקסט בציור צריך להיות לפחות 14 פיקסלים על המסך */
+@container sim (max-width: 35rem) {
+  .sc-label { font-size: 36px; stroke-width: 8px; }
+  /* ההערה במטוס יורדת מתחת לנוף, כדי לא להסתיר אותו */
+  .pr-stage { flex-direction: column; }
+  .pr-note { position: static; border-width: 1px 0 0; border-radius: 0; }
+}
