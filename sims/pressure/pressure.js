@@ -44,7 +44,7 @@ const TRAY_SIZE = 3;
 const range = (to, step) => Array.from({ length: Math.round(to / step) + 1 }, (_, i) => +(i * step).toFixed(2));
 const UNITS = {
   hpa: {
-    button: "הקטו­פסקל", unit: "הקטופסקל", speech: "הקטופסקל", short: "הקטופסקל", digits: 0,
+    button: "הקטופסקל", unit: "הקטופסקל", speech: "הקטופסקל", short: "הקטופסקל", digits: 0,
     from: (p) => p,
     ticks: range(1000, 200).map((v) => [v, v]),
   },
@@ -132,7 +132,7 @@ const altReadout = document.createElement("p");
 altReadout.className = "pr-alt-readout";
 $("readings").append(altReadout);
 
-const unitControl = createSegmented($("choices"), {
+const unitControl = createSegmented($("choices"), { // שתי שורות של שניים (pr-units ב-CSS)
   label: "יחידות המידה",
   options: Object.entries(UNITS).map(([key, u]) => [key, u.button]),
   value: START_UNIT,
@@ -142,6 +142,7 @@ const unitControl = createSegmented($("choices"), {
     live.say(`היחידות: ${u.speech}. לחץ האוויר: ${speakPressure(altitude.value)}.`, 0);
   },
 });
+$("choices").lastElementChild.classList.add("pr-units");
 
 // ----- שכבת ההסבר: "הצצה פנימה" ומצב הזכוכית המגדלת -----
 let explainOn = START_EXPLAIN;
@@ -463,11 +464,12 @@ function buildWorld() {
   }
   airColumn = add(world, "rect", { class: "sc-air-col", y: y(COL_TOP) });
 
-  // סרגל גובה בצד, כל 1,000 מ׳
+  // סרגל גובה בצד, כל 1,000 מ׳. מעל הגובה המרבי הקווים דהויים ובלי מספרים
   for (let h = 0; h <= 14000; h += 500) {
     const major = h % 1000 === 0;
-    add(world, "path", { class: major ? "sc-tick" : "sc-tick-minor", d: `M0 ${y(h)}H${major ? 14 : 8}` });
-    if (major) add(world, "text", { class: "sc-label", x: 18, y: y(h) + 7 }).textContent = fmt(h);
+    const above = h > MAX_ALT;
+    add(world, "path", { class: `${major ? "sc-tick" : "sc-tick-minor"}${above ? " is-faded" : ""}`, d: `M0 ${y(h)}H${major ? 14 : 8}` });
+    if (major && !above) add(world, "text", { class: "sc-label", x: 18, y: y(h) + 7 }).textContent = fmt(h);
   }
 }
 
@@ -555,7 +557,8 @@ function fitScene() {
     svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
   }
   floorY = Math.round(H * 0.66);
-  capsuleScale = box.clientWidth < 480 ? 1.3 : 1; // במסך צר הקפסולה והחפצים גדולים יותר
+  // במסך צר הקפסולה והחפצים גדולים יותר. 1.4 הוא המקסימום: מעליו הכנפיים של הקפסולה נחתכות בשוליים
+  capsuleScale = box.clientWidth < 480 ? 1.4 : 1;
   [lensX, lensScale] = box.clientWidth < 480 ? [250, 1.15] : [178, 1];
   shownAlt = null; // לצייר מחדש
 }

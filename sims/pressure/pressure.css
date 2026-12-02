@@ -147,6 +147,17 @@
 /* סרגל הגובה. לטקסט יש הילה לבנה, כך שהוא קריא גם על שמיים כהים */
 .sc-tick { stroke: var(--stage-ink); stroke-width: 2.5; }
 .sc-tick-minor { stroke: var(--stage-ink); stroke-width: 1.5; }
+.sc-tick.is-faded, .sc-tick-minor.is-faded { opacity: 0.35; } /* מעל 11,000: ההדמיה לא מגיעה לשם */
+
+/* בורר היחידות: שתי שורות של שניים, כדי שלכל מילה יהיה מקום מלא */
+.pr-units .seg { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.pr-units .seg label:nth-child(n) span { border-width: 2px; border-radius: 0; }
+.pr-units .seg label:nth-child(even) span { border-inline-start-width: 0; }
+.pr-units .seg label:nth-child(n + 3) span { border-block-start-width: 0; }
+.pr-units .seg label:nth-child(1) span { border-start-start-radius: var(--radius-s); }
+.pr-units .seg label:nth-child(2) span { border-start-end-radius: var(--radius-s); }
+.pr-units .seg label:nth-child(3) span { border-end-start-radius: var(--radius-s); }
+.pr-units .seg label:nth-child(4) span { border-end-end-radius: var(--radius-s); }
 .sc-label {
   font-family: var(--font-head);
   font-size: 20px;
