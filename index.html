@@ -9,6 +9,14 @@
   <link rel="stylesheet" href="shared/tokens.css">
   <link rel="stylesheet" href="shared/sim.css">
   <style>
+    /* ראש העמוד: הכותרת מימין, האיור משמאל. במסך צר האיור עובר מעל הכותרת וקטן */
+    .catalog-head { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-5); }
+    .catalog-head p { margin: 0; }
+    .catalog-hero { display: block; flex: 0 1 26rem; min-width: 0; height: auto; }
+    @media (max-width: 900px) {
+      .catalog-head { flex-direction: column-reverse; align-items: stretch; gap: var(--sp-3); }
+      .catalog-hero { flex: none; width: 100%; max-width: 22rem; margin-inline: auto; }
+    }
     .catalog h1 { margin-bottom: var(--sp-1); font-size: var(--fs-question); font-weight: 700; color: var(--blue-grid); }
     .filters {
       display: grid;
@@ -127,8 +135,14 @@
   </header>
 
   <main class="page catalog" id="main" tabindex="-1">
-    <h1>בוחרים הדמיה ומתחילים לחקור</h1>
-    <p>הדמיות מדעיות לכיתות ה׳–ח׳</p>
+    <!-- הכותרת, ולידה איור קישוטי של כלי מדע וחקר -->
+    <div class="catalog-head">
+      <div>
+        <h1>בוחרים הדמיה ומתחילים לחקור</h1>
+        <p>הדמיות מדעיות לכיתות ה׳–ח׳</p>
+      </div>
+      <img class="catalog-hero" src="shared/catalog-hero.svg" alt="" width="520" height="150">
+    </div>
 
     <div class="filters" id="filters" hidden>
       <div id="grade"></div>
