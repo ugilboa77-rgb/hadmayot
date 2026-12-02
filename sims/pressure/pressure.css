@@ -8,9 +8,10 @@
   grid-template-columns: auto minmax(0, 1fr) 24rem;
   grid-template-rows: auto auto 1fr;
   grid-template-areas:
-    "alt stage readings"
-    "alt stage stations"
-    "alt stage choices";
+    "alt     stage   readings"
+    "alt     stage   stations"
+    "alt     stage   choices"
+    "objects objects objects";
 }
 .pr-altitude { grid-area: alt; min-width: 6.5rem; }
 .pr-stations { grid-area: stations; }
@@ -24,13 +25,14 @@
     grid-template-areas:
       "alt      stage    stage"
       "stations stations stations"
-      "readings readings choices";
+      "readings readings choices"
+      "objects  objects  objects";
   }
 }
 @container sim (max-width: 35rem) {
   .pr-main {
     grid-template-columns: auto minmax(0, 1fr);
-    grid-template-areas: "alt stage" "stations stations" "readings readings" "choices choices";
+    grid-template-areas: "alt stage" "stations stations" "readings readings" "choices choices" "objects objects";
     column-gap: var(--sp-2);
   }
   /* הנוף מגיע עד קצה הכרטיס בצד אחד. בצד השני מחוון הגובה */
@@ -57,6 +59,43 @@
 @supports (content: "✓" / "") {
   .pr-station[aria-pressed="true"]::before { content: "✓" / ""; }
 }
+
+/* ----- המגש: בחירת חפצים, "סגירה כאן" ו"בלון חדש" ----- */
+.pr-objects { grid-area: objects; padding-top: var(--sp-3); border-top: 1px solid var(--line); }
+.pr-objects .prediction { margin: 0 0 var(--sp-3); }
+.is-embed .pr-objects .prediction { display: none; }
+.pr-legend-note { color: var(--text-2); font-family: var(--font-body); font-size: var(--fs-small); font-weight: 400; }
+.pr-object-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--sp-2); }
+.pr-object { position: relative; display: block; }
+.pr-object input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.pr-object > span {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  height: 100%;
+  min-height: 3.5rem;
+  padding: var(--sp-1) var(--sp-2);
+  border: 2px solid var(--line-strong);
+  border-radius: var(--radius-s);
+  background: var(--surface);
+  font-family: var(--font-head);
+  font-size: var(--fs-small);
+  font-weight: 500;
+  line-height: 1.2;
+  color: var(--accent-strong);
+}
+.pr-object:hover > span { background: var(--accent-soft); }
+.pr-object input:checked + span { border-color: var(--accent); background: var(--accent); color: #fff; }
+.pr-object input:checked + span::after { content: "✓"; margin-inline-start: auto; }
+@supports (content: "✓" / "") {
+  .pr-object input:checked + span::after { content: "✓" / ""; }
+}
+.pr-object input:focus-visible + span { outline: var(--focus-ring); outline-offset: 2px; }
+.ob-icon { width: 2.25rem; height: 2.75rem; flex: none; border-radius: 4px; background: #F2F6FA; }
+.pr-tray-note { min-height: 1.6em; margin: var(--sp-1) 0 0; color: var(--warn); font-size: var(--fs-small); }
+.pr-seal-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2) var(--sp-3); }
+.pr-sealed { margin: 0; color: var(--text-2); }
+.pr-sealed strong { color: var(--accent-strong); font-family: var(--font-head); }
 
 /* ----- הגובה ליד המספר של הברומטר ----- */
 .pr-alt-readout { margin: var(--sp-1) 0 0; text-align: center; color: var(--text-2); }
@@ -124,10 +163,39 @@
 .cap-dial-arc { fill: none; stroke: #9DB0C3; stroke-width: 4; }
 .cap-needle { stroke: var(--accent-2); stroke-width: 3.5; stroke-linecap: round; }
 
+/* החפצים. כל צבע עם קו מתאר כהה, כדי שיבלטו על הזכוכית */
+.ob-bag-body { fill: #E8862A; stroke: #6B3608; stroke-width: 2.5; stroke-linejoin: round; }
+.ob-bag-seal { fill: #C9661A; stroke: #6B3608; stroke-width: 2; }
+.ob-bag-label { fill: #FFE9A8; }
+.ob-crease { display: none; fill: none; stroke: #4A2606; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.ob-shine { display: none; fill: none; stroke: #FFFFFF; stroke-width: 3.5; stroke-linecap: round; opacity: 0.85; }
+.is-crushed .ob-crease, .is-taut .ob-shine { display: inline; }
+.ob-balloon { fill: #D23A30; stroke: #741612; stroke-width: 2.5; stroke-linejoin: round; }
+.ob-balloon-shine { fill: none; stroke: #FFFFFF; stroke-width: 3.5; stroke-linecap: round; opacity: 0.8; }
+.ob-string { fill: none; stroke: #33475E; stroke-width: 2; }
+.ob-burst { display: none; }
+.is-burst .ob-burst { display: inline; }
+.is-burst .ob-whole { display: none; }
+.ob-marsh { fill: #FFFDF8; stroke: #8C7B6B; stroke-width: 2.5; }
+.ob-marsh-top { fill: #FFFFFF; stroke: #8C7B6B; stroke-width: 2; }
+.ob-bottle { fill: #CFE7F5; stroke: #2F5F80; stroke-width: 2.5; stroke-linejoin: round; }
+.ob-bottle-band { fill: none; stroke: #2F5F80; stroke-width: 1.5; }
+.ob-cap { fill: #2B6CB0; stroke: #1A3F6A; stroke-width: 2; }
+.ob-hole { fill: #2F5F80; }
+.ob-jar { fill: rgba(225, 240, 244, 0.85); stroke: #4D6470; stroke-width: 2.5; }
+.ob-lid { fill: #8A97A8; stroke: #4D5560; stroke-width: 2; }
+.ob-glass-shine { fill: none; stroke: #FFFFFF; stroke-width: 3.5; stroke-linecap: round; }
+.ob-water-bag { fill: rgba(236, 246, 252, 0.9); stroke: #2F6F8F; stroke-width: 2.5; stroke-linejoin: round; }
+.ob-water { fill: #7EC3E3; }
+.ob-zip { fill: none; stroke: #2F6F8F; stroke-width: 2; }
+.ob-stone { fill: #8F8A82; stroke: #4E4A44; stroke-width: 2.5; stroke-linejoin: round; }
+.ob-stone-mark { fill: none; stroke: #4E4A44; stroke-width: 2; stroke-linecap: round; }
+
 /* במסך צר הציור קטן, ולכן הטקסט בתוכו גדול יותר.
    ברוחב 360 כל טקסט בציור צריך להיות לפחות 14 פיקסלים על המסך */
 @container sim (max-width: 35rem) {
   .sc-label { font-size: 36px; stroke-width: 8px; }
+  .pr-object-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   /* ההערה במטוס יורדת מתחת לנוף, כדי לא להסתיר אותו */
   .pr-stage { flex-direction: column; }
   .pr-note { position: static; border-width: 1px 0 0; border-radius: 0; }

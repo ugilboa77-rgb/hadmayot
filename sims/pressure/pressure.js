@@ -12,6 +12,7 @@ import { createVSlider } from "../../shared/kit/vslider.js";
 import { createSegmented } from "../../shared/kit/segmented.js";
 import { setupFullscreen } from "../../shared/kit/fullscreen.js";
 import { setupReset } from "../../shared/kit/reset.js";
+import { OBJECTS, objectByKey, volume, describe, shape, iconSvg, BAG_MAX } from "./objects.js";
 
 // ----- כיול: האטמוספרה הסטנדרטית (ISA), השכבה התחתונה -----
 const P0 = 1013.25; // הקטופסקל בגובה פני הים
@@ -32,6 +33,8 @@ const STATIONS = [
   { key: "plane", name: "גובה טיסה של מטוס", short: "מטוס", alt: 11000 },
 ];
 const PLANE_NOTE_FROM = 10700; // ההערה על הלחץ בתוך המטוס מופיעה מהגובה הזה
+const START_TRAY = ["bag", "balloon", "stone"]; // החפצים על המגש בהתחלה
+const TRAY_SIZE = 3;
 
 // ----- יחידות. ticks: המספרים על הברומטר, במקום שלהם בהקטופסקל -----
 const range = (to, step) => Array.from({ length: Math.round(to / step) + 1 }, (_, i) => +(i * step).toFixed(2));
@@ -136,11 +139,103 @@ const unitControl = createSegmented($("choices"), {
 
 const speakPressure = (h) => `${pressureText(pressureAt(h), unitKey).replace("%", "")} ${UNITS[unitKey].speech}`;
 
+// =========================================================
+// המגש: 3 חפצים, "סגירה כאן" ו"בלון חדש"
+// =========================================================
+let tray = [...START_TRAY]; // לפי המקום על המגש, מימין לשמאל. null = מקום פנוי
+let sealAlt = START_ALT;     // הגובה שבו החפצים הסגורים נסגרו
+let balloonAlt = START_ALT;  // הגובה שבו הבלון נופח (משתנה גם ב"בלון חדש")
+let balloonBurst = false;
+
+const objectsBox = $("objects");
+objectsBox.innerHTML = `
+  <p class="prediction">לפני שעולים, כתבו במסמך שלכם: אילו חפצים ישתנו, ואיך?</p>
+  <fieldset class="control">
+    <legend class="control-label">החפצים על המגש <span class="pr-legend-note">(עד ${TRAY_SIZE})</span></legend>
+    <div class="pr-object-grid"></div>
+  </fieldset>
+  <p class="pr-tray-note" id="tray-note"></p>
+  <div class="pr-seal-row">
+    <button type="button" class="btn" id="seal">סגירה כאן</button>
+    <button type="button" class="btn" id="new-balloon" hidden>בלון חדש</button>
+    <p class="pr-sealed" id="sealed"></p>
+  </div>`;
+const grid = objectsBox.querySelector(".pr-object-grid");
+const objectInputs = OBJECTS.map((o) => {
+  const label = document.createElement("label");
+  label.className = "pr-object";
+  label.innerHTML = `<input type="checkbox" value="${o.key}"><span>${iconSvg(o.key)}<span>${o.name}</span></span>`;
+  const input = label.querySelector("input");
+  input.addEventListener("change", () => toggleObject(o.key, input));
+  grid.append(label);
+  return input;
+});
+const trayNote = $("tray-note");
+const sealButton = $("seal");
+const newBalloon = $("new-balloon");
+
+function toggleObject(key, input) {
+  if (input.checked) {
+    const free = tray.indexOf(null);
+    if (free < 0) {
+      input.checked = false;
+      trayNote.textContent = `על המגש יש מקום ל-${TRAY_SIZE} חפצים. כדי להוסיף חפץ, הורידו קודם חפץ אחר.`;
+      live.say(trayNote.textContent, 0);
+      return;
+    }
+    tray[free] = key;
+  } else {
+    tray[tray.indexOf(key)] = null;
+  }
+  trayNote.textContent = "";
+  drawTray();
+  live.say(`${objectByKey[key].name} ${input.checked ? "על המגש" : "ירד מהמגש"}.`, 0);
+}
+
+sealButton.addEventListener("click", () => {
+  sealAlt = altitude.value;
+  if (!balloonBurst) balloonAlt = sealAlt;
+  updateTrayUi();
+  shownAlt = null;
+  live.say(`החפצים הסגורים נסגרו בגובה ${altSpeech(sealAlt)} מטר.`, 0);
+});
+newBalloon.addEventListener("click", () => {
+  balloonBurst = false;
+  balloonAlt = altitude.value;
+  updateTrayUi();
+  shownAlt = null;
+  sealButton.focus(); // הכפתור "בלון חדש" נעלם, ולכן המיקוד עובר לכפתור שלידו
+  live.say(`בלון חדש נופח בגובה ${altSpeech(balloonAlt)} מטר.`, 0);
+});
+
+/** r של חפץ: הלחץ שבו נסגר ÷ הלחץ בחוץ */
+const ratioOf = (key, p) => (key === "balloon" ? pressureAt(balloonAlt) : pressureAt(sealAlt)) / p;
+/** הנפח של חפץ על המגש, בגובה h. הבלון שהתפוצץ נשאר מפוצץ */
+function volumeAt(key, h) {
+  if (key === "balloon" && balloonBurst) return null;
+  return volume(key, ratioOf(key, pressureAt(h)));
+}
+
+function trayText(h) {
+  const items = tray.filter(Boolean);
+  if (!items.length) return "המגש ריק.";
+  return "על המגש: " + items.map((k) => `${objectByKey[k].name}: ${describe(k, volumeAt(k, h))}`).join(". ") + ".";
+}
+
+function updateTrayUi() {
+  objectInputs.forEach((input) => { input.checked = tray.includes(input.value); });
+  newBalloon.hidden = !(balloonBurst && tray.includes("balloon"));
+  const balloonLine = tray.includes("balloon") && balloonAlt !== sealAlt && !balloonBurst
+    ? ` הבלון נופח בגובה: <strong>${altHtml(balloonAlt)}</strong>` : "";
+  $("sealed").innerHTML = `נסגרו בגובה: <strong>${altHtml(sealAlt)}</strong>.${balloonLine}`;
+}
+
 function changed() {
   const h = altitude.value;
   stationButtons.forEach((b, i) => b.setAttribute("aria-pressed", String(STATIONS[i].alt === h)));
   const s = stationAt(h);
-  live.say(`גובה ${altSpeech(h)} מטר${s ? `, ${s.name}` : ""}. לחץ האוויר: ${speakPressure(h)}.`);
+  // אם הבלון יתפוצץ בדרך לגובה החדש, trayText כבר אומר את זה
+  live.say(`גובה ${altSpeech(h)} מטר${s ? `, ${s.name}` : ""}. לחץ האוויר: ${speakPressure(h)}. ${trayText(h)}`);
 }
 changed();
 
@@ -152,6 +247,11 @@ setupReset($("reset"), () => {
   const u = UNITS[START_UNIT];
   meter.setScale({ ticks: u.ticks, unit: u.unit });
   stationButtons.forEach((b, i) => b.setAttribute("aria-pressed", String(STATIONS[i].alt === START_ALT)));
+  tray = [...START_TRAY];
+  sealAlt = balloonAlt = START_ALT;
+  balloonBurst = false;
+  trayNote.textContent = "";
+  drawTray();
 }, live);
 
 // =========================================================
@@ -246,26 +346,71 @@ function buildCapsule() {
   // הנקודה 0,0 היא רצפת הקפסולה. זה הגובה שמוצג
   add(capsule, "path", { class: "sc-level", d: `M${-CAPSULE_X + 16} 0H-112` });
   add(capsule, "path", { class: "sc-marker", d: `M${-CAPSULE_X} -9L${-CAPSULE_X + 14} 0L${-CAPSULE_X} 9Z` });
-  add(capsule, "rect", { class: "cap-metal", x: -40, y: -186, width: 80, height: 18, rx: 6 });
-  add(capsule, "path", { class: "cap-metal", d: "M0 -186V-204", stroke: "#33475E", "stroke-width": 4 });
-  add(capsule, "circle", { class: "cap-metal", cx: 0, cy: -206, r: 6 });
-  add(capsule, "path", { class: "cap-metal", d: "M-108 -60L-126 -20L-108 -24ZM108 -60L126 -20L108 -24Z" });
-  add(capsule, "rect", { class: "cap-glass", x: -110, y: -174, width: 220, height: 174, rx: 44 });
-  add(capsule, "path", { class: "cap-shine", d: "M-84 -112Q-82 -146 -52 -152" });
-  add(capsule, "rect", { class: "cap-tray", x: -92, y: -36, width: 184, height: 12, rx: 3 });
-  add(capsule, "path", { class: "cap-metal", d: "M-110 -24H110V-10Q110 0 100 0H-100Q-110 0 -110 -10Z" });
-  // ברומטר קטן בתוך הקפסולה: אותו מחוג כמו בברומטר הגדול
-  add(capsule, "circle", { class: "cap-dial", cx: 66, cy: -122, r: 26 });
-  add(capsule, "path", { class: "cap-dial-arc", d: "M48 -118A18 18 0 0 1 84 -118" });
-  needle = add(capsule, "line", { class: "cap-needle", x1: 66, y1: -118, x2: 48, y2: -118 });
-  add(capsule, "circle", { class: "cap-metal", cx: 66, cy: -118, r: 3.5 });
+  body = add(capsule, "g", {});
+  add(body, "rect", { class: "cap-metal", x: -40, y: -214, width: 80, height: 18, rx: 6 });
+  add(body, "path", { class: "cap-metal", d: "M-108 -70L-126 -24L-108 -28ZM108 -70L126 -24L108 -28Z" });
+  add(body, "rect", { class: "cap-glass", x: -110, y: -202, width: 220, height: 202, rx: 44 });
+  add(body, "path", { class: "cap-shine", d: "M-86 -132Q-84 -172 -50 -180" });
+  // ברומטר קטן למעלה: אותו מחוג כמו בברומטר הגדול
+  add(body, "circle", { class: "cap-dial", cx: 0, cy: -164, r: 23 });
+  add(body, "path", { class: "cap-dial-arc", d: "M-15 -160A15 15 0 0 1 15 -160" });
+  needle = add(body, "line", { class: "cap-needle", x1: 0, y1: -160, x2: -15, y2: -160 });
+  add(body, "circle", { class: "cap-metal", cx: 0, cy: -160, r: 3.5 });
+  // המגש והחפצים
+  add(body, "rect", { class: "cap-tray", x: -100, y: TRAY_TOP, width: 200, height: 12, rx: 3 });
+  add(body, "path", { class: "cap-metal", d: "M-110 -24H110V-10Q110 0 100 0H-100Q-110 0 -110 -10Z" });
+  slots = SLOT_X.map((x) => add(body, "g", { transform: `translate(${x} ${TRAY_TOP})` }));
+}
+
+// ----- החפצים על המגש -----
+const TRAY_TOP = -36;          // החפצים עומדים כאן
+const SLOT_X = [64, 0, -64];    // מימין לשמאל, כמו הסדר ברשימה
+const OBJ_SCALE = 1.15;         // הגודל של החפצים בציור, כשהנפח לא השתנה
+let body;                       // הקפסולה עצמה, בלי הקו שמסמן את הגובה
+let slots = [];
+let drawn = [];                 // מה מצויר בכל מקום, כדי לא לבנות מחדש בכל פריים
+
+function drawTray() {
+  tray.forEach((key, i) => {
+    if (drawn[i] === key) return;
+    drawn[i] = key;
+    slots[i].innerHTML = key ? `<g transform="scale(${OBJ_SCALE})"><g class="ob ob-${key}">${shape(key)}</g></g>` : "";
+  });
+  updateTrayUi();
+  shownAlt = null; // לצייר מחדש
+}
+
+/** מעדכן את הגודל של כל חפץ לגובה h */
+function sizeTray(h) {
+  const p = pressureAt(h);
+  tray.forEach((key, i) => {
+    if (!key) return;
+    const g = slots[i].querySelector(".ob");
+    if (key === "balloon" && !balloonBurst && volume(key, ratioOf(key, p)) === null) {
+      balloonBurst = true; // התפוצץ. נשאר כך עד "בלון חדש"
+      updateTrayUi();
+    }
+    const v = volumeAt(key, h);
+    g.classList.toggle("is-burst", v === null);
+    g.classList.toggle("is-crushed", v !== null && v < 0.97 && (key === "bag" || key === "bottle"));
+    g.classList.toggle("is-taut", key === "bag" && v >= BAG_MAX - 1e-9);
+    if (v === null) { g.removeAttribute("transform"); return; }
+    if (key === "bottle") {
+      // הבקבוק מתמעך לרוחב. הפקק נשאר באותו גודל
+      g.querySelector(".ob-squash").setAttribute("transform", `scale(${v.toFixed(3)} 1)`);
+    } else {
+      g.setAttribute("transform", `scale(${Math.sqrt(v).toFixed(3)})`);
+    }
+  });
 }
 
 buildWorld();
 buildCapsule();
+drawTray();
 
 // ----- גודל הציור: במסך צר הנוף גבוה יותר, כדי שיראו יותר שמיים -----
 let H = 512;
+let capsuleScale = 1;
 let floorY = 333;
 function fitScene() {
   const svg = scene;
@@ -278,6 +423,7 @@ function fitScene() {
     svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
   }
   floorY = Math.round(H * 0.66);
+  capsuleScale = box.clientWidth < 480 ? 1.3 : 1; // במסך צר הקפסולה והחפצים גדולים יותר
   shownAlt = null; // לצייר מחדש
 }
 new ResizeObserver(fitScene).observe($("stage"));
@@ -306,9 +452,11 @@ createLoop(sim, (dt) => {
 
   world.setAttribute("transform", `translate(0 ${(floorY + current * K).toFixed(1)})`);
   capsule.setAttribute("transform", `translate(${CAPSULE_X} ${floorY})`);
+  body.setAttribute("transform", `scale(${capsuleScale})`);
   const a = Math.PI * (1 - Math.min(p, METER_MAX) / METER_MAX);
-  needle.setAttribute("x2", (66 + 18 * Math.cos(a)).toFixed(1));
-  needle.setAttribute("y2", (-118 - 18 * Math.sin(a)).toFixed(1));
+  needle.setAttribute("x2", (15 * Math.cos(a)).toFixed(1));
+  needle.setAttribute("y2", (-160 - 15 * Math.sin(a)).toFixed(1));
+  sizeTray(h);
 
   meter.set(p);
   altReadout.innerHTML = `בגובה <strong>${altHtml(h)}</strong>`;
