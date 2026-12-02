@@ -12,6 +12,8 @@
 //   });
 //   table.add({ speed: 4, value: 20 })   מחזיר את השורה, עם מספר המדידה (n)
 // לעמודה אפשר להוסיף format: (v) => "טקסט", כדי להציג מילה במקום ערך.
+// table.refresh()  מציג מחדש את הכותרות והשורות, אחרי שינוי ב-label או ב-format
+//                  של עמודה (למשל כשמחליפים יחידת מידה).
 //
 // המדידות נשמרות ברענון (ראו storage.js). "ניקוי הכול" מוחק גם את השמירה.
 // "העתקת הטבלה" מעתיקה טבלה אמיתית, להדבקה ב-Google Docs או ב-Word.
@@ -65,14 +67,18 @@ export function createMeasurements(host, { title, storageKey, caption, columns, 
 
   host.querySelector("caption").textContent = caption;
   const headRow = host.querySelector("thead tr");
-  for (const text of ["מס׳", "סימן", ...columns.map((c) => c.label), ""]) {
-    const th = document.createElement("th");
-    th.scope = "col";
-    th.setAttribute("role", "columnheader");
-    if (text) th.textContent = text;
-    else th.innerHTML = '<span class="visually-hidden">מחיקה</span>';
-    headRow.append(th);
+  function heads() {
+    headRow.replaceChildren();
+    for (const text of ["מס׳", "סימן", ...columns.map((c) => c.label), ""]) {
+      const th = document.createElement("th");
+      th.scope = "col";
+      th.setAttribute("role", "columnheader");
+      if (text) th.textContent = text;
+      else th.innerHTML = '<span class="visually-hidden">מחיקה</span>';
+      headRow.append(th);
+    }
   }
+  heads();
 
   function cell(tag, role, label) {
     const el = document.createElement(tag);
@@ -208,6 +214,11 @@ export function createMeasurements(host, { title, storageKey, caption, columns, 
     empty.focus();
   });
 
+  function refresh() {
+    heads();
+    render();
+  }
+
   render();
-  return { add };
+  return { add, refresh };
 }

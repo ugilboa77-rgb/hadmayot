@@ -12,6 +12,8 @@ import { createVSlider } from "../../shared/kit/vslider.js";
 import { createSegmented } from "../../shared/kit/segmented.js";
 import { setupFullscreen } from "../../shared/kit/fullscreen.js";
 import { setupReset } from "../../shared/kit/reset.js";
+import { createMeasurements } from "../../shared/kit/measurements.js";
+import { createChart } from "../../shared/kit/chart.js";
 import { OBJECTS, objectByKey, volume, describe, shape, iconSvg, BAG_MAX } from "./objects.js";
 import { createLens, lensCounts, LENS_R } from "./explain.js";
 
@@ -41,22 +43,22 @@ const TRAY_SIZE = 3;
 const range = (to, step) => Array.from({ length: Math.round(to / step) + 1 }, (_, i) => +(i * step).toFixed(2));
 const UNITS = {
   hpa: {
-    button: "הקטו­פסקל", unit: "הקטופסקל", speech: "הקטופסקל", digits: 0,
+    button: "הקטו­פסקל", unit: "הקטופסקל", speech: "הקטופסקל", short: "הקטופסקל", digits: 0,
     from: (p) => p,
     ticks: range(1000, 200).map((v) => [v, v]),
   },
   atm: {
-    button: "אטמוספרה", unit: "אטמוספרות", speech: "אטמוספרות", digits: 2,
+    button: "אטמוספרה", unit: "אטמוספרות", speech: "אטמוספרות", short: "אטמוספרות", digits: 2,
     from: (p) => p / P0,
     ticks: range(1, 0.2).map((v) => [v * P0, v.toFixed(1)]),
   },
   mmhg: {
-    button: "מ״מ כספית", unit: "מ״מ כספית", speech: "מילימטר כספית", digits: 0,
+    button: "מ״מ כספית", unit: "מ״מ כספית", speech: "מילימטר כספית", short: "מ״מ כספית", digits: 0,
     from: (p) => (p / P0) * 760,
     ticks: range(800, 200).map((v) => [(v / 760) * P0, v]),
   },
   pct: {
-    button: "אחוזים", unit: "מהלחץ בגובה פני הים", speech: "אחוז מהלחץ בגובה פני הים", digits: 0,
+    button: "אחוזים", unit: "מהלחץ בגובה פני הים", speech: "אחוז מהלחץ בגובה פני הים", short: "%", digits: 0,
     from: (p) => (p / P0) * 100,
     ticks: range(100, 20).map((v) => [(v / 100) * P0, v]),
     suffix: "%",
@@ -133,9 +135,8 @@ const unitControl = createSegmented($("choices"), {
   options: Object.entries(UNITS).map(([key, u]) => [key, u.button]),
   value: START_UNIT,
   onChange: (key) => {
-    unitKey = key;
+    applyUnit(key);
     const u = UNITS[key];
-    meter.setScale({ ticks: u.ticks, unit: u.unit });
     live.say(`היחידות: ${u.speech}. לחץ האוויר: ${speakPressure(altitude.value)}.`, 0);
   },
 });
@@ -275,9 +276,7 @@ setupFullscreen($("full"), sim);
 setupReset($("reset"), () => {
   altitude.set(START_ALT);
   unitControl.set(START_UNIT);
-  unitKey = START_UNIT;
-  const u = UNITS[START_UNIT];
-  meter.setScale({ ticks: u.ticks, unit: u.unit });
+  applyUnit(START_UNIT);
   stationButtons.forEach((b, i) => b.setAttribute("aria-pressed", String(STATIONS[i].alt === START_ALT)));
   tray = [...START_TRAY];
   sealAlt = balloonAlt = START_ALT;
@@ -289,6 +288,81 @@ setupReset($("reset"), () => {
   lens.setMode(START_LENS);
   updateExplain();
 }, live);
+
+// =========================================================
+// טבלת המדידות והגרף. הלחץ נשמר בהקטופסקל, ומוצג ביחידה שנבחרה
+// =========================================================
+const CHART_MIN_ALT = -1000;  // הציר האנכי של הגרף: גובה, מ-1,000- ועד 12,000 מ׳
+const CHART_MAX_ALT = 12000;
+const CHART_ALT_STEP = 2000;
+const finite = (f) => (v) => (Number.isFinite(v) ? f(v) : undefined); // שמירה פגומה לא נטענת
+// התו הבלתי נראה שומר על סימן המינוס משמאל למספר בתוך טקסט מימין לשמאל, גם בהעתקה
+const altCell = (h) => (h < 0 ? "\u200E" : "") + fmt(h);
+
+const pressureAxis = () => {
+  const u = UNITS[unitKey];
+  return { key: "p", label: `לחץ האוויר (${u.short})`, min: 0, max: METER_MAX, ticks: u.ticks, format: (p) => pressureText(p, unitKey) };
+};
+const chart = createChart($("chart"), {
+  x: pressureAxis(),
+  y: { key: "alt", label: "גובה (מ׳)", min: CHART_MIN_ALT, max: CHART_MAX_ALT, step: CHART_ALT_STEP, format: altCell },
+  series: ["מדידה"],
+  seriesOf: () => 0,
+});
+
+const pressureColumn = { key: "p", label: "", result: true, format: finite((p) => pressureText(p, unitKey)) };
+const setPressureLabel = () => { pressureColumn.label = `לחץ (${UNITS[unitKey].short})`; };
+setPressureLabel();
+const table = createMeasurements($("table"), {
+  title: "לחץ האוויר והגובה",
+  storageKey: "pressure", // שונה בכל הדמיה
+  caption: "המדידות שלי",
+  columns: [
+    { key: "place", label: "מקום", format: (k) => (k === "none" ? "—" : STATIONS.find((s) => s.key === k)?.name) },
+    { key: "alt", label: "גובה (מ׳)", format: finite(altCell) },
+    pressureColumn,
+  ],
+  seriesOf: () => 0,
+  live,
+  onChange: (rows) => {
+    chart.draw(rows);
+    $("record-status").textContent = rows.length ? `בטבלה: ${rows.length}` : "";
+  },
+});
+
+$("record").addEventListener("click", () => {
+  const h = altitude.value; // הגובה שמוצג לתלמיד. הלחץ מחושב ממנו
+  const row = table.add({ place: stationAt(h)?.key ?? "none", alt: h, p: pressureAt(h) });
+  $("record-status").textContent = `מדידה ${row.n} נרשמה`;
+  live.say(`מדידה ${row.n} נרשמה. גובה ${altSpeech(h)} מטר, לחץ האוויר ${speakPressure(h)}.`, 0);
+});
+
+// עקומת המודל: כבויה בהתחלה, כדי שהתלמידים יגלו את הצורה מהנקודות שלהם
+const MODEL_CURVE = [];
+for (let h = MIN_ALT; h < MAX_ALT; h += 100) MODEL_CURVE.push([pressureAt(h), h]);
+MODEL_CURVE.push([pressureAt(MAX_ALT), MAX_ALT]);
+const curveButton = document.createElement("button");
+curveButton.type = "button";
+curveButton.className = "btn pr-curve-toggle";
+curveButton.textContent = "הצגת עקומת המודל";
+curveButton.setAttribute("aria-pressed", "false");
+curveButton.addEventListener("click", () => {
+  const on = curveButton.getAttribute("aria-pressed") !== "true";
+  curveButton.setAttribute("aria-pressed", String(on));
+  chart.setCurve(on ? MODEL_CURVE : null);
+  live.say(on ? "עקומת המודל מוצגת בגרף." : "עקומת המודל הוסתרה.", 0);
+});
+$("chart").append(curveButton);
+
+/** יחידה חדשה: הברומטר, הטבלה, הגרף וההעתקה */
+function applyUnit(key) {
+  unitKey = key;
+  const u = UNITS[key];
+  meter.setScale({ ticks: u.ticks, unit: u.unit });
+  setPressureLabel();
+  table.refresh();
+  chart.setAxes({ x: pressureAxis() });
+}
 
 // =========================================================
 // הנוף. כל מקום מצויר בגובה האמיתי שלו: y = -גובה × K

@@ -70,8 +70,21 @@
           <p class="control-label" id="stations-label">קפיצה לתחנה</p>
         </div>
         <div class="sim-readings" id="readings"></div>
+        <div class="sim-record">
+          <button type="button" class="btn btn-primary" id="record">רשמו מדידה</button>
+          <p class="record-status" id="record-status"></p>
+        </div>
         <div class="sim-choices" id="choices"></div>
         <div class="pr-objects" id="objects"></div>
+      </div>
+    </section>
+
+    <!-- 4. טבלת מדידות וגרף -->
+    <section class="data" aria-labelledby="data-title">
+      <h2 id="data-title">המדידות שלי</h2>
+      <div class="data-grid">
+        <div id="table"></div>
+        <div id="chart"></div>
       </div>
     </section>
 

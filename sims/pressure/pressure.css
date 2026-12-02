@@ -6,9 +6,10 @@
 /* ----- פריסה: מחוון הגובה צמוד לנוף, ממש לידו ----- */
 .pr-main {
   grid-template-columns: auto minmax(0, 1fr) 24rem;
-  grid-template-rows: auto auto 1fr;
+  grid-template-rows: auto auto auto 1fr;
   grid-template-areas:
     "alt     stage   readings"
+    "alt     stage   record"
     "alt     stage   stations"
     "alt     stage   choices"
     "objects objects objects";
@@ -31,13 +32,14 @@
       "alt      stage    stage"
       "stations stations stations"
       "readings readings choices"
+      "record   record   choices"
       "objects  objects  objects";
   }
 }
 @container sim (max-width: 35rem) {
   .pr-main {
     grid-template-columns: auto minmax(0, 1fr);
-    grid-template-areas: "alt stage" "stations stations" "readings readings" "choices choices" "objects objects";
+    grid-template-areas: "alt stage" "stations stations" "readings readings" "record record" "choices choices" "objects objects";
     column-gap: var(--sp-2);
   }
   /* הנוף מגיע עד קצה הכרטיס בצד אחד. בצד השני מחוון הגובה */
@@ -275,4 +277,12 @@
   /* הזכוכית המגדלת מוגדלת פי 1.15 במסך צר, ולכן הגופן קטן קצת יותר */
   .lens-side { font-size: 31px; stroke-width: 7px; }
   .lens-caption { font-size: 31px; stroke-width: 7px; }
+}
+
+/* ===== הגרף: המתג של עקומת המודל ===== */
+.pr-curve-toggle { margin-top: var(--sp-3); }
+.pr-curve-toggle[aria-pressed="true"] { background: var(--accent); color: #fff; }
+.pr-curve-toggle[aria-pressed="true"]::before { content: "✓"; line-height: 1; }
+@supports (content: "✓" / "") {
+  .pr-curve-toggle[aria-pressed="true"]::before { content: "✓" / ""; }
 }

@@ -12,6 +12,14 @@
 //   });
 //   chart.draw(rows)
 //
+// אפשרויות נוספות לציר מספרי (בשביל ציר שמתחיל במספר שלילי, או ביחידות):
+//   min    – תחילת הציר (ברירת המחדל 0). המספרים על הציר הם כפולות של step
+//   ticks  – רשימה של [ערך, טקסט] במקום step. הערך במונחים של הציר
+//   format – פונקציה שמקבלת ערך ומחזירה טקסט: למספרים על הציר ולפרטים של נקודה
+//   chart.setAxes({ x, y })  מחליף את ההגדרות של הצירים (למשל ביחידה אחרת),
+//                            בלי להזיז את הנקודות. המפתחות (key) נשארים אותו דבר
+//   chart.setCurve(points)   עקומה דקה מתחת לנקודות: רשימה של [x, y], או null
+//
 // כשיש כמה צירים, מעל הגרף מופיע הבורר "ציר אופקי". name הוא השם
 // הקצר בבורר (בלעדיו מופיע label). ציר עם categories מציג קטגוריות,
 // משמאל לימין לפי הסדר ברשימה. הצבעים והסימנים לא משתנים.
@@ -29,7 +37,7 @@ const HEIGHT = 320;
 const REACH = 32; // כמה קרוב לנקודה צריך להיות כדי לבחור אותה (פיקסלים)
 
 export function createChart(host, { x, y, series, seriesOf }) {
-  const axes = [x].flat();
+  let axes = [x].flat();
   let axis = axes[0];
   if (series.length > MAX_SERIES) throw new Error(`אפשר עד ${MAX_SERIES} סדרות בגרף`);
 
@@ -58,6 +66,7 @@ export function createChart(host, { x, y, series, seriesOf }) {
   const readout = host.querySelector(".chart-readout");
 
   let rows = [];
+  let curve = null; // עקומת מודל, אם יש
   let spots = []; // מקומות בגרף. מדידות שנמצאות בדיוק באותו מקום מקובצות יחד
   let active = -1;
   let width = 0;
@@ -65,21 +74,35 @@ export function createChart(host, { x, y, series, seriesOf }) {
   // המקום של ערך על הציר: מספר, או אמצע הרצועה של הקטגוריה
   const place = (a, value) => (a.categories ? a.categories.findIndex(([key]) => key === value) + 0.5 : value);
   const nameOf = (a, value) => (a.categories ? a.categories.find(([key]) => key === value)[1] : value);
-  const px = (v) => PAD.left + ((width - PAD.left - PAD.right) * v) / (axis.categories?.length ?? axis.max);
-  const py = (v) => HEIGHT - PAD.bottom - ((HEIGHT - PAD.top - PAD.bottom) * v) / y.max;
+  const low = (a) => a.min ?? 0;
+  // רווח משמאל לגרף: גדל אם המספרים על הציר האנכי ארוכים (למשל 12,000)
+  const padLeft = () => Math.max(PAD.left, 34 + 8.5 * Math.max(...tickList(y).map(([, t]) => String(t).length)));
+  const px = (v) => padLeft() + ((width - padLeft() - PAD.right) * (v - (axis.categories ? 0 : low(axis)))) / (axis.categories?.length ?? axis.max - low(axis));
+  const py = (v) => HEIGHT - PAD.bottom - ((HEIGHT - PAD.top - PAD.bottom) * (v - low(y))) / (y.max - low(y));
+  const fmtVal = (a, v) => (a.format ? a.format(v) : v);
+  // המספרים על ציר: ticks, או כפולות של step מ-min ועד max
+  const tickList = (a) => {
+    if (a.ticks) return a.ticks;
+    const list = [];
+    for (let v = Math.ceil(low(a) / a.step) * a.step || 0; v <= a.max; v += a.step) list.push([v, fmtVal(a, v)]);
+    return list;
+  };
 
   function gridSVG() {
-    const l = PAD.left, r = width - PAD.right, t = PAD.top, b = HEIGHT - PAD.bottom;
+    const l = padLeft(), r = width - PAD.right, t = PAD.top, b = HEIGHT - PAD.bottom;
     let out = "";
-    for (let v = 0; v <= y.max; v += y.step) {
-      out += `<line class="${v === 0 ? "chart-axis" : ""}" x1="${l}" x2="${r}" y1="${py(v)}" y2="${py(v)}"/>`;
-      out += `<text class="chart-num" text-anchor="end" x="${l - 8}" y="${py(v) + 5}">${v}</text>`;
+    for (const [v, label] of tickList(y)) {
+      out += `<line class="${v === low(y) ? "chart-axis" : ""}" x1="${l}" x2="${r}" y1="${py(v)}" y2="${py(v)}"/>`;
+      out += `<text class="chart-num" text-anchor="end" x="${l - 8}" y="${py(v) + 5}">${label}</text>`;
     }
+    // אם הציר לא מתחיל במספר שמופיע עליו, הקו התחתון מצויר בנפרד
+    if (!tickList(y).some(([v]) => v === low(y))) out += `<line class="chart-axis" x1="${l}" x2="${r}" y1="${b}" y2="${b}"/>`;
     const ticks = axis.categories
-      ? axis.categories.map(([key, text]) => [place(axis, key), text])
-      : Array.from({ length: Math.floor(axis.max / axis.step) + 1 }, (_, i) => [i * axis.step, i * axis.step]);
-    for (const [v, text] of ticks) {
-      out += `<text class="chart-num" text-anchor="middle" x="${px(v)}" y="${b + 20}">${text}</text>`;
+      ? axis.categories.map(([key, label]) => [place(axis, key), label])
+      : axis.ticks || Array.from({ length: Math.floor((axis.max - low(axis)) / axis.step) + 1 }, (_, i) => [Math.ceil(low(axis) / axis.step) * axis.step + i * axis.step, 0])
+        .filter(([v]) => v <= axis.max).map(([v]) => [v, fmtVal(axis, v)]);
+    for (const [v, label] of ticks) {
+      out += `<text class="chart-num" text-anchor="middle" x="${px(v)}" y="${b + 20}">${label}</text>`;
     }
     out += `<line class="chart-axis" x1="${l}" x2="${l}" y1="${t}" y2="${b}"/>`;
     out += `<text class="chart-title" x="${(l + r) / 2}" y="${HEIGHT - 8}">${axis.label}</text>`;
@@ -91,7 +114,8 @@ export function createChart(host, { x, y, series, seriesOf }) {
     if (!width) return;
     svg.setAttribute("viewBox", `0 0 ${width} ${HEIGHT}`);
     const marks = rows.map((row) => markerShape(seriesOf(row), px(place(axis, row[axis.key])), py(row[y.key]))).join("");
-    svg.innerHTML = `<g class="chart-grid">${gridSVG()}</g>${marks}<circle class="chart-active" r="13"/>`;
+    const line = curve ? `<path class="chart-curve" d="M${curve.map(([cx, cy]) => `${px(cx).toFixed(1)} ${py(cy).toFixed(1)}`).join("L")}"/>` : "";
+    svg.innerHTML = `<g class="chart-grid">${gridSVG()}</g>${line}${marks}<circle class="chart-active" r="13"/>`;
     showActive();
   }
 
@@ -110,7 +134,7 @@ export function createChart(host, { x, y, series, seriesOf }) {
       // בציר של קטגוריות לא רואים את הערך המספרי (למשל המהירות), ולכן הוא נכתב כאן
       const hidden = (r) => axes.filter((a) => a !== axis && !a.categories).map((a) => `, ${a.label} ${r[a.key]}`).join("");
       const who = spot.rows.map((r) => `מדידה ${r.n} (${series[seriesOf(r)]}${hidden(r)})`).join("; ");
-      text = `${axis.label}: ${nameOf(axis, spot.rows[0][axis.key])}. ${y.label}: ${spot.y}. ${who}`;
+      text = `${axis.label}: ${axis.categories ? nameOf(axis, spot.rows[0][axis.key]) : fmtVal(axis, spot.x)}. ${y.label}: ${fmtVal(y, spot.y)}. ${who}`;
     } else if (rows.length) {
       text = "בחרו נקודה בגרף כדי לראות את הפרטים שלה.";
     }
@@ -197,6 +221,21 @@ export function createChart(host, { x, y, series, seriesOf }) {
     }
   }).observe(plot);
 
+  /** הגדרות חדשות לצירים, למשל ביחידה אחרת. הנקודות לא זזות אם המיקום לא השתנה */
+  function setAxes({ x: newX, y: newY }) {
+    if (newX) {
+      axes = [newX].flat();
+      axis = axes.find((a) => a.key === axis.key) ?? axes[0];
+    }
+    if (newY) y = newY;
+    draw(rows);
+  }
+
+  function setCurve(points) {
+    curve = points;
+    render();
+  }
+
   draw([]);
-  return { draw };
+  return { draw, setAxes, setCurve };
 }

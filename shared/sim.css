@@ -485,6 +485,8 @@ svg { max-width: 100%; }
 .chart-num { direction: ltr; }
 .chart-svg .chart-title { font-size: 15px; font-weight: 500; fill: var(--text); text-anchor: middle; direction: rtl; }
 .chart-active { fill: none; stroke: var(--accent-strong); stroke-width: 2; }
+/* עקומת מודל (אם יש): קו מקווקו דק, כדי שלא ייראה כמו מדידה */
+.chart-curve { fill: none; stroke: var(--text-2); stroke-width: 2; stroke-dasharray: 7 5; }
 .chart-legend {
   display: flex;
   flex-wrap: wrap;
