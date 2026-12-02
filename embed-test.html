@@ -12,12 +12,17 @@
     /* אותם גבהים שמומלצים בהערות למורה */
     #with-data { height: 1340px; }
     #sim-only { height: 680px; }
+    /* לחץ האוויר: הגבהים מההערות למורה שלו */
+    #p-with-data { height: 1700px; }
+    #p-sim-only { height: 980px; }
     /* רוחב המסגרת קטן מרוחב החלון בגלל שולי העמוד ופס הגלילה */
     @media (max-width: 1170px) {
       #with-data { height: 2200px; }
+      #p-with-data { height: 2400px; }
     }
     @media (max-width: 1010px) {
       #sim-only { height: 1010px; }
+      #p-sim-only { height: 1320px; }
     }
   </style>
 </head>
@@ -33,6 +38,12 @@
     <h2>בלי מדידות</h2>
     <p>צריכה להופיע רק ההדמיה.</p>
     <iframe id="sim-only" src="sims/generator/index.html?embed=1" title="הדמיית המחולל" allow="fullscreen"></iframe>
+
+    <h2>לחץ האוויר: עם מדידות</h2>
+    <iframe id="p-with-data" src="sims/pressure/index.html?embed=1&amp;data=1" title="הדמיית לחץ האוויר והגובה עם מדידות" allow="fullscreen; clipboard-write"></iframe>
+
+    <h2>לחץ האוויר: בלי מדידות</h2>
+    <iframe id="p-sim-only" src="sims/pressure/index.html?embed=1" title="הדמיית לחץ האוויר והגובה" allow="fullscreen"></iframe>
   </main>
 </body>
 </html>

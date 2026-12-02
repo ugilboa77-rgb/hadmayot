@@ -25,4 +25,11 @@ export const sims = [
     description: "סובבו מגנט או סליל, ובדקו מה קורה לנורה ולמד החשמל.",
     link: "sims/generator/index.html",
   },
+  {
+    name: "לחץ האוויר והגובה",
+    grades: ["ז"],
+    topic: "לחץ אוויר",
+    description: "העלו קפסולת מחקר מים המלח עד גובה טיסה, ובדקו מה קורה ללחץ האוויר ולחפצים שעל המגש.",
+    link: "sims/pressure/index.html",
+  },
 ];
