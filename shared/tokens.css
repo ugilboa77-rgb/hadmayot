@@ -59,6 +59,20 @@
   --font-head: "Rubik", "Assistant", Arial, sans-serif;
   --font-body: "Assistant", "Rubik", Arial, sans-serif;
 
+  /* ----- ערכת נושא: ברירת המחדל -----
+     רק המשתנים האלה משתנים מהדמיה להדמיה, בקובץ theme.css של ההדמיה.
+     הדמיה בלי theme.css (כמו המחולל) מקבלת את הערכים כאן.
+     לפני שמשנים: tools/theme-check.html בודק את הניגודיות.
+     ההסבר המלא: docs/sim-template.md, סעיף 11 */
+  --accent: var(--blue-grid);           /* כפתורים, בחירה מסומנת, שאלת החקר, קישורים. לבן עליו */
+  --accent-strong: var(--blue-dark);    /* כותרות, שמות פקדים, מספרים, כפתור ראשי בריחוף */
+  --accent-soft: var(--blue-pale);      /* רקע של כפתור בריחוף */
+  --accent-2: var(--copper);            /* מסגרת מיקוד, מחוון, מחוג המד, תבליטים */
+  --accent-2-soft: var(--copper-light); /* רקע הקישור להערות למורה */
+  --stage-bg: var(--blue-pale);         /* רקע אזור הציור (אם הציור לא ממלא אותו) */
+  --stage-ink: var(--blue-dark);        /* טקסט בתוך הציור. נבדק מול --stage-bg */
+  --font-title: var(--font-head);       /* כותרות ושאלת החקר. רק גופן ששמור בתוך האתר */
+
   /* ----- גדלי טקסט ----- */
   --fs-body: 1.125rem;       /* 18px – טקסט גוף */
   --fs-small: 1rem;          /* 16px – רק לתוויות ולשורות עזר קצרות */
@@ -83,7 +97,7 @@
 
   /* ----- נגישות ----- */
   --tap: 44px;               /* גודל מינימלי לאזור לחיצה */
-  --focus-ring: 3px solid var(--copper);
+  --focus-ring: 3px solid var(--accent-2);
   --focus-offset: 3px;
 
   /* ----- פריסה ----- */

@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>בדיקת ניגודיות של ערכת נושא | מאגר ההדמיות</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="../shared/tokens.css">
+  <link rel="stylesheet" href="../shared/sim.css">
+  <style>
+    /* כלי לעבודה, לא לתלמידים. לא מופיע בקטלוג */
+    .check-form { display: flex; flex-wrap: wrap; align-items: end; gap: var(--sp-3); margin-bottom: var(--sp-4); }
+    .check-form label { display: grid; gap: var(--sp-1); }
+    .check-form input {
+      min-height: var(--tap); min-width: 20rem; padding: 0 var(--sp-2);
+      border: 2px solid var(--line-strong); border-radius: var(--radius-s);
+      font: inherit; direction: ltr; text-align: left;
+    }
+    table { width: 100%; border-collapse: collapse; background: var(--surface); }
+    th, td { padding: var(--sp-2); border-bottom: 1px solid var(--line); text-align: start; vertical-align: middle; }
+    thead th { border-bottom: 2px solid var(--text); font-family: var(--font-head); }
+    .sw { display: inline-block; width: 1.4em; height: 1.4em; margin-inline-end: var(--sp-2); border: 1px solid var(--line-strong); vertical-align: middle; }
+    .sample { display: inline-block; padding: 2px 10px; border-radius: var(--radius-s); font-family: var(--font-head); font-weight: 600; }
+    .num { direction: ltr; unicode-bidi: isolate; font-variant-numeric: tabular-nums; }
+    .ok { color: var(--success); font-weight: 700; }
+    .bad { color: var(--danger); font-weight: 700; }
+    .summary { font-size: 1.25rem; font-weight: 700; }
+    iframe { position: absolute; width: 400px; height: 300px; left: -9999px; border: 0; }
+  </style>
+</head>
+<body>
+  <main class="page page-text" style="max-width: 64rem">
+    <h1>בדיקת ניגודיות של ערכת נושא</h1>
+    <p>הכלי פותח הדמיה, קורא את הצבעים של ערכת הנושא שלה (מ-<code>tokens.css</code> ומ-<code>theme.css</code>) ומחשב את הניגודיות בפועל.
+      טקסט צריך <bdi dir="ltr">4.5:1</bdi> לפחות, ורכיבים גרפיים (מסגרת מיקוד, מחוג, קווי מתאר) <bdi dir="ltr">3:1</bdi> לפחות.
+      את הצבעים שבתוך הציור עצמו בודקים בנפרד בכל הדמיה.</p>
+    <form class="check-form" id="form">
+      <label>הנתיב של ההדמיה (מתוך תיקיית הפרויקט)
+        <input id="path" value="sims/generator/index.html" spellcheck="false">
+      </label>
+      <button class="btn btn-primary" type="submit">בדיקה</button>
+    </form>
+    <p class="summary" id="summary" role="status"></p>
+    <div id="out"></div>
+  </main>
+  <iframe id="frame" title="ההדמיה שנבדקת" aria-hidden="true" tabindex="-1"></iframe>
+  <script type="module">
+    // כל זוג: צבע קדמי, צבע רקע, הסף, ואיפה הוא מופיע
+    const PAIRS = [
+      ["#fff", "--accent", 4.5, "טקסט לבן על כפתור ראשי ועל בחירה מסומנת"],
+      ["#fff", "--accent-strong", 4.5, "טקסט לבן על כפתור ראשי בריחוף"],
+      ["--accent", "--surface", 4.5, "כפתור רגיל, קישור"],
+      ["--accent", "--bg", 4.5, "שאלת החקר וקישורים על רקע העמוד"],
+      ["--accent", "--accent-soft", 4.5, "כפתור רגיל בריחוף"],
+      ["--accent-strong", "--surface", 4.5, "כותרות, שמות פקדים, מספרים"],
+      ["--accent-strong", "--bg", 4.5, "כותרות על רקע העמוד"],
+      ["--accent-strong", "--accent-soft", 4.5, "כפתור בחירה בריחוף"],
+      ["--accent-strong", "--accent-2-soft", 4.5, "הקישור להערות למורה"],
+      ["--stage-ink", "--stage-bg", 4.5, "טקסט בתוך הציור, על רקע אזור הציור"],
+      ["--text", "--bg", 4.5, "טקסט רגיל"],
+      ["--text-2", "--surface", 4.5, "טקסט משני בכרטיס"],
+      ["--text-2", "--bg", 4.5, "טקסט משני על רקע העמוד"],
+      ["--accent-2", "--surface", 3, "מסגרת מיקוד, מחוג המד, המחוון (גרפי)"],
+      ["--accent-2", "--bg", 3, "מסגרת מיקוד על רקע העמוד (גרפי)"],
+      ["--accent-2", "--stage-bg", 3, "מסגרת מיקוד בתוך אזור הציור (גרפי)"],
+      ["--accent", "--surface", 3, "מסגרת של כפתור (גרפי)"],
+      ["--line-strong", "--surface", 3, "מסגרת של בורר (גרפי)"],
+      ["--warn", "--surface", 3, "קו המתאר של הערך הצהוב במד (גרפי)"],
+    ];
+
+    const frame = document.getElementById("frame");
+    const out = document.getElementById("out");
+    const summary = document.getElementById("summary");
+
+    // ממיר כל כתיבה של צבע (שם, hex, rgb, var) לשלושה מספרים, בעזרת הדפדפן עצמו
+    function rgbOf(doc, value) {
+      const el = doc.createElement("span");
+      el.style.color = value;
+      doc.body.appendChild(el);
+      const m = doc.defaultView.getComputedStyle(el).color.match(/[\d.]+/g).map(Number);
+      el.remove();
+      return { r: m[0], g: m[1], b: m[2], a: m.length > 3 ? m[3] : 1 };
+    }
+    // הנוסחה של WCAG
+    function lum({ r, g, b }) {
+      const f = (c) => { c /= 255; return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; };
+      return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
+    }
+    function ratio(a, b) {
+      const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p);
+      return (x + 0.05) / (y + 0.05);
+    }
+    const hex = ({ r, g, b }) => "#" + [r, g, b].map((n) => Math.round(n).toString(16).padStart(2, "0")).join("").toUpperCase();
+
+    function check(path) {
+      summary.textContent = "בודקים…";
+      out.innerHTML = "";
+      frame.onload = () => {
+        const doc = frame.contentDocument;
+        if (!doc || !doc.body) { summary.textContent = "לא הצלחנו לפתוח את העמוד."; return; }
+        const root = doc.defaultView.getComputedStyle(doc.documentElement);
+        const color = (name) => rgbOf(doc, name.startsWith("--") ? root.getPropertyValue(name).trim() : name);
+        let fails = 0;
+        const rows = PAIRS.map(([fg, bg, min, where]) => {
+          const f = color(fg), b = color(bg);
+          const r = ratio(f, b);
+          const transparent = f.a < 1 || b.a < 1;
+          const ok = !transparent && r >= min;
+          if (!ok) fails++;
+          return `<tr>
+            <td>${where}</td>
+            <td><span class="sample" style="color:${hex(f)};background:${hex(b)};${min === 3 ? `border:3px solid ${hex(f)}` : ""}">אבג 123</span></td>
+            <td><span class="sw" style="background:${hex(f)}"></span><span class="num">${fg} ${hex(f)}</span></td>
+            <td><span class="sw" style="background:${hex(b)}"></span><span class="num">${bg} ${hex(b)}</span></td>
+            <td><span class="num">${r.toFixed(2)}:1</span></td>
+            <td><span class="num">${min}:1</span></td>
+            <td class="${ok ? "ok" : "bad"}">${transparent ? "✗ צבע שקוף, לבדוק ידנית" : ok ? "✓ עובר" : "✗ לא עובר"}</td>
+          </tr>`;
+        });
+        const font = root.getPropertyValue("--font-title").trim();
+        out.innerHTML = `<table>
+          <thead><tr><th>איפה</th><th>דוגמה</th><th>קדמי</th><th>רקע</th><th>ניגודיות</th><th>הסף</th><th>תוצאה</th></tr></thead>
+          <tbody>${rows.join("")}</tbody></table>
+          <p>גופן הכותרות: <bdi dir="ltr">${font}</bdi></p>`;
+        summary.textContent = fails ? `${fails} מתוך ${PAIRS.length} זוגות לא עוברים.` : `כל ${PAIRS.length} הזוגות עוברים.`;
+        summary.className = "summary " + (fails ? "bad" : "ok");
+        window.themeCheck = { fails, total: PAIRS.length }; // לבדיקה אוטומטית
+      };
+      frame.src = "../" + path.replace(/^\/+/, "");
+    }
+
+    document.getElementById("form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const path = document.getElementById("path").value.trim();
+      history.replaceState(null, "", "?sim=" + encodeURIComponent(path));
+      check(path);
+    });
+    const start = new URLSearchParams(location.search).get("sim");
+    if (start) document.getElementById("path").value = start;
+    check(document.getElementById("path").value);
+  </script>
+</body>
+</html>

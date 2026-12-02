@@ -22,16 +22,16 @@ body {
 em, i, cite, address { font-style: normal; } /* בעברית אין הטיה */
 h1, h2, h3 {
   margin: 0 0 var(--sp-3);
-  font-family: var(--font-head);
+  font-family: var(--font-title);
   line-height: var(--lh-head);
-  color: var(--blue-dark);
+  color: var(--accent-strong);
 }
 h1 { font-size: var(--fs-h1); font-weight: 600; }
 h2 { font-size: var(--fs-h2); font-weight: 600; }
 h3 { font-size: 1.25rem; font-weight: 600; }
 p { margin: 0 0 var(--sp-4); }
-a { color: var(--blue-grid); text-underline-offset: 3px; }
-a:hover { color: var(--copper); }
+a { color: var(--accent); text-underline-offset: 3px; }
+a:hover { color: var(--accent-2); }
 svg { max-width: 100%; }
 [hidden] { display: none !important; }
 
@@ -97,11 +97,11 @@ svg { max-width: 100%; }
 .question {
   max-width: 30em;
   margin: var(--sp-1) 0 0;
-  font-family: var(--font-head);
+  font-family: var(--font-title);
   font-size: var(--fs-question);
   font-weight: 700;
   line-height: var(--lh-head);
-  color: var(--blue-grid);
+  color: var(--accent);
   text-wrap: balance;
 }
 
@@ -124,15 +124,15 @@ svg { max-width: 100%; }
 .findings { max-width: var(--text-max); margin-top: var(--sp-6); }
 .findings ul { margin: 0; padding-inline-start: 1.4em; }
 .findings li { margin-bottom: var(--sp-2); }
-.findings li::marker { color: var(--copper); }
+.findings li::marker { color: var(--accent-2); }
 .teacher-link { margin: var(--sp-6) 0 0; padding-top: var(--sp-3); border-top: 1px solid var(--line); }
 .teacher-link a, .back-link { display: inline-flex; align-items: center; min-height: var(--tap); }
 .teacher-link a {
   padding: var(--sp-2) var(--sp-5);
-  border: 2px solid var(--copper);
+  border: 2px solid var(--accent-2);
   border-radius: var(--radius-s);
-  background: var(--copper-light);
-  color: var(--blue-dark);
+  background: var(--accent-2-soft);
+  color: var(--accent-strong);
   font-family: var(--font-head);
   font-size: 1.25rem;
   font-weight: 600;
@@ -182,19 +182,19 @@ svg { max-width: 100%; }
   min-width: var(--tap);
   min-height: var(--tap);
   padding: var(--sp-1) var(--sp-4);
-  border: 2px solid var(--blue-grid);
+  border: 2px solid var(--accent);
   border-radius: var(--radius-s);
   background: var(--surface);
-  color: var(--blue-grid);
+  color: var(--accent);
   font-family: var(--font-head);
   font-size: var(--fs-small);
   font-weight: 500;
   line-height: 1.2;
   cursor: pointer;
 }
-.btn:hover { background: var(--blue-pale); }
-.btn-primary { background: var(--blue-grid); color: #fff; font-size: var(--fs-body); }
-.btn-primary:hover { background: var(--blue-dark); }
+.btn:hover { background: var(--accent-soft); }
+.btn-primary { background: var(--accent); color: #fff; font-size: var(--fs-body); }
+.btn-primary:hover { background: var(--accent-strong); }
 .btn-danger { border-color: var(--danger); color: var(--danger); }
 .btn-danger:hover { background: #FBEDEA; }
 .btn-icon { padding: 0; border-color: transparent; background: transparent; }
@@ -236,7 +236,7 @@ svg { max-width: 100%; }
   justify-content: center;
   min-height: 0;
   border-radius: var(--radius-s);
-  background: var(--blue-pale);
+  background: var(--stage-bg);
 }
 .sim-stage > svg { display: block; width: 100%; height: auto; max-height: 100%; }
 .sim-primary { grid-area: primary; }
@@ -275,7 +275,7 @@ svg { max-width: 100%; }
   font-size: var(--fs-body);
   font-weight: 600;
   line-height: 1.4;
-  color: var(--blue-dark);
+  color: var(--accent-strong);
 }
 
 /* מחוון: השם והמספר למעלה, תוויות הקצה צמודות לפס */
@@ -286,7 +286,7 @@ svg { max-width: 100%; }
   font-size: 1.5rem;
   font-weight: 700;
   line-height: 1.2;
-  color: var(--blue-dark);
+  color: var(--accent-strong);
   font-variant-numeric: tabular-nums;
 }
 .slider input {
@@ -294,7 +294,7 @@ svg { max-width: 100%; }
   width: 100%;
   height: var(--tap);
   margin: 0;
-  accent-color: var(--copper);
+  accent-color: var(--accent-2);
   cursor: pointer;
 }
 /* מסגרת המיקוד מקיפה את כל המחוון, כדי שלא תעבור על הפס או על התוויות */
@@ -336,14 +336,14 @@ svg { max-width: 100%; }
   font-size: var(--fs-small);
   font-weight: 500;
   line-height: 1.2;
-  color: var(--blue-dark);
+  color: var(--accent-strong);
   text-align: center;
 }
 .seg label + label span { border-inline-start-width: 0; }
 .seg label:first-child span { border-start-start-radius: var(--radius-s); border-end-start-radius: var(--radius-s); }
 .seg label:last-child span { border-start-end-radius: var(--radius-s); border-end-end-radius: var(--radius-s); }
-.seg label:hover span { background: var(--blue-pale); }
-.seg input:checked + span { background: var(--blue-grid); border-color: var(--blue-grid); color: #fff; }
+.seg label:hover span { background: var(--accent-soft); }
+.seg input:checked + span { background: var(--accent); border-color: var(--accent); color: #fff; }
 .seg input:checked + span::before { content: "✓"; margin-inline-end: 0.35em; }
 /* אותו סימן, עם טקסט חלופי ריק: קורא מסך כבר מודיע מה נבחר */
 @supports (content: "✓" / "") {
@@ -367,9 +367,9 @@ svg { max-width: 100%; }
   text-anchor: middle;
   direction: ltr;
 }
-.meter-needle { stroke: var(--copper); stroke-width: 4; stroke-linecap: round; }
-.meter-hub { fill: var(--copper); }
-.meter-value { margin: 0; font-family: var(--font-head); line-height: 1.1; color: var(--blue-dark); }
+.meter-needle { stroke: var(--accent-2); stroke-width: 4; stroke-linecap: round; }
+.meter-hub { fill: var(--accent-2); }
+.meter-value { margin: 0; font-family: var(--font-head); line-height: 1.1; color: var(--accent-strong); }
 .meter-num { font-size: 2.25rem; font-weight: 700; }
 .meter-of { color: var(--text-2); font-size: var(--fs-small); }
 
@@ -383,12 +383,12 @@ svg { max-width: 100%; }
   text-align: start;
 }
 .measurements thead th {
-  border-bottom: 2px solid var(--blue-grid);
+  border-bottom: 2px solid var(--accent);
   font-family: var(--font-head);
   font-size: var(--fs-small);
   font-weight: 600;
   line-height: 1.3;
-  color: var(--blue-dark);
+  color: var(--accent-strong);
   vertical-align: bottom;
 }
 .measurements .cell-result { font-weight: 700; }
@@ -444,7 +444,7 @@ svg { max-width: 100%; }
 .chart-svg text { font-family: var(--font-head); font-size: 14px; fill: var(--text-2); }
 .chart-num { direction: ltr; }
 .chart-svg .chart-title { font-size: 15px; font-weight: 500; fill: var(--text); text-anchor: middle; direction: rtl; }
-.chart-active { fill: none; stroke: var(--blue-dark); stroke-width: 2; }
+.chart-active { fill: none; stroke: var(--accent-strong); stroke-width: 2; }
 .chart-legend {
   display: flex;
   flex-wrap: wrap;
