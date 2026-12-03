@@ -5,7 +5,7 @@
 // צעד אחד = שנה אחת. בלי DOM: רק פונקציות טהורות, כדי שאפשר יהיה לבדוק אותן לבד
 // (tools/test-yellowstone.html).
 //
-// שלב 1: כיול ראשון. הכיול עוד לא אושר על ידי אודי (שלב 2: docs/calibration-yellowstone.md).
+// הכיול: docs/calibration-yellowstone.md. עוד לא אושר על ידי אודי. לא משנים בלי לעדכן את המסמך.
 // כל מספר שמסומן "כיול" הוא הנחה שנבחרה כדי שהמגמות יתאימו לעבר, ולא מדידה.
 // =========================================================
 
@@ -32,7 +32,7 @@ export const PARAMS = {
   // אילים (אלפים)
   rE: 0.30,    // כיול: קצב הגידול של האילים בלי מגבלות
   KE: 22,      // כיול: כושר הנשיאה של העמק, באלפי אילים, במזג אוויר ממוצע
-  aW: 0.0345,  // כיול: אלפי אילים שזאב אחד טורף בשנה, כשיש הרבה אילים (במודל המשולב)
+  aW: 0.0505,  // כיול: אלפי אילים שזאב אחד טורף בשנה, כשיש הרבה אילים (במודל המשולב)
   hE: 4,       // כיול: מספר האילים (אלפים) שבו הזאבים טורפים חצי מהמקסימום
   aP: 0.0006,  // כיול: הטריפה של דובים ופומות (חלק מהאילים לכל נקודת מדד)
   // זאבים
@@ -40,22 +40,22 @@ export const PARAMS = {
   cW: 7,       // כיול: כמה זאבים כל אלף אילים יכולים להאכיל
   Wmax: 120,   // כיול: מקסימום זאבים בעמק (טריטוריות)
   // רעייה בגדות
-  phi: 0.45,   // כיול: "נוף של פחד" – כמה הזאבים מרחיקים את האילים מהגדות (0 = בכלל לא)
+  phi: 0.35,   // כיול (המודל המשולב, באמצע): "נוף של פחד" – כמה הזאבים מרחיקים את האילים מהגדות (0 = בכלל לא)
   W50: 30,     // כיול: מספר הזאבים שבו חצי מהפחד כבר פועל
-  beta: 0.015, // כיול: כמה ביזון (נקודת מדד) רועה בגדות, ביחס לאלף אילים
+  beta: 0.007, // כיול: כמה ביזון (נקודת מדד) רועה בגדות, ביחס לאלף אילים
   // ערבות (אחוזים)
-  gV: 0.40,    // כיול: קצב הגידול של הערבות
-  b: 3.9,      // כיול: כמה הרעייה פוגעת בערבות
-  kV: 60,      // כיול: כיסוי ערבות שבו הרעייה פוגעת בחצי מהעוצמה
-  v0: 2,       // כיול: נבטים חדשים בכל שנה (אחוזים). בזכותם הערבות יכולות לחזור גם מכמעט 0
+  gV: 0.52,    // כיול: קצב הגידול של הערבות
+  b: 3.33,     // כיול: כמה הרעייה פוגעת בערבות
+  kV: 30,      // כיול: כיסוי ערבות שבו הרעייה פוגעת בחצי מהעוצמה
+  v0: 0.7,     // כיול: נבטים חדשים בכל שנה (אחוזים). בזכותם הערבות יכולות לחזור גם מכמעט 0
   // בונים (מושבות)
   rB: 0.30,    // כיול: קצב הגידול של מושבות הבונים
-  KB: 15,      // כיול: מושבות בונים כשהגדות מכוסות ערבות לגמרי
-  iB: 0.3,     // כיול: הגירה מבחוץ, מושבות בשנה
-  Vmin: 15,    // כיול: מכמה אחוזי ערבות בונים מגיעים מבחוץ
+  KB: 10.7,    // כיול: מושבות בונים כשהגדות מכוסות ערבות לגמרי
+  iB: 0.46,    // כיול: הגירה מבחוץ, מושבות בשנה
+  Vmin: 22,    // כיול: מכמה אחוזי ערבות בונים מגיעים מבחוץ
   // מי תהום (0.2–1)
-  u: 0.07,     // כיול: כמה הסכרים מעלים את מי התהום בשנה (עם הכי הרבה בונים). מי התהום עולים כשיש יותר מ-2.5 מושבות
-  d: 0.01,     // כיול: כמה מי התהום יורדים בשנה בלי בונים (הנהר חותר עמוק)
+  u: 0.039,    // כיול: כמה הסכרים מעלים את מי התהום בשנה (עם הכי הרבה בונים). מי התהום עולים כשיש יותר מ-3.2 מושבות (20·d/(u+d))
+  d: 0.0074,   // כיול: כמה מי התהום יורדים בשנה בלי בונים (הנהר חותר עמוק)
   Bmax: 20,    // מספר המושבות המקסימלי (סוף הטווח של B)
   // ביזונים, דובים ופומות, קויוטים (מדד)
   rBi: 0.10,   // כיול
@@ -80,15 +80,15 @@ export const HUNT = [
   { key: 0, name: "אין", H: 0 },
   { key: 1, name: "נמוך", H: 0.02 },    // כיול
   { key: 2, name: "בינוני", H: 0.05 },  // כיול
-  { key: 3, name: "גבוה", H: 0.22 },    // כיול: כמו הדילול של 1930–1968
+  { key: 3, name: "גבוה", H: 0.20 },    // כיול: כמו הדילול של 1930–1968
 ];
 
 /** שני המודלים של רמה 4. הם משנים רק את phi ואת aW */
 export const MODELS = {
-  fear:      { name: "מודל א׳: פחד",  phi: 0.90, aW: 0.033 }, // כיול
-  predation: { name: "מודל ב׳: טריפה", phi: 0,    aW: 0.036 }, // כיול
+  fear:      { name: "מודל א׳: פחד",  phi: 0.70, aW: 0.049 }, // כיול
+  predation: { name: "מודל ב׳: טריפה", phi: 0,    aW: 0.052 }, // כיול
 };
-/** ברמות 1–3: מודל משולב, באמצע בין שני המודלים. (שאלה לאודי בשלב 2) */
+/** ברמות 1–3: מודל משולב, באמצע בין שני המודלים (docs/calibration-yellowstone.md, סעיף 3) */
 export const DEFAULT_MODEL = "combined";
 
 /** טווח המחוונים של "הנחות המודל" (רמה 4). גם הבדיקה של 200 ההרצות האקראיות משתמשת בו */
@@ -101,7 +101,7 @@ export const PARAM_RANGES = {
 
 // ----- מצב ההתחלה ב-1900 -----
 export const INITIAL = {
-  W: 44, E: 6.3, Bi: 5, P: 50, C: 40, V: 62, B: 9, G: 0.95,
+  W: 31, E: 4.4, Bi: 5, P: 50, C: 40, V: 77, B: 9.6, G: 1, // כיול: W, E, V, B בשיווי משקל (הרצה חופשית ארוכה)
   // ההגדרות שהתלמיד (או התרחיש) קובע. גם הן חלק מהמצב, כדי שכל שנה תהיה שלמה
   wolvesOn: true, beaversOn: true, hunt: 1, control: false,
 };
@@ -113,8 +113,12 @@ export const LEVELS = {
   3: { name: "השכנים", active: VAR_KEYS },
   4: { name: "החוקר", active: VAR_KEYS },
 };
-/** הערכים הקבועים של משתנים שלא פעילים ברמה. הציד מוקפא על "נמוך" */
-export const FROZEN = { B: 10, G: 0.8, Bi: 20, P: 40, C: 50, hunt: 1 };
+/**
+ * הערכים הקבועים של משתנים שלא פעילים ברמה.
+ * הציד הוא לא משתנה אלא הגדרה: פקד הציד מופיע רק מרמה 3, אבל אירועי הציד של תרחיש
+ * (הדילול של 1930–1968) פועלים בכל הרמות. בלי אירוע, הציד "נמוך" (INITIAL.hunt).
+ */
+export const FROZEN = { B: 10, G: 1, Bi: 20, P: 40, C: 50 }; // כיול. מי התהום ברמה 1: מלאים, כמו ב-1900
 
 // =========================================================
 // המחולל האקראי: mulberry32. אותו seed = אותה סדרה
@@ -161,10 +165,8 @@ const safeDiv = (a, b) => a / Math.max(b, 1e-9); // הגנה מחלוקה באפ
 /** הפרמטרים של מודל: "fear", "predation" או "combined" (באמצע), ועוד שינויים */
 export function paramsFor(model = DEFAULT_MODEL, overrides = {}) {
   const p = { ...PARAMS };
-  if (model === "combined") {
-    p.phi = (MODELS.fear.phi + MODELS.predation.phi) / 2;
-    p.aW = (MODELS.fear.aW + MODELS.predation.aW) / 2;
-  } else if (MODELS[model]) {
+  // "combined": הערכים של PARAMS (phi ו-aW באמצע בין שני המודלים, ראו הבדיקה בעמוד הבדיקה)
+  if (MODELS[model]) {
     p.phi = MODELS[model].phi;
     p.aW = MODELS[model].aW;
   }
@@ -186,7 +188,7 @@ export function grazing(s, p) {
  */
 export function step(s, p, w = AVERAGE_WEATHER, level = 4) {
   const act = new Set(LEVELS[level].active);
-  const H = HUNT[act.has("P") ? s.hunt : FROZEN.hunt].H;
+  const H = HUNT[s.hunt].H;
 
   const KE = p.KE * w.KEfactor;
   const kills = p.aW * s.W * safeDiv(s.E, s.E + p.hE);
@@ -227,6 +229,7 @@ export function step(s, p, w = AVERAGE_WEATHER, level = 4) {
 //   wolves   true/false   מתג "זאבים בפארק". true מחזיר 14 זאבים, false מסיר את כולם
 //   release  מספר         שחרור זאבים (מדליק את המתג)
 //   beavers  true/false   מתג "בונים"
+//   beaverRelease מספר    השבת מושבות בונים (מוסיף מושבות, אם הבונים פעילים ברמה)
 //   hunt     0–3          עוצמת הציד
 //   control  true/"P"/false  מבצע השמדה של טורפים: true = זאבים, דובים ופומות. "P" = רק דובים ופומות
 // אירוע בשנה t משנה את המצב של שנה t (רואים אותו מיד), ואחריו מחושב הצעד ל-t+1.
@@ -250,8 +253,12 @@ export function applyEvent(s, ev, level = 4) {
       n.beaversOn = !!ev.value;
       if (!ev.value) n.B = 0;
       break;
+    case "beaverRelease":
+      if (!act.has("B")) break;
+      n.beaversOn = true; n.B = clamp(s.B + ev.value, "B");
+      break;
     case "hunt":
-      if (act.has("P")) n.hunt = ev.value;
+      n.hunt = ev.value; // בכל הרמות (ראו FROZEN)
       break;
     case "control":
       n.control = ev.value === true ? "all" : ev.value === "P" ? "P" : false;
@@ -285,7 +292,6 @@ export function simulate({ level = 4, model = DEFAULT_MODEL, params = {}, events
   let s = { ...INITIAL, kills: 0 };
   const act = new Set(LEVELS[level].active);
   for (const k of VAR_KEYS) if (!act.has(k)) s[k] = FROZEN[k];
-  if (!act.has("P")) s.hunt = FROZEN.hunt;
 
   const states = [];
   for (let y = START_YEAR; y <= endYear; y++) {
@@ -343,6 +349,14 @@ const HISTORY_EVENTS = [
   { year: 1996, type: "release", value: 17 },
   { year: 1997, type: "release", value: 10 },
 ];
+/** תוכנית השבת הבונים בתרחיש "זאבים ובונים מושבים": כמה מושבות בכל שנה, ובאילו שנים */
+export const BEAVER_PROGRAM = { from: 1996, to: 2025, perYear: 4 }; // כיול
+function beaverProgram() {
+  const out = [];
+  for (let y = BEAVER_PROGRAM.from; y <= BEAVER_PROGRAM.to; y++)
+    out.push({ year: y, type: "beaverRelease", value: BEAVER_PROGRAM.perYear });
+  return out;
+}
 const copy = (list) => list.map((e) => ({ ...e }));
 const without = (list, pred) => copy(list).filter((e) => !pred(e));
 
@@ -352,6 +366,11 @@ export const SCENARIOS = {
   noBeavers: {
     name: "זאבים בלי בונים", // עמק שאין בו בונים בכלל, מ-1900. הזאבים נעלמים וחוזרים כמו בהיסטוריה
     events: [{ year: START_YEAR, type: "beavers", value: false }, ...copy(HISTORY_EVENTS)],
+  },
+  restored: {
+    // השוואה: הזאבים חוזרים, ובנוסף משיבים בונים. תוכנית השבה, לא אירוע היסטורי בתוך הפארק
+    name: "זאבים ובונים מושבים",
+    events: [...copy(HISTORY_EVENTS), ...beaverProgram()],
   },
   noHunt: {
     name: "בלי ציד",

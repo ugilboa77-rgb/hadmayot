@@ -206,12 +206,22 @@
       }
       return true;
     });
-    check("ברמות 1–2 אירוע ציד לא משפיע, וברמה 1 גם לא אירוע בונים", () => {
-      const a = M.simulate({ level: 1, events: [] });
-      const b = M.simulate({ level: 1, events: [{ year: 1950, type: "hunt", value: 3 }, { year: 1950, type: "beavers", value: false }] });
-      const c = M.simulate({ level: 2, events: [{ year: 1950, type: "hunt", value: 3 }] });
-      const d = M.simulate({ level: 2, events: [] });
-      return JSON.stringify(a) === JSON.stringify(b) && JSON.stringify(c) === JSON.stringify(d);
+    check("הדילול של התרחיש פועל בכל הרמות. ברמה 1 אירוע בונים לא משפיע", () => {
+      const out = [];
+      for (const level of [1, 2]) {
+        const a = M.at(M.simulate({ level, events: [] }), 1960).E;
+        const b = M.at(M.simulate({ level, events: [{ year: 1930, type: "hunt", value: 3 }] }), 1960).E;
+        if (!(b < a)) return { ok: false, detail: `רמה ${level}: הדילול לא הוריד את האילים` };
+        out.push(`רמה ${level}: אילים ב-1960 ${fmt(a)} ← ${fmt(b)} עם דילול`);
+      }
+      const c = M.simulate({ level: 1, events: [] });
+      const d = M.simulate({ level: 1, events: [{ year: 1950, type: "beavers", value: false }, { year: 1960, type: "beaverRelease", value: 5 }] });
+      return { ok: JSON.stringify(c) === JSON.stringify(d), detail: out.join(" · ") };
+    });
+    check("המודל המשולב (רמות 1–3) נמצא בדיוק באמצע בין שני המודלים", () => {
+      const p = M.paramsFor("combined"), f = M.MODELS.fear, q = M.MODELS.predation;
+      const close = (a, b) => Math.abs(a - b) < 1e-9;
+      return { ok: close(p.phi, (f.phi + q.phi) / 2) && close(p.aW, (f.aW + q.aW) / 2), detail: `φ = ${p.phi}, aW = ${p.aW}` };
     });
     check("ברמה 4 \"עתיד: רק מודל\" ממשיך עד 2060, וההרצה נעצרת שם", () => {
       const run = M.simulate({ events: H });
@@ -219,7 +229,7 @@
     });
 
     // ----- יעדי הכיול (שלב 2). כאן: כיול ראשון -----
-    section("יעדי הכיול (שלב 2). בשלב 1 זה כיול ראשון, עוד לא מאושר");
+    section("יעדי הכיול (docs/calibration-yellowstone.md). עוד לא אושר");
     const hist = M.simulate({ events: H });
     check("האילים עולים מ-1968 עד שנות ה-90, ומגיעים ל-12 אלף לפחות", () => {
       const e68 = M.at(hist, 1968).E;
@@ -241,6 +251,32 @@
         out.push(`רמה ${level}: ${fmt(v, 0)}% ← ${fmt(nb, 0)}%`);
       }
       return { ok, detail: out.join(" · ") };
+    });
+    check("המלכודת (רמות 2–4, ההיסטוריה): הבונים קרובים לאפס מ-1945 עד ההשבה, ומי התהום ב-1995 נמוכים (בערך 30–50)", () => {
+      const out = []; let ok = true;
+      for (const level of [2, 3, 4]) {
+        const run = M.simulate({ level, events: H });
+        let maxB = 0; for (let y = 1945; y <= 1994; y++) maxB = Math.max(maxB, M.at(run, y).B);
+        const g = M.display(M.at(run, 1995)).G;
+        ok = ok && maxB <= 1 && g >= 30 && g <= 55;
+        out.push(`רמה ${level}: בונים עד ${fmt(maxB)}, מי תהום ${g}`);
+      }
+      return { ok, detail: out.join(" · ") };
+    });
+    check("המלכודת (רמות 2–4): בהיסטוריה הערבות ב-2025 מתאוששות רק חלקית, הרבה מתחת ל\"זאבים ובונים מושבים\" (לכל היותר 60%)", () => {
+      const out = []; let ok = true;
+      for (const level of [2, 3, 4]) {
+        const run = M.simulate({ level, events: H });
+        const v95 = M.at(run, 1995).V, v25 = M.at(run, 2025).V;
+        const r25 = M.at(M.simulate({ level, events: M.SCENARIOS.restored.events }), 2025).V;
+        ok = ok && v25 >= v95 + 10 && v25 <= 0.6 * r25;
+        out.push(`רמה ${level}: ${fmt(v95, 0)}% ב-1995, ${fmt(v25, 0)}% ב-2025, מושבים ${fmt(r25, 0)}%`);
+      }
+      return { ok, detail: out.join(" · ") };
+    });
+    check("ב-1968 האילים בשפל: פחות מ-1960 ומ-1980 (ספירה אמיתית: 3,172)", () => {
+      const e = (y) => M.at(hist, y).E;
+      return { ok: e(1968) < e(1960) && e(1968) < e(1980), detail: `1960: ${fmt(e(1960))} · 1968: ${fmt(e(1968))} · 1980: ${fmt(e(1980))} אלף` };
     });
     check("שני המודלים: באילים רחוקים זה מזה לכל היותר 15% ב-1995–2025, ובערבות לפחות 25% ב-2060", () => {
       const f = M.simulate({ model: "fear", events: H }), p = M.simulate({ model: "predation", events: H });
