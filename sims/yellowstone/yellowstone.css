@@ -74,9 +74,10 @@
 }
 .yv-key { display: inline-flex; align-items: center; gap: var(--sp-2); }
 .yv-key svg { width: 2.6em; height: auto; flex: none; }
-/* המקרא בתוך אזור הציור: מתחת לעמק */
-.sim-stage:has(> .yv-legend) { flex-direction: column; align-items: stretch; }
-.sim-stage > .yv-legend { margin: 0; padding: var(--sp-2) var(--sp-3); }
+/* אזור הציור: לשוניות, העמק או רשת המזון, וכרטיס האירוע מעליהם */
+.yv-stage { position: relative; flex-direction: column; align-items: stretch; justify-content: flex-start; }
+.yv-panel { min-width: 0; }
+.yv-panel .yv-legend { margin: 0; padding: var(--sp-2) var(--sp-3); }
 
 /* =========================================================
    הפריסה של ההדמיה: העמק, השליטה בזמן, המספרים, הפקדים וקו הזמן
@@ -116,7 +117,7 @@
 #play { min-width: 8.5rem; }
 #speed { flex: 1 1 14rem; max-width: 22rem; }
 /* המהירות היא סקאלה מספרית: עולה משמאל לימין */
-#speed .seg { direction: ltr; }
+#speed .seg, #level .seg { direction: ltr; }
 .btn:disabled { opacity: .45; cursor: not-allowed; }
 .btn:disabled:hover { background: transparent; }
 .btn-primary:disabled:hover { background: var(--accent); }
@@ -143,7 +144,9 @@
 .tl-grid { stroke: var(--line); stroke-width: 1; }
 .tl-axis { stroke: var(--line-strong); stroke-width: 1.5; }
 .tl-tickmark { stroke: var(--line-strong); }
-.tl-mark { stroke: var(--accent-2); stroke-width: 1.5; stroke-dasharray: 3 3; }
+.tl-mark { stroke-width: 1.5; }
+.tl-mark-student { stroke: var(--accent-2); stroke-dasharray: 6 3; }
+.tl-mark-scenario { stroke: var(--text-2); stroke-dasharray: 1.5 3; }
 .tl-now { stroke: var(--text-2); stroke-width: 1; }
 .tl-line { fill: none; stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
 .tl-table table { width: 100%; border-collapse: collapse; margin-top: var(--sp-2); font-variant-numeric: tabular-nums; }
@@ -154,4 +157,69 @@
    כאן לא ממלאים את כל הגובה כמו בהדמיות האחרות, כי קו הזמן הוא חלק מההדמיה */
 .sim.is-full .yv-main { height: auto; min-height: 0; }
 .sim.is-full .yv-main .sim-stage { position: static; }
-.sim.is-full .yv-main .sim-stage > svg.yv { position: static; width: 100%; height: auto; max-height: 72vh; }
+.sim.is-full .yv-main .yv-panel > svg.yv { width: 100%; height: auto; max-height: 72vh; }
+
+/* לשוניות: העמק / רשת המזון */
+.yv-tabs { display: flex; gap: var(--sp-1); padding: var(--sp-2) var(--sp-2) 0; border-bottom: 2px solid var(--line-strong); }
+.yv-tabs[hidden] { display: none; }
+.yv-tabs [role="tab"] {
+  min-height: var(--tap); padding: 0 var(--sp-4);
+  border: 2px solid transparent; border-bottom: 0; border-radius: var(--radius-s) var(--radius-s) 0 0;
+  background: transparent; color: var(--accent-strong);
+  font: 600 var(--fs-body) var(--font-head); cursor: pointer;
+}
+.yv-tabs [role="tab"]:hover { background: var(--accent-soft); }
+.yv-tabs [role="tab"][aria-selected="true"] { border-color: var(--line-strong); background: var(--stage-bg); margin-bottom: -2px; }
+.yv-tabs [role="tab"]:focus-visible { outline: 3px solid var(--accent-2); outline-offset: -3px; }
+
+/* כרטיס של אירוע: מעל הציור, בלי להסתיר את כולו */
+.yv-card {
+  position: absolute; inset-inline: var(--sp-4); top: var(--sp-4); z-index: 2;
+  max-width: 34rem; margin-inline-start: auto;
+  padding: var(--sp-3) var(--sp-4);
+  border: 2px solid var(--stage-ink); border-radius: var(--radius-s);
+  background: var(--surface); box-shadow: 0 2px 0 var(--stage-ink);
+}
+.yv-card[hidden] { display: none; }
+.yv-card-year { margin: 0; font: 700 1.4rem var(--font-head); color: var(--accent-strong); }
+.yv-card-text { margin: var(--sp-1) 0 var(--sp-3); font-size: var(--fs-body); }
+
+/* בורר התרחיש */
+.yv-select {
+  width: 100%; min-height: var(--tap); padding: 0 var(--sp-3);
+  border: 2px solid var(--line-strong); border-radius: var(--radius-s);
+  background: var(--surface); color: var(--text); font: inherit;
+}
+.yv-select:focus-visible { outline: 3px solid var(--accent-2); outline-offset: 2px; }
+.yv-scenario-note { margin: var(--sp-1) 0 0; color: var(--text-2); font-size: var(--fs-small); }
+
+/* רשת המזון */
+.fw .fw-bands text { font-family: var(--font-body); font-size: 18px; font-weight: 600; fill: var(--text-2); stroke: none; text-anchor: start; }
+.fw .fw-node rect { fill: var(--surface); stroke: var(--stage-ink); stroke-width: 2.5px; }
+.fw .fw-node text { font-size: 22px; font-weight: 700; text-anchor: middle; stroke: none; }
+.fw .fw-line { fill: none; stroke: var(--stage-ink); stroke-linecap: round; vector-effect: none; }
+.fw .fw-line.is-zero { stroke-dasharray: 2 6; stroke-width: 1.5px !important; opacity: .6; }
+.fw .fw-headpath { fill: var(--stage-ink); }
+.fw .fw-hit { fill: none; stroke: transparent; stroke-width: 30px; pointer-events: stroke; }
+.fw .fw-link { cursor: pointer; outline: none; }
+.fw .fw-badge circle { fill: var(--surface); stroke: var(--stage-ink); stroke-width: 2px; }
+.fw .fw-badge text { font-size: 24px; font-weight: 700; text-anchor: middle; stroke: none; }
+.fw .fw-link:hover .fw-hit, .fw .fw-link:focus-visible .fw-hit { stroke: var(--accent-2); stroke-opacity: .25; }
+.fw .fw-link:focus-visible .fw-badge circle { stroke: var(--accent-2); stroke-width: 4px; }
+.fw .fw-link.is-chosen .fw-line, .fw .fw-link.is-chosen .fw-headpath { stroke: var(--accent-2); }
+.fw .fw-link.is-chosen .fw-badge circle { fill: var(--accent-2-soft); stroke: var(--accent-2); }
+.fw-list { display: none; }
+.fw-key { margin: 0; padding: var(--sp-2) var(--sp-3) 0; color: var(--text-2); font-size: var(--fs-small); }
+.fw-info { min-height: 3.4em; margin: 0; padding: var(--sp-1) var(--sp-3) var(--sp-3); }
+@container sim (max-width: 35rem) {
+  .fw .fw-node text { font-size: 40px; }
+  .fw .fw-bands { display: none; }
+  .fw .fw-badge { transform-box: fill-box; }
+  .fw .fw-badge circle { r: 24px; }
+  .fw .fw-badge text { font-size: 38px; transform: translateY(6px); }
+  .fw .fw-hit { stroke-width: 60px; }
+  .fw-list { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-2); margin: 0; padding: var(--sp-2) var(--sp-3) 0; list-style: none; }
+  .fw-list li[hidden] { display: none; }
+  .fw-item { width: 100%; padding-inline: var(--sp-2); background: var(--surface); font-size: var(--fs-small); }
+  .fw-item[aria-pressed="true"] { border-color: var(--accent-2); background: var(--accent-2-soft); }
+}

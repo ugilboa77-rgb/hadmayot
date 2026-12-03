@@ -40,15 +40,32 @@
 
     <!-- 3. ההדמיה -->
     <section class="sim" id="sim" tabindex="-1" aria-label="ההדמיה" aria-describedby="sim-desc">
-      <p class="visually-hidden" id="sim-desc">חתך רוחב של עמק בפארק ילוסטון, משנת 1900 עד 2060. נהר במרכז, ערבות על הגדות, אילים וזאבים על המדרונות. כל סמל של איל הוא 1,000 אילים, וכל סמל של זאב הוא 10 זאבים. אפשר להריץ את השנים, להתקדם בשנה או בעשר שנים, ולהוציא או להחזיר את הזאבים. המספרים מופיעים ליד הציור, וקו הזמן מתחתיו אפשר להציג כטבלה.</p>
+      <p class="visually-hidden" id="sim-desc">חתך רוחב של עמק בפארק ילוסטון, משנת 1900 עד 2060. נהר במרכז, ערבות על הגדות, אילים וזאבים על המדרונות. מרמה 2 יש גם בונים ומי תהום, ומרמה 3 גם ביזונים, דובים ופומות, קויוטים וציד. כל סמל של איל הוא 1,000 אילים, וכל סמל של זאב הוא 10 זאבים. אפשר להריץ את השנים ולשנות את הפקדים. המספרים מופיעים ליד הציור, וקו הזמן מתחתיו אפשר להציג כטבלה. מרמה 2 יש גם לשונית של רשת המזון.</p>
       <div class="sim-bar">
         <button type="button" class="btn" id="reset"></button>
         <button type="button" class="btn" id="full"></button>
       </div>
       <div class="sim-main yv-main">
-        <div class="sim-stage" id="stage">
-          <svg class="yv" id="valley" aria-hidden="true" focusable="false"></svg>
-          <p class="yv-legend" id="legend"></p>
+        <div class="sim-stage yv-stage" id="stage">
+          <div class="yv-tabs" role="tablist" aria-label="תצוגה" id="tabs">
+            <button type="button" role="tab" id="tab-valley" aria-controls="panel-valley" aria-selected="true">העמק</button>
+            <button type="button" role="tab" id="tab-web" aria-controls="panel-web" aria-selected="false" tabindex="-1">רשת המזון</button>
+          </div>
+          <div class="yv-panel" id="panel-valley" role="tabpanel" aria-labelledby="tab-valley">
+            <svg class="yv" id="valley" aria-hidden="true" focusable="false"></svg>
+            <p class="yv-legend" id="legend"></p>
+          </div>
+          <div class="yv-panel" id="panel-web" role="tabpanel" aria-labelledby="tab-web" hidden>
+            <svg class="yv fw" id="web" role="group" aria-label="רשת המזון: חצים בין בעלי החיים, הצמחים והמים"></svg>
+            <p class="fw-key">עובי החץ = עוצמת ההשפעה בשנה הזו. <strong>+</strong> מגדיל, <strong>−</strong> מקטין.</p>
+            <p class="fw-info" id="web-info" aria-live="polite"></p>
+          </div>
+          <!-- כרטיס של אירוע בתרחיש -->
+          <div class="yv-card" id="card" hidden>
+            <p class="yv-card-year" id="card-year"></p>
+            <p class="yv-card-text" id="card-text"></p>
+            <button type="button" class="btn btn-primary" id="card-go">המשך</button>
+          </div>
         </div>
         <!-- השליטה בזמן -->
         <div class="sim-primary yv-time">
@@ -65,9 +82,22 @@
             <div><dt>זאבים</dt><dd id="r-W"></dd></div>
             <div><dt>אילים (אלפים)</dt><dd id="r-E"></dd></div>
             <div><dt>ערבות בגדות (%)</dt><dd id="r-V"></dd></div>
+            <div data-level="2"><dt>בונים (מושבות)</dt><dd id="r-B"></dd></div>
+            <div data-level="2"><dt>מי תהום (<bdi dir="ltr">0–100</bdi>)</dt><dd id="r-G"></dd></div>
           </dl>
         </div>
-        <div class="sim-choices" id="choices"></div>
+        <div class="sim-choices" id="choices">
+          <div id="level"></div>
+          <p class="yv-scenario-note yv-level-note" id="level-note"></p>
+          <div class="control">
+            <label class="control-label" for="scenario">תרחיש</label>
+            <select id="scenario" class="yv-select"></select>
+            <p class="yv-scenario-note" id="scenario-note"></p>
+          </div>
+          <div id="wolves"></div>
+          <div id="beavers" data-level="2"></div>
+          <div id="hunt" data-level="3"></div>
+        </div>
         <div class="yv-timeline" id="timeline" aria-label="קו הזמן" role="group"></div>
       </div>
     </section>

@@ -12,8 +12,9 @@
 // הציור נעשה בפיקסלים אמיתיים (ולא viewBox שמתכווץ), כדי שהטקסט יישאר בגודל קריא.
 //
 //   const tl = createTimeline(host, { start: 1900, end: 2060, panels: [...] });
-//   tl.update({ states, year, marks: [1926, 1995] });
+//   tl.update({ states, year, marks: [{ year: 1926, kind: "scenario" }, { year: 1995, kind: "student" }] });
 //   panel: { title, max, ticks: [0, 50, 100], series: [{ label, color, value: (s) => number }] }
+//   בסדרה אפשר גם tableLabel ו-tableValue: מה שמופיע בטבלה, אם הוא שונה מהקו (למשל בונים במושבות)
 // =========================================================
 
 const NS = "http://www.w3.org/2000/svg";
@@ -112,7 +113,8 @@ export function createTimeline(host, { start, end, panels }) {
       svg.append(lab);
     }
     // התערבויות: קו אנכי דק
-    for (const m of marks) if (m <= year) svg.append(svgEl("line", { class: "tl-mark", x1: X(m), x2: X(m), y1: y1 - 4, y2: y0 }));
+    // אירוע של התרחיש: נקודות. התערבות של התלמיד: מקווקו בצבע אחר
+    for (const m of marks) if (m.year <= year) svg.append(svgEl("line", { class: `tl-mark tl-mark-${m.kind}`, x1: X(m.year), x2: X(m.year), y1: y1 - 4, y2: y0 }));
     // השנה הנוכחית
     svg.append(svgEl("line", { class: "tl-now", x1: X(year), x2: X(year), y1: y1 - 4, y2: y0 }));
 
@@ -128,10 +130,15 @@ export function createTimeline(host, { start, end, panels }) {
       if (lastS) ends.push({ y: Y(ser.value(lastS)), label: ser.label, color: ser.color, k });
     });
     // שמות הסדרות ליד הקצה, בלי התנגשות
+    // מלמעלה למטה, 17 פיקסלים לפחות בין שמות. אם הם יוצאים מתחת לציר, כל הקבוצה עולה
     ends.sort((a, b) => a.y - b.y);
-    for (let j = 1; j < ends.length; j++) ends[j].ly = Math.max(ends[j].y, (ends[j - 1].ly ?? ends[j - 1].y) + 17);
+    ends.forEach((e, j) => { e.ly = j ? Math.max(e.y, ends[j - 1].ly + 17) : e.y; });
+    for (let j = ends.length - 1; j >= 0; j--) {
+      const limit = j === ends.length - 1 ? y0 : ends[j + 1].ly - 17;
+      if (ends[j].ly > limit) ends[j].ly = limit;
+    }
     ends.forEach((e) => {
-      const ly = Math.min(y0, e.ly ?? e.y);
+      const ly = e.ly;
       const sx = X(year) + 6;
       // דוגמת קו קטנה בסגנון של הסדרה, ואחריה השם
       const sample = svgEl("line", { class: "tl-line", x1: sx, x2: sx + 14, y1: ly, y2: ly, style: `stroke:${e.color}` });
@@ -149,8 +156,8 @@ export function createTimeline(host, { start, end, panels }) {
     const { panel, tableBox } = parts[i];
     const rows = states.filter((s) => s.year <= year && ((s.year - start) % 10 === 0 || s.year === year));
     const table = document.createElement("table");
-    const head = `<tr><th scope="col">שנה</th>${panel.series.map((s) => `<th scope="col">${s.label}</th>`).join("")}</tr>`;
-    const body = rows.map((s) => `<tr><th scope="row">${s.year}</th>${panel.series.map((ser) => `<td>${fmt(ser.value(s))}</td>`).join("")}</tr>`).join("");
+    const head = `<tr><th scope="col">שנה</th>${panel.series.map((s) => `<th scope="col">${s.tableLabel || s.label}</th>`).join("")}</tr>`;
+    const body = rows.map((s) => `<tr><th scope="row">${s.year}</th>${panel.series.map((ser) => `<td>${fmt((ser.tableValue || ser.value)(s))}</td>`).join("")}</tr>`).join("");
     table.innerHTML = `<caption>${panel.title}</caption><thead>${head}</thead><tbody>${body}</tbody>`;
     tableBox.replaceChildren(table);
   }
