@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>בדיקות המודל של הזאבים | מאגר ההדמיות</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="../shared/tokens.css">
+  <link rel="stylesheet" href="../shared/sim.css">
+  <style>
+    /* כלי לעבודה, לא לתלמידים. לא מופיע בקטלוג */
+    table { width: 100%; border-collapse: collapse; background: var(--surface); margin-bottom: var(--sp-4); }
+    th, td { padding: var(--sp-1) var(--sp-2); border-bottom: 1px solid var(--line); text-align: start; vertical-align: top; }
+    thead th { border-bottom: 2px solid var(--text); font-family: var(--font-head); }
+    .num { direction: ltr; unicode-bidi: isolate; font-variant-numeric: tabular-nums; text-align: end; }
+    .ok { color: var(--success); font-weight: 700; }
+    .bad { color: var(--danger); font-weight: 700; }
+    .summary { font-size: 1.25rem; font-weight: 700; }
+    .group th { background: var(--bg); }
+    .detail { color: var(--text-2); }
+    .controls { display: flex; flex-wrap: wrap; gap: var(--sp-3); align-items: end; margin-bottom: var(--sp-3); }
+    .controls label { display: grid; gap: var(--sp-1); }
+    .controls select { min-height: var(--tap); padding: 0 var(--sp-2); font: inherit; border: 2px solid var(--line-strong); border-radius: var(--radius-s); background: var(--surface); }
+    .history-table td.event { color: var(--text-2); }
+    .wide { overflow-x: auto; }
+  </style>
+</head>
+<body>
+  <main class="page page-text" style="max-width: 72rem">
+    <h1>בדיקות המודל: הזאבים של ילוסטון</h1>
+    <p>העמוד מריץ את <code>sims/yellowstone/model.js</code> בלי ממשק ובודק אותו. הוא כלי עבודה, לא לתלמידים.
+      המודל איכותי: הוא מראה מגמות, והמספרים בו לא אמיתיים.</p>
+    <p class="summary" id="summary" role="status">מריץ…</p>
+
+    <h2>הבדיקות</h2>
+    <div class="wide">
+      <table>
+        <thead><tr><th scope="col">תוצאה</th><th scope="col">בדיקה</th><th scope="col">פרטים</th></tr></thead>
+        <tbody id="tests"></tbody>
+      </table>
+    </div>
+
+    <h2>ההרצה כל 10 שנים</h2>
+    <div class="controls">
+      <label>תרחיש <select id="scenario"></select></label>
+      <label>רמה <select id="level"></select></label>
+      <label>מודל <select id="model"></select></label>
+    </div>
+    <p class="detail">בלי אקראיות (מזג אוויר ממוצע). מי תהום מוצגים כ-<bdi dir="ltr">100·G</bdi>, על סקאלה <bdi dir="ltr">0–100</bdi>.
+      משתנה שמוקפא ברמה הזו מסומן בכוכבית.</p>
+    <div class="wide">
+      <table class="history-table">
+        <thead id="hist-head"></thead>
+        <tbody id="hist-body"></tbody>
+      </table>
+    </div>
+  </main>
+
+  <script type="module">
+    import * as M from "../sims/yellowstone/model.js";
+
+    // ----- כלי עזר -----
+    const results = [];
+    let group = "";
+    const section = (name) => { group = name; results.push({ group: name }); };
+    function check(name, fn) {
+      try {
+        const r = fn();
+        const ok = r === true || (r && r.ok);
+        results.push({ name, ok, detail: (r && r.detail) || "" });
+      } catch (e) {
+        results.push({ name, ok: false, detail: "שגיאה: " + e.message });
+      }
+    }
+    const fmt = (v, d = 1) => (Math.round(v * 10 ** d) / 10 ** d).toLocaleString("he-IL");
+    const H = M.SCENARIOS.history.events;
+    const allRuns = []; // כל ההרצות לבדיקות הכלליות: [תיאור, הרצה]
+    const levels = [1, 2, 3, 4];
+    for (const [key, sc] of Object.entries(M.SCENARIOS))
+      for (const level of levels)
+        for (const model of ["combined", "fear", "predation"])
+          for (const seed of [null, 1, 7])
+            allRuns.push([`${sc.name}, רמה ${level}, ${model}, seed ${seed}`, M.simulate({ level, model, seed, events: sc.events })]);
+
+    // ----- המחולל האקראי -----
+    section("המחולל האקראי ומזג האוויר");
+    check("mulberry32: אותו seed נותן אותה סדרה, ו-seed אחר נותן סדרה אחרת", () => {
+      const a = M.mulberry32(42), b = M.mulberry32(42), c = M.mulberry32(43);
+      const sa = Array.from({ length: 50 }, a), sb = Array.from({ length: 50 }, b), sc = Array.from({ length: 50 }, c);
+      return { ok: sa.every((v, i) => v === sb[i]) && sa.some((v, i) => v !== sc[i]) && sa.every((v) => v >= 0 && v < 1),
+        detail: `שלושת המספרים הראשונים של seed 42: ${sa.slice(0, 3).map((v) => v.toFixed(4)).join(", ")}` };
+    });
+    check("בלי אקראיות מזג האוויר ממוצע וקבוע בכל השנים", () => {
+      const w = M.weatherSeries(null);
+      return Object.values(w).every((x) => x.KEfactor === 1 && !x.harsh);
+    });
+    check("עם אקראיות: הממוצע של KE קרוב ל-1, ויש חורפים קשים", () => {
+      const w = Object.values(M.weatherSeries(12345));
+      const avg = w.reduce((s, x) => s + x.KEfactor, 0) / w.length;
+      const harsh = w.filter((x) => x.harsh).length;
+      return { ok: Math.abs(avg - 1) < 0.05 && harsh > 5, detail: `ממוצע ${avg.toFixed(3)}, ${harsh} חורפים קשים ב-${w.length} שנים` };
+    });
+    check("אותו seed = אותה הרצה. seed אחר = הרצה אחרת", () => {
+      const a = M.simulate({ seed: 99, events: H }), b = M.simulate({ seed: 99, events: H }), c = M.simulate({ seed: 100, events: H });
+      const same = JSON.stringify(a) === JSON.stringify(b);
+      const diff = JSON.stringify(a) !== JSON.stringify(c);
+      return { ok: same && diff, detail: `אילים ב-2013: seed 99 → ${fmt(M.at(a, 2013).E)}, seed 100 → ${fmt(M.at(c, 2013).E)}` };
+    });
+    check("התערבות של התלמיד לא משנה את מזג האוויר של השנים הבאות", () => {
+      const a = M.simulate({ seed: 5, events: H });
+      const b = M.simulate({ seed: 5, events: [...H, { year: 1950, type: "release", value: 14 }] });
+      return a.states.every((s, i) => s.weather === b.states[i].weather || JSON.stringify(s.weather) === JSON.stringify(b.states[i].weather));
+    });
+
+    // ----- גבולות -----
+    section("גבולות: אין ערך שלילי, אין NaN, וכל משתנה בטווח שלו");
+    check(`כל התרחישים × 4 רמות × 3 מודלים × 3 מזגי אוויר (${allRuns.length} הרצות)`, () => {
+      for (const [name, run] of allRuns) {
+        if (run.error) return { ok: false, detail: `${name}: ${run.error}` };
+        for (const s of run.states) for (const k of M.VAR_KEYS) {
+          const v = s[k], r = M.VARS[k];
+          if (!Number.isFinite(v) || v < r.min || v > r.max) return { ok: false, detail: `${name}, ${s.year}, ${k} = ${v}` };
+        }
+      }
+      return { ok: true, detail: `כל ההרצות מגיעות ל-${M.END_YEAR}` };
+    });
+    check("200 הרצות עם פרמטרים אקראיים בטווח המחוונים של \"הנחות המודל\"", () => {
+      const rnd = M.mulberry32(2026);
+      const keys = Object.keys(M.SCENARIOS);
+      for (let i = 0; i < 200; i++) {
+        const params = {};
+        for (const [k, r] of Object.entries(M.PARAM_RANGES)) params[k] = r.min + (r.max - r.min) * rnd();
+        const sc = M.SCENARIOS[keys[Math.floor(rnd() * keys.length)]];
+        const level = 1 + Math.floor(rnd() * 4);
+        const seed = rnd() < 0.5 ? null : Math.floor(rnd() * 1e6);
+        const run = M.simulate({ level, params, seed, events: sc.events });
+        if (run.error) return { ok: false, detail: run.error };
+        for (const s of run.states) {
+          for (const k of M.VAR_KEYS) {
+            const v = s[k], r = M.VARS[k];
+            if (!Number.isFinite(v) || v < r.min || v > r.max) return { ok: false, detail: `הרצה ${i}: ${s.year}, ${k} = ${v}` };
+          }
+          if (s.V > 100 * s.G + 1e-9) return { ok: false, detail: `הרצה ${i}: ${s.year}, ערבות מעל 100·G` };
+        }
+      }
+      return true;
+    });
+    check("ערבות אף פעם לא מעל 100·G (בכל ההרצות)", () => {
+      for (const [name, run] of allRuns) for (const s of run.states)
+        if (s.V > 100 * s.G + 1e-9) return { ok: false, detail: `${name}, ${s.year}: V = ${s.V}, G = ${s.G}` };
+      return true;
+    });
+    check("בתרחישים הרגילים אף משתנה לא נתקע בתקרה שלו (חוץ ממי התהום, שהתקרה שלהם היא מפלס מלא)", () => {
+      const max = {};
+      for (const [, run] of allRuns) for (const s of run.states) for (const k of ["W", "E", "Bi", "P", "C", "B"])
+        max[k] = Math.max(max[k] || 0, s[k]);
+      const hit = Object.entries(max).filter(([k, v]) => v >= M.VARS[k].max - 1e-9);
+      return { ok: hit.length === 0, detail: Object.entries(max).map(([k, v]) => `${k} עד ${fmt(v)} מתוך ${M.VARS[k].max}`).join(" · ") };
+    });
+    check("NaN עוצר את ההרצה, עם הודעה", () => {
+      const orig = console.error; let said = "";
+      console.error = (m) => { said = m; }; // בבדיקה הזו ההודעה צפויה
+      try {
+        const run = M.simulate({ params: { rE: NaN } });
+        return { ok: !!run.error && run.states.length < M.END_YEAR - M.START_YEAR + 1 && said === run.error, detail: run.error || "" };
+      } finally { console.error = orig; }
+    });
+    check("step לא משנה את המצב שהועבר אליו (פונקציה טהורה)", () => {
+      const s = { ...M.INITIAL, kills: 0 }; const before = JSON.stringify(s);
+      M.step(s, M.paramsFor());
+      M.applyEvent(s, { year: 1900, type: "wolves", value: false });
+      return JSON.stringify(s) === before;
+    });
+
+    // ----- זאבים, אירועים ורמות -----
+    section("זאבים, אירועים ורמות");
+    check("זאבים שהגיעו ל-0 נשארים 0 עד השבה", () => {
+      for (const [name, run] of allRuns) {
+        let zero = false;
+        for (const s of run.states) {
+          const ev = Object.values(M.SCENARIOS).flatMap((x) => x.events).some((e) => e.year === s.year && (e.type === "release" || (e.type === "wolves" && e.value)));
+          if (zero && s.W > 0 && !ev) return { ok: false, detail: `${name}: הזאבים חזרו לבד ב-${s.year}` };
+          if (s.W === 0) zero = true;
+          if (s.W > 0) zero = false;
+        }
+      }
+      const h = M.simulate({ events: H });
+      return { ok: h.states.filter((s) => s.year >= 1926 && s.year < 1995).every((s) => s.W === 0), detail: "בהיסטוריה: 0 מ-1926 עד 1994" };
+    });
+    check("מתג הזאבים: כיבוי מסיר את כולם, הדלקה מחזירה 14", () => {
+      const run = M.simulate({ events: [{ year: 1950, type: "wolves", value: false }, { year: 1960, type: "wolves", value: true }] });
+      return { ok: M.at(run, 1950).W === 0 && M.at(run, 1959).W === 0 && M.at(run, 1960).W === 14, detail: `1950: ${M.at(run, 1950).W}, 1960: ${M.at(run, 1960).W}` };
+    });
+    check("שינוי בשנה t: העבר עד t לא משתנה, ורק העתיד מחושב מחדש", () => {
+      const a = M.simulate({ events: H });
+      const b = M.simulate({ events: [...H, { year: 2000, type: "wolves", value: false }] });
+      const pastSame = a.states.slice(0, 2000 - M.START_YEAR).every((s, i) => JSON.stringify(s) === JSON.stringify(b.states[i]));
+      return { ok: pastSame && M.at(b, 2000).W === 0 && M.at(a, 2000).W > 0, detail: `זאבים ב-2000: ${fmt(M.at(a, 2000).W, 0)} → ${M.at(b, 2000).W}` };
+    });
+    check("ברמות 1–2 המשתנים שלא פעילים נשארים על הערך הקבוע", () => {
+      for (const level of [1, 2]) {
+        const act = new Set(M.LEVELS[level].active);
+        const run = M.simulate({ level, events: H });
+        for (const s of run.states) for (const k of M.VAR_KEYS)
+          if (!act.has(k) && s[k] !== M.FROZEN[k]) return { ok: false, detail: `רמה ${level}, ${s.year}: ${k} = ${s[k]}` };
+      }
+      return true;
+    });
+    check("ברמות 1–2 אירוע ציד לא משפיע, וברמה 1 גם לא אירוע בונים", () => {
+      const a = M.simulate({ level: 1, events: [] });
+      const b = M.simulate({ level: 1, events: [{ year: 1950, type: "hunt", value: 3 }, { year: 1950, type: "beavers", value: false }] });
+      const c = M.simulate({ level: 2, events: [{ year: 1950, type: "hunt", value: 3 }] });
+      const d = M.simulate({ level: 2, events: [] });
+      return JSON.stringify(a) === JSON.stringify(b) && JSON.stringify(c) === JSON.stringify(d);
+    });
+    check("ברמה 4 \"עתיד: רק מודל\" ממשיך עד 2060, וההרצה נעצרת שם", () => {
+      const run = M.simulate({ events: H });
+      return { ok: run.states.length === M.END_YEAR - M.START_YEAR + 1 && run.states.at(-1).year === 2060, detail: `${run.states.length} שנים` };
+    });
+
+    // ----- יעדי הכיול (שלב 2). כאן: כיול ראשון -----
+    section("יעדי הכיול (שלב 2). בשלב 1 זה כיול ראשון, עוד לא מאושר");
+    const hist = M.simulate({ events: H });
+    check("האילים עולים מ-1968 עד שנות ה-90, ומגיעים ל-12 אלף לפחות", () => {
+      const e68 = M.at(hist, 1968).E;
+      let peak = 0, peakYear = 0;
+      for (let y = 1968; y <= 1999; y++) if (M.at(hist, y).E > peak) { peak = M.at(hist, y).E; peakYear = y; }
+      return { ok: peak >= 12 && peak > e68, detail: `1968: ${fmt(e68)} אלף · השיא: ${fmt(peak)} אלף ב-${peakYear}` };
+    });
+    check("ב-2013 האילים בין 2 ל-8 אלף", () => {
+      const e = M.at(hist, 2013).E;
+      return { ok: e >= 2 && e <= 8, detail: `${fmt(e)} אלף (ספירה אמיתית: 3,915)` };
+    });
+    check("ב\"זאבים בלי בונים\" הערבות ב-2025 נמוכות בהרבה (לכל היותר 60% מההרצה הרגילה), ברמה 2 וברמה 4", () => {
+      const out = [];
+      let ok = true;
+      for (const level of [2, 4]) {
+        const v = M.at(M.simulate({ level, events: H }), 2025).V;
+        const nb = M.at(M.simulate({ level, events: M.SCENARIOS.noBeavers.events }), 2025).V;
+        ok = ok && nb <= 0.6 * v;
+        out.push(`רמה ${level}: ${fmt(v, 0)}% ← ${fmt(nb, 0)}%`);
+      }
+      return { ok, detail: out.join(" · ") };
+    });
+    check("שני המודלים: באילים רחוקים זה מזה לכל היותר 15% ב-1995–2025, ובערבות לפחות 25% ב-2060", () => {
+      const f = M.simulate({ model: "fear", events: H }), p = M.simulate({ model: "predation", events: H });
+      let maxE = 0, at = 0;
+      for (let y = 1995; y <= 2025; y++) {
+        const a = M.at(f, y).E, b = M.at(p, y).E, d = Math.abs(a - b) / Math.max(a, b);
+        if (d > maxE) { maxE = d; at = y; }
+      }
+      const vf = M.at(f, 2060).V, vp = M.at(p, 2060).V, dv = Math.abs(vf - vp) / Math.max(vf, vp);
+      return { ok: maxE <= 0.15 && dv >= 0.25,
+        detail: `אילים: הפער הגדול ביותר ${fmt(maxE * 100, 1)}% (ב-${at}) · ערבות 2060: פחד ${fmt(vf, 0)}%, טריפה ${fmt(vp, 0)}%, פער ${fmt(dv * 100, 1)}%` };
+    });
+
+    // ----- תצוגה -----
+    const tbody = document.getElementById("tests");
+    let pass = 0, fail = 0;
+    for (const r of results) {
+      const tr = document.createElement("tr");
+      if (r.group) {
+        tr.className = "group";
+        tr.innerHTML = `<th colspan="3" scope="colgroup"></th>`;
+        tr.firstChild.textContent = r.group;
+      } else {
+        r.ok ? pass++ : fail++;
+        tr.innerHTML = `<td></td><td></td><td class="detail"></td>`;
+        tr.children[0].textContent = r.ok ? "✓ עבר" : "✗ נכשל";
+        tr.children[0].className = r.ok ? "ok" : "bad";
+        tr.children[1].textContent = r.name;
+        tr.children[2].textContent = r.detail;
+      }
+      tbody.append(tr);
+    }
+    const summary = document.getElementById("summary");
+    summary.textContent = fail ? `${fail} נכשלו, ${pass} עברו` : `כל ${pass} הבדיקות עברו`;
+    summary.className = "summary " + (fail ? "bad" : "ok");
+    window.testResults = { pass, fail, results }; // לבדיקה אוטומטית
+
+    // ----- טבלת ההרצה כל 10 שנים -----
+    const sel = (id, entries, value) => {
+      const el = document.getElementById(id);
+      for (const [v, t] of entries) el.add(new Option(t, v));
+      el.value = value;
+      el.addEventListener("change", drawHistory);
+      return el;
+    };
+    const scSel = sel("scenario", Object.entries(M.SCENARIOS).map(([k, s]) => [k, s.name]), "history");
+    const lvSel = sel("level", levels.map((l) => [l, `${l}: ${M.LEVELS[l].name}`]), "4");
+    const mdSel = sel("model", [["combined", "משולב (רמות 1–3)"], ["fear", M.MODELS.fear.name], ["predation", M.MODELS.predation.name]], "combined");
+    const COLS = ["W", "E", "V", "B", "G", "Bi", "P", "C"];
+    function drawHistory() {
+      const sc = M.SCENARIOS[scSel.value], level = +lvSel.value;
+      const run = M.simulate({ level, model: mdSel.value, events: sc.events });
+      const act = new Set(M.LEVELS[level].active);
+      const head = document.getElementById("hist-head");
+      head.innerHTML = "";
+      const hr = head.insertRow();
+      const th = (t) => { const c = document.createElement("th"); c.scope = "col"; c.textContent = t; hr.append(c); };
+      th("שנה");
+      for (const k of COLS) th(`${M.VARS[k].name} (${M.VARS[k].unit})${act.has(k) ? "" : " *"}`);
+      th("ספירה אמיתית של אילים"); th("אירועים");
+      const body = document.getElementById("hist-body");
+      body.innerHTML = "";
+      const years = [];
+      for (let y = M.START_YEAR; y <= M.END_YEAR; y += 10) years.push(y);
+      years.push(2025); years.sort((a, b) => a - b);
+      years.forEach((y, i) => {
+        const prev = i ? years[i - 1] : y - 10; // השורה מכסה את השנים שאחרי השורה הקודמת
+        const s = M.at(run, y); if (!s) return;
+        const d = M.display(s);
+        const tr = body.insertRow();
+        const td = (t, cls) => { const c = tr.insertCell(); c.textContent = t; if (cls) c.className = cls; };
+        td(y, "num");
+        for (const k of COLS) td(k === "E" ? fmt(d.E) : d[k], "num");
+        // ספירה אמיתית בעשור הזה
+        const real = M.REAL_COUNTS.filter((r) => r.year > prev && r.year <= y).map((r) => `${r.year}: ${r.note || r.count.toLocaleString("he-IL")}`);
+        td(real.join(" · "));
+        const evs = sc.events.filter((e) => (e.year > prev && e.year <= y) || (i === 0 && e.year === y))
+          .map((e) => `${e.year}: ${describe(e)}`);
+        td(evs.join(" · "), "event");
+      });
+    }
+    function describe(e) {
+      switch (e.type) {
+        case "wolves": return e.value ? "הזאבים חוזרים (14)" : "הזאבים נעלמים";
+        case "release": return `שחרור ${e.value} זאבים`;
+        case "beavers": return e.value ? "בונים: כן" : "בונים: לא";
+        case "hunt": return `ציד: ${M.HUNT[e.value].name}`;
+        case "control": return e.value === true ? "השמדת טורפים" : e.value === "P" ? "השמדת דובים ופומות" : "סוף ההשמדה";
+        default: return e.type;
+      }
+    }
+    drawHistory();
+  </script>
+</body>
+</html>
