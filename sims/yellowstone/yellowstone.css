@@ -1,0 +1,79 @@
+/* =========================================================
+   yellowstone.css – הציור של העמק ("יומן שדה")
+   צבעי הציור בלבד. צבעי הפקדים והכפתורים: theme.css.
+   קווי מתאר בצבע דיו (--stage-ink) ובעובי אחיד, מילויים שטוחים ומושתקים.
+   ========================================================= */
+.yv {
+  --yv-paper: var(--stage-bg);
+  --yv-ink: var(--stage-ink);
+  --yv-ridge: #DCD6C3;      /* הרים רחוקים */
+  --yv-grass: #B9C49A;      /* מרווה ועשב */
+  --yv-soil: #D8C39A;       /* קרקע יבשה */
+  --yv-wet: #C6D6D6;        /* קרקע רוויה במים */
+  --yv-rock: #B49E7A;       /* סלע */
+  --yv-table: #2F5D7A;      /* קו מי התהום */
+  --yv-water: #7FA7BA;      /* נהר ובריכה */
+  --yv-willow: #7E9A5A;
+  --yv-stem: #6B4E2E;
+  --yv-elk: #A0683C;
+  --yv-elk-rump: #EADBC0;
+  --yv-wolf: #7A7A72;
+  --yv-coyote: #B89A6E;
+  --yv-bison: #5A4330;
+  --yv-bear: #4A3626;
+  --yv-dam: #8A6A44;
+  --yv-bird: #C2702E;
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.yv * { vector-effect: non-scaling-stroke; }
+.yv .yv-paper { fill: var(--yv-paper); }
+.yv .yv-ridge { fill: var(--yv-ridge); }
+.yv .yv-soil { fill: var(--yv-soil); }
+.yv .yv-wet { fill: var(--yv-wet); }
+.yv .yv-rock { fill: var(--yv-rock); }
+.yv .yv-grass { fill: none; stroke: var(--yv-grass); stroke-width: 9; stroke-linejoin: round; }
+.yv .yv-ground { fill: none; stroke: var(--yv-ink); stroke-width: 2.5; stroke-linejoin: round; }
+.yv .yv-table { stroke: var(--yv-table); stroke-width: 2.5; stroke-dasharray: 10 7; }
+.yv .yv-water { fill: var(--yv-water); stroke: var(--yv-ink); stroke-width: 1.5; }
+.yv .yv-pond { fill: var(--yv-water); opacity: .7; }
+.yv .yv-dam { fill: var(--yv-dam); stroke: var(--yv-ink); stroke-width: 2; }
+.yv .yv-sticks { fill: none; stroke: var(--yv-ink); stroke-width: 1.5; stroke-linecap: round; }
+.yv .yv-lodge { fill: var(--yv-dam); stroke: var(--yv-ink); stroke-width: 2; }
+.yv .yv-crack { fill: none; stroke: var(--yv-ink); stroke-width: 1.5; stroke-linecap: round; }
+.yv .yv-stems { fill: none; stroke: var(--yv-stem); stroke-width: 2.5; stroke-linecap: round; }
+.yv .yv-leaves { fill: var(--yv-willow); stroke: var(--yv-ink); stroke-width: 2; }
+.yv .yv-carcass { fill: #C9B79A; stroke: var(--yv-ink); stroke-width: 1.5; }
+
+/* טקסט בציור: דיו עם הילה בצבע הנייר, כדי שיהיה קריא גם על הקרקע */
+.yv text {
+  fill: var(--yv-ink);
+  font-family: var(--font-head);
+  paint-order: stroke;
+  stroke: var(--yv-paper);
+  stroke-width: 6px;
+  stroke-linejoin: round;
+}
+.yv .yv-year { font-size: 46px; font-weight: 700; text-anchor: middle; }
+.yv .yv-label { font-size: 24px; font-weight: 600; fill: var(--yv-table); text-anchor: middle; }
+
+/* מסך צר: הציור מוקטן, ולכן מגדילים את הטקסט שבתוכו (לפחות 14px על המסך ברוחב 360) */
+@container sim (max-width: 35rem) {
+  .yv .yv-year { font-size: 64px; }
+  .yv .yv-label { font-size: 48px; }
+}
+
+/* המקרא, מתחת לציור */
+.yv-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-1) var(--sp-4);
+  margin: var(--sp-2) 0 0;
+  color: var(--text);
+}
+.yv-key { display: inline-flex; align-items: center; gap: var(--sp-2); }
+.yv-key svg { width: 2.6em; height: auto; flex: none; }
+/* המקרא בתוך אזור הציור: מתחת לעמק */
+.sim-stage:has(> .yv-legend) { flex-direction: column; align-items: stretch; }
+.sim-stage > .yv-legend { margin: 0; padding: var(--sp-2) var(--sp-3); }

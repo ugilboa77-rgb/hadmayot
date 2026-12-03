@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>הזאבים של ילוסטון | מאגר ההדמיות</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="../../shared/tokens.css">
+  <link rel="stylesheet" href="../../shared/sim.css">
+  <link rel="stylesheet" href="theme.css">
+  <link rel="stylesheet" href="yellowstone.css">
+  <script src="../../shared/kit/embed.js"></script>
+  <script type="module" src="yellowstone.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#sim">דילוג להדמיה</a>
+
+  <header class="site-head">
+    <div class="site-head-in">
+      <a class="brand" href="../../index.html">
+        <svg viewBox="0 0 32 24" aria-hidden="true" focusable="false">
+          <path d="M4 20A12 12 0 0 1 28 20" fill="none" stroke="#FFCF4A" stroke-width="4"/>
+          <path d="M16 20L21 12" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+        </svg>
+        <span>מאגר ההדמיות</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="page">
+    <!-- 1. כותרת, שכבה ונושא   2. שאלת חקר -->
+    <div class="sim-head">
+      <div class="sim-title">
+        <h1>הזאבים של ילוסטון</h1>
+        <p class="sim-meta">כיתות: ו׳–ח׳. נושא: מערכות אקולוגיות</p>
+      </div>
+      <p class="question">האם הזאבים שינו את הנהר?</p>
+      <p class="prediction">לפני שמתחילים, כתבו במסמך שלכם: מה יקרה לעמק כשהזאבים ייעלמו, ומה יקרה כשהם יחזרו?</p>
+    </div>
+
+    <!-- 3. ההדמיה. שלב 3: בינתיים רק הציור. השעון, הפקדים והרמות יבואו אחרי אישור הסקיצה -->
+    <section class="sim" id="sim" tabindex="-1" aria-label="ההדמיה" aria-describedby="sim-desc">
+      <p class="visually-hidden" id="sim-desc">חתך רוחב של עמק בפארק ילוסטון: נהר במרכז, ערבות על הגדות, אילים וזאבים על המדרונות, ומתחת לפני הקרקע קו מי התהום.</p>
+      <div class="sim-bar">
+        <button type="button" class="btn" id="reset"></button>
+        <button type="button" class="btn" id="full"></button>
+      </div>
+      <div class="sim-main">
+        <div class="sim-stage">
+          <svg class="yv" id="valley" aria-hidden="true" focusable="false"></svg>
+          <p class="yv-legend" id="legend"></p>
+        </div>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>סקיצה: העמק בשני מצבים | מאגר ההדמיות</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="../../shared/tokens.css">
+  <link rel="stylesheet" href="../../shared/sim.css">
+  <link rel="stylesheet" href="theme.css">
+  <link rel="stylesheet" href="yellowstone.css">
+  <style>
+    /* עמוד עבודה לאישור הציור. לא מופיע בקטלוג ולא מקושר מההדמיה */
+    .sketch { display: grid; gap: var(--sp-5); }
+    .sketch figure { margin: 0; padding: var(--sp-3); background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-m); container: sim / inline-size; }
+    .sketch figcaption { margin-top: var(--sp-2); }
+    .sketch .nums { color: var(--text-2); }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <h1>סקיצה: העמק בשני מצבים</h1>
+    <p>עמוד עבודה לאישור הציור, לפני החיבור למודל. שני מצבים מההרצה ההיסטורית (רמה 3, המודל המשולב): מי תהום גבוהים ב-1900, ונמוכים ב-1995, רגע לפני שהזאבים חוזרים.</p>
+    <div class="sketch" id="sketch"></div>
+  </main>
+  <script type="module">
+    import * as m from "./model.js";
+    import { setupValley, drawValley, drawLegend } from "./valley.js";
+    const p = m.paramsFor("combined");
+    const run = m.simulate({ level: 3, events: m.SCENARIOS.history.events });
+    const box = document.getElementById("sketch");
+    const titles = { 1900: "מי תהום גבוהים", 1995: "מי תהום נמוכים" };
+    for (const year of [1900, 1995]) {
+      const s = m.at(run, year), d = m.display(s);
+      const fig = document.createElement("figure");
+      const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      svg.classList.add("yv");
+      svg.setAttribute("aria-hidden", "true");
+      setupValley(svg);
+      drawValley(svg, { ...s, year, level: 3, fear: p.phi * s.W / (s.W + p.W50) });
+      const legend = document.createElement("p");
+      legend.className = "yv-legend";
+      drawLegend(legend, 3);
+      const cap = document.createElement("figcaption");
+      cap.innerHTML = `<strong>${year}: ${titles[year]}</strong> <span class="nums">זאבים ${d.W}, אילים ${d.E} אלף, ערבות ${d.V}%, בונים ${d.B} מושבות, מי תהום ${d.G}, ביזונים ${d.Bi}, דובים ופומות ${d.P}, קויוטים ${d.C}</span>`;
+      fig.append(svg, legend, cap);
+      box.append(fig);
+    }
+  </script>
+</body>
+</html>
