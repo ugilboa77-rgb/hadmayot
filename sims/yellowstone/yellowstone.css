@@ -77,3 +77,81 @@
 /* המקרא בתוך אזור הציור: מתחת לעמק */
 .sim-stage:has(> .yv-legend) { flex-direction: column; align-items: stretch; }
 .sim-stage > .yv-legend { margin: 0; padding: var(--sp-2) var(--sp-3); }
+
+/* =========================================================
+   הפריסה של ההדמיה: העמק, השליטה בזמן, המספרים, הפקדים וקו הזמן
+   ========================================================= */
+.yv-main {
+  grid-template-columns: minmax(0, 1fr) 18rem;
+  grid-template-rows: auto 1fr auto auto;
+  grid-template-areas:
+    "stage    readings"
+    "stage    choices"
+    "primary  primary"
+    "timeline timeline";
+}
+.yv-timeline { grid-area: timeline; min-width: 0; }
+@container sim (max-width: 56rem) {
+  .yv-main {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: none;
+    grid-template-areas:
+      "stage    stage"
+      "primary  primary"
+      "readings choices"
+      "timeline timeline";
+  }
+}
+@container sim (max-width: 35rem) {
+  .yv-main {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "stage" "primary" "readings" "choices" "timeline";
+  }
+}
+
+/* השליטה בזמן: כפתורים ומהירות בשורה אחת כשיש מקום */
+.yv-time { display: flex; flex-wrap: wrap; align-items: end; gap: var(--sp-3) var(--sp-5); }
+.yv-time-btns { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
+.yv-time-btns .btn svg { width: 1.1em; height: 1.1em; }
+#play { min-width: 8.5rem; }
+#speed { flex: 1 1 14rem; max-width: 22rem; }
+/* המהירות היא סקאלה מספרית: עולה משמאל לימין */
+#speed .seg { direction: ltr; }
+.btn:disabled { opacity: .45; cursor: not-allowed; }
+.btn:disabled:hover { background: transparent; }
+.btn-primary:disabled:hover { background: var(--accent); }
+
+/* המספרים */
+.yv-readings { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-2); margin: 0; }
+.yv-readings > div { padding: var(--sp-2) var(--sp-3); border: 1px solid var(--line); border-radius: var(--radius-s); background: var(--bg); }
+.yv-readings dt { color: var(--text-2); font-size: var(--fs-small); }
+.yv-readings dd {
+  margin: 0; color: var(--accent-strong);
+  font-family: var(--font-head); font-size: 1.6rem; font-weight: 700;
+  font-variant-numeric: tabular-nums; direction: ltr; text-align: right;
+}
+
+/* קו הזמן */
+.tl { display: grid; gap: var(--sp-2); }
+.tl-panel { margin: 0; }
+.tl-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sp-2); }
+.tl-title { font-family: var(--font-head); font-weight: 600; color: var(--accent-strong); }
+.tl-btn { min-height: var(--tap); padding-block: 0; font-size: var(--fs-small); }
+.tl-svg { display: block; width: 100%; overflow: visible; }
+.tl-svg text { font-family: var(--font-body); font-size: 14px; fill: var(--text-2); }
+.tl-svg .tl-label { fill: var(--text); font-weight: 600; }
+.tl-grid { stroke: var(--line); stroke-width: 1; }
+.tl-axis { stroke: var(--line-strong); stroke-width: 1.5; }
+.tl-tickmark { stroke: var(--line-strong); }
+.tl-mark { stroke: var(--accent-2); stroke-width: 1.5; stroke-dasharray: 3 3; }
+.tl-now { stroke: var(--text-2); stroke-width: 1; }
+.tl-line { fill: none; stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
+.tl-table table { width: 100%; border-collapse: collapse; margin-top: var(--sp-2); font-variant-numeric: tabular-nums; }
+.tl-table caption { text-align: start; font-weight: 600; padding-bottom: var(--sp-1); }
+.tl-table th, .tl-table td { padding: var(--sp-1) var(--sp-2); border-bottom: 1px solid var(--line); text-align: start; }
+
+/* מסך מלא: העמק בגובה הטבעי שלו, וקו הזמן מתחתיו (גוללים אליו).
+   כאן לא ממלאים את כל הגובה כמו בהדמיות האחרות, כי קו הזמן הוא חלק מההדמיה */
+.sim.is-full .yv-main { height: auto; min-height: 0; }
+.sim.is-full .yv-main .sim-stage { position: static; }
+.sim.is-full .yv-main .sim-stage > svg.yv { position: static; width: 100%; height: auto; max-height: 72vh; }

@@ -38,18 +38,37 @@
       <p class="prediction">לפני שמתחילים, כתבו במסמך שלכם: מה יקרה לעמק כשהזאבים ייעלמו, ומה יקרה כשהם יחזרו?</p>
     </div>
 
-    <!-- 3. ההדמיה. שלב 3: בינתיים רק הציור. השעון, הפקדים והרמות יבואו אחרי אישור הסקיצה -->
+    <!-- 3. ההדמיה -->
     <section class="sim" id="sim" tabindex="-1" aria-label="ההדמיה" aria-describedby="sim-desc">
-      <p class="visually-hidden" id="sim-desc">חתך רוחב של עמק בפארק ילוסטון: נהר במרכז, ערבות על הגדות, אילים וזאבים על המדרונות, ומתחת לפני הקרקע קו מי התהום.</p>
+      <p class="visually-hidden" id="sim-desc">חתך רוחב של עמק בפארק ילוסטון, משנת 1900 עד 2060. נהר במרכז, ערבות על הגדות, אילים וזאבים על המדרונות. כל סמל של איל הוא 1,000 אילים, וכל סמל של זאב הוא 10 זאבים. אפשר להריץ את השנים, להתקדם בשנה או בעשר שנים, ולהוציא או להחזיר את הזאבים. המספרים מופיעים ליד הציור, וקו הזמן מתחתיו אפשר להציג כטבלה.</p>
       <div class="sim-bar">
         <button type="button" class="btn" id="reset"></button>
         <button type="button" class="btn" id="full"></button>
       </div>
-      <div class="sim-main">
-        <div class="sim-stage">
+      <div class="sim-main yv-main">
+        <div class="sim-stage" id="stage">
           <svg class="yv" id="valley" aria-hidden="true" focusable="false"></svg>
           <p class="yv-legend" id="legend"></p>
         </div>
+        <!-- השליטה בזמן -->
+        <div class="sim-primary yv-time">
+          <div class="yv-time-btns">
+            <button type="button" class="btn btn-primary" id="play"></button>
+            <button type="button" class="btn" id="step1">+1 שנה</button>
+            <button type="button" class="btn" id="step10">+10 שנים</button>
+          </div>
+          <div id="speed"></div>
+        </div>
+        <div class="sim-readings">
+          <dl class="yv-readings">
+            <div><dt>שנה</dt><dd id="r-year"></dd></div>
+            <div><dt>זאבים</dt><dd id="r-W"></dd></div>
+            <div><dt>אילים (אלפים)</dt><dd id="r-E"></dd></div>
+            <div><dt>ערבות בגדות (%)</dt><dd id="r-V"></dd></div>
+          </dl>
+        </div>
+        <div class="sim-choices" id="choices"></div>
+        <div class="yv-timeline" id="timeline" aria-label="קו הזמן" role="group"></div>
       </div>
     </section>
   </main>

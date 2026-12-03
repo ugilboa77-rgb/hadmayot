@@ -2,7 +2,8 @@
 // valley.js – הציור של העמק בחתך רוחב ("יומן שדה")
 //
 // drawValley(svg, view) מצייר מחדש את כל העמק לפי מצב אחד של המודל.
-// view: { year, level, W, E, Bi, P, C, V, B, G, kills, fear }
+// view: { year, level, W, E, Bi, P, C, V, B, G, kills, fear, big }
+//   big: מסך צר, הסמלים גדולים פי 1.35.
 //   fear: כמה האילים מתרחקים מהגדות (0–1), φ·W/(W+W50) מהמודל.
 // הציור דטרמיניסטי: אותו מצב = אותו ציור, בלי קפיצות בין שנים.
 // הצבעים ב-yellowstone.css. טקסט בציור: רק השנה ו"מי תהום". המקרא ב-HTML (drawLegend).
@@ -139,8 +140,10 @@ const el = (tag, attrs) => {
   for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
   return e;
 };
+let iconScale = 1;   // במסך צר הסמלים גדולים יותר (view.big)
 const use = (sym, x, y, w, flip = false, cls = "") => {
   // x, y: נקודת הרגליים (מרכז תחתון). flip: הפנים ימינה
+  w *= iconScale;
   const h = w * 0.75;
   const g = el("g", { transform: `translate(${n(x)} ${n(y)})${flip ? " scale(-1 1)" : ""}`, class: cls });
   g.append(el("use", { href: `#yv-${sym}`, x: n(-w / 2), y: n(-h), width: n(w), height: n(h) }));
@@ -179,6 +182,7 @@ function slopeSlots(fromX, toX, count) {
 /** מצייר את כל העמק לפי view */
 export function drawValley(svg, view) {
   const lv = view.level || 4;
+  iconScale = view.big ? 1.35 : 1;
   const ch = channel(lv >= 2 ? view.G : 1);
   const ground = surface(ch);
   const poly = [...ground, [VIEW_W, VIEW_H], [0, VIEW_H]];
@@ -232,7 +236,8 @@ export function drawValley(svg, view) {
   const cracks = q(svg, ".yv-cracks");
   cracks.replaceChildren();
   const stable = 0.7 * view.V + 0.3 * (B / 20) * 100;
-  const nCracks = Math.round((1 - clamp01(stable / 60)) * 3);
+  // ברמה 1 אין בונים ומי תהום בציור, ולכן גם לא סדקים
+  const nCracks = lv < 2 ? 0 : Math.round((1 - clamp01(stable / 60)) * 3);
   for (let i = 0; i < nCracks; i++) {
     const y = FLOOR_Y + ch.depth * (0.25 + 0.22 * i);
     const kk = (y - FLOOR_Y) / ch.depth;
