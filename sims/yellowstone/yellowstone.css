@@ -315,3 +315,9 @@
 @container measurements (min-width: 30.01rem) {
   #table td[data-label="מצב"] { white-space: nowrap; }
 }
+/* רשת המזון: קו הפחד (מקווקו) והתווית שלו */
+.fw .fw-line.fw-dashed { stroke-dasharray: 14 9; }
+.fw .fw-tag rect { fill: var(--surface); stroke: var(--stage-ink); stroke-width: 2px; }
+.fw .fw-badge.fw-tag text { font-size: 20px; transform: none; }
+.fw .fw-link:focus-visible .fw-tag rect { stroke: var(--accent-2); stroke-width: 4px; }
+.fw .fw-link.is-chosen .fw-tag rect { fill: var(--accent-2-soft); stroke: var(--accent-2); }
