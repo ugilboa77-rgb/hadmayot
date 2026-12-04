@@ -89,6 +89,10 @@
             <div data-level="4" class="yv-reading-text"><dt>מזג האוויר השנה</dt><dd id="r-weather"></dd></div>
           </dl>
         </div>
+        <div class="sim-record">
+          <button type="button" class="btn btn-primary" id="record">רשמו מדידה</button>
+          <p class="record-status" id="record-status"></p>
+        </div>
         <div class="sim-choices" id="choices">
           <div id="level"></div>
           <p class="yv-scenario-note yv-level-note" id="level-note"></p>
@@ -166,6 +170,26 @@
           </ol>
         </div>
       </div>
+    </section>
+
+    <!-- 4. טבלת מדידות וגרף -->
+    <section class="data" aria-labelledby="data-title">
+      <h2 id="data-title">המדידות שלי</h2>
+      <div class="data-grid">
+        <div id="table"></div>
+        <div id="chart"></div>
+      </div>
+    </section>
+
+    <!-- 5. מה גיליתם? -->
+    <section class="findings" aria-labelledby="findings-title">
+      <h2 id="findings-title">מה גיליתם?</h2>
+      <ul>
+        <li>מה קרה לעמק כשהזאבים נעלמו? מה קרה כשהם חזרו?</li>
+        <li>למה הערבות לא חזרו תמיד, גם כשהיו פחות אילים?</li>
+        <li data-level="3">מי עוד, חוץ מהזאבים, השפיע על מספר האילים?</li>
+        <li data-level="4">שני מודלים מתאימים לאותו עבר. איך אפשר לדעת איזה מהם צודק?</li>
+      </ul>
     </section>
   </main>
 </body>

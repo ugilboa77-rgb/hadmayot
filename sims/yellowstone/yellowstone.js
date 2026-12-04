@@ -20,6 +20,8 @@ import { createSegmented } from "../../shared/kit/segmented.js";
 import { createSlider } from "../../shared/kit/slider.js";
 import { setupReset } from "../../shared/kit/reset.js";
 import { setupFullscreen } from "../../shared/kit/fullscreen.js";
+import { createMeasurements } from "../../shared/kit/measurements.js";
+import { createChart } from "../../shared/kit/chart.js";
 
 // ----- הגדרות שאפשר לשנות -----
 const SPEEDS = [["1", "1"], ["2", "2"], ["5", "5"]];   // שנים בשנייה
@@ -502,11 +504,55 @@ tabs.forEach((t, i) => {
   });
 });
 
+// ----- מדידות וגרף -----
+// הסדרה לפי המצב בשנת המדידה: יש זאבים? יש בונים? (לפי המספרים שהתלמיד רואה)
+const STATES = ["זאבים ובונים", "זאבים בלי בונים", "בונים בלי זאבים", "בלי זאבים ובלי בונים"];
+const stateOf = (d) => (d.W > 0 ? 0 : 2) + (d.B > 0 ? 0 : 1);
+const ok = (f) => (v) => (Number.isFinite(v) ? f(v) : undefined);   // שמירה פגומה לא נטענת
+
+const chart = createChart($("chart"), {
+  x: [
+    { key: "E", label: "אילים (אלפים)", name: "אילים", max: 25, step: 5 },
+    { key: "G", label: "מי תהום (⁦0–100⁩)", name: "מי תהום", max: 100, step: 20 },
+    { key: "year", label: "שנה", name: "שנה", min: m.START_YEAR, max: m.END_YEAR, step: 20, format: (v) => String(v) },
+  ],
+  y: { key: "V", label: "ערבות בגדות (%)", max: 100, step: 20 },
+  series: STATES,
+  seriesOf: (row) => row.state,
+});
+const table = createMeasurements($("table"), {
+  title: "הזאבים של ילוסטון",
+  storageKey: "yellowstone", // שונה בכל הדמיה
+  caption: "המדידות שלי",
+  columns: [
+    { key: "year", label: "שנה", format: ok(String) },
+    { key: "state", label: "מצב", format: (k) => STATES[k] },
+    { key: "E", label: "אילים (אלפים)", format: ok(fmt1) },
+    { key: "W", label: "זאבים" },
+    { key: "V", label: "ערבות (%)", result: true },
+    { key: "G", label: "מי תהום" },   // קצר, כדי שהכותרת לא תישבר. הטווח כתוב בציר של הגרף
+  ],
+  seriesOf: (row) => (STATES[row.state] ? row.state : -1),
+  live,
+  onChange: (rows) => {
+    chart.draw(rows);
+    $("record-status").textContent = rows.length ? `בטבלה: ${rows.length}` : "";
+  },
+});
+$("record").addEventListener("click", () => {
+  // תמונת מצב של השנה הנוכחית, במספרים שמוצגים לתלמיד
+  const d = m.display(m.at(run, year));
+  const row = table.add({ year, state: stateOf(d), E: d.E, W: d.W, V: d.V, G: d.G });
+  $("record-status").textContent = `מדידה ${row.n} נרשמה`;
+  live.say(`מדידה ${row.n} נרשמה. ${year}, ${STATES[row.state]}. אילים: ${fmt1(d.E)} אלף. זאבים: ${d.W}. ערבות: ${d.V} אחוזים. מי תהום: ${d.G}.`, 0);
+});
+
 // ----- רמה ותרחיש -----
 function applyLevel() {
   sim.dataset.level = level;
   // מה שלא שייך לרמה מוסתר (לא רק מושבת)
-  document.querySelectorAll("#sim [data-level]").forEach((e) => { e.hidden = Number(e.dataset.level) > level; });
+  // גם השאלות של "מה גיליתם?" לרמות 3 ו-4
+  document.querySelectorAll("[data-level]").forEach((e) => { e.hidden = Number(e.dataset.level) > level; });
   $("tabs").hidden = level < 2;
   if (level < 2) selectTab(0);
   drawLegend($("legend"), level);

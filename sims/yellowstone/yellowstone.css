@@ -84,9 +84,10 @@
    ========================================================= */
 .yv-main {
   grid-template-columns: minmax(0, 1fr) 18rem;
-  grid-template-rows: auto 1fr auto auto auto auto;
+  grid-template-rows: auto auto 1fr auto auto auto auto;
   grid-template-areas:
     "stage    readings"
+    "stage    record"
     "stage    choices"
     "primary  primary"
     "lab      lab"
@@ -103,6 +104,7 @@
     grid-template-areas:
       "stage    stage"
       "primary  primary"
+      "readings record"
       "readings choices"
       "lab      lab"
       "timeline timeline"
@@ -112,7 +114,7 @@
 @container sim (max-width: 35rem) {
   .yv-main {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-areas: "stage" "primary" "readings" "choices" "lab" "timeline" "tlfoot";
+    grid-template-areas: "stage" "primary" "record" "readings" "choices" "lab" "timeline" "tlfoot";
   }
 }
 
@@ -307,3 +309,9 @@
 .yv-unknown li + li { margin-top: var(--sp-1); }
 /* כשעמודת הפקדים ארוכה מהציור, הציור לא נמתח (בלי שטח ריק בצבע הנייר) */
 .yv-main > .yv-stage { align-self: start; }
+/* "רשמו מדידה" ליד המספרים, כדי שלא צריך לגלול */
+.yv-main > .sim-record { align-content: start; }
+/* בטבלה רגילה (לא כרטיסים) המצב בשורה אחת, כדי שהשורות לא יהיו גבוהות */
+@container measurements (min-width: 30.01rem) {
+  #table td[data-label="מצב"] { white-space: nowrap; }
+}
