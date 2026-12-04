@@ -40,4 +40,13 @@ export const sims = [
     cover: "sims/pressure/cover.svg",
     accent: "#0F5A80",
   },
+  {
+    name: "הזאבים של ילוסטון",
+    grades: ["ו", "ז", "ח"],
+    topic: "אקולוגיה",
+    description: "הוציאו והחזירו זאבים ובונים בעמק בילוסטון, ובדקו בעצמכם: האם הזאבים שינו את הנהר? ומה המודל לא יודע?",
+    link: "sims/yellowstone/index.html",
+    cover: "sims/yellowstone/cover.svg",
+    accent: "#2F5232",
+  },
 ];

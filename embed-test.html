@@ -15,14 +15,21 @@
     /* לחץ האוויר: הגבהים מההערות למורה שלו */
     #p-with-data { height: 1700px; }
     #p-sim-only { height: 980px; }
+    /* הזאבים של ילוסטון: הגבהים מההערות למורה שלו (רמה 1) */
+    #y-with-data { height: 2880px; }
+    #y-sim-only { height: 2130px; }
     /* רוחב המסגרת קטן מרוחב החלון בגלל שולי העמוד ופס הגלילה */
     @media (max-width: 1170px) {
       #with-data { height: 2200px; }
       #p-with-data { height: 2400px; }
+      #y-with-data { height: 3640px; }
     }
     @media (max-width: 1010px) {
       #sim-only { height: 1010px; }
       #p-sim-only { height: 1320px; }
+    }
+    @media (max-width: 1060px) {
+      #y-sim-only { height: 2430px; }
     }
   </style>
 </head>
@@ -44,6 +51,12 @@
 
     <h2>לחץ האוויר: בלי מדידות</h2>
     <iframe id="p-sim-only" src="sims/pressure/index.html?embed=1" title="הדמיית לחץ האוויר והגובה" allow="fullscreen"></iframe>
+
+    <h2>הזאבים של ילוסטון: עם מדידות</h2>
+    <iframe id="y-with-data" src="sims/yellowstone/index.html?embed=1&amp;data=1" title="הדמיית הזאבים של ילוסטון עם מדידות" allow="fullscreen; clipboard-write"></iframe>
+
+    <h2>הזאבים של ילוסטון: בלי מדידות</h2>
+    <iframe id="y-sim-only" src="sims/yellowstone/index.html?embed=1" title="הדמיית הזאבים של ילוסטון" allow="fullscreen"></iframe>
   </main>
 </body>
 </html>
