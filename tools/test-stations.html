@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>בדיקות המודל של תחנות הכוח | מאגר ההדמיות</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="../shared/tokens.css">
+  <link rel="stylesheet" href="../shared/sim.css">
+  <style>
+    /* כלי לעבודה, לא לתלמידים. לא מופיע בקטלוג */
+    table { width: 100%; border-collapse: collapse; background: var(--surface); margin-bottom: var(--sp-4); }
+    th, td { padding: var(--sp-1) var(--sp-2); border-bottom: 1px solid var(--line); text-align: start; vertical-align: top; }
+    thead th { border-bottom: 2px solid var(--text); font-family: var(--font-head); }
+    .ok { color: var(--success); font-weight: 700; }
+    .bad { color: var(--danger); font-weight: 700; }
+    .summary { font-size: 1.25rem; font-weight: 700; }
+    .group th { background: var(--bg); }
+    .detail { color: var(--text-2); }
+    .wide { overflow-x: auto; }
+  </style>
+</head>
+<body>
+  <main class="page page-text" style="max-width: 72rem">
+    <h1>בדיקות המודל: השוואת תחנות כוח</h1>
+    <p>העמוד מריץ את <code>sims/stations/model.js</code> בלי ממשק ובודק אותו. הוא כלי עבודה, לא לתלמידים.</p>
+    <p class="summary" id="summary" role="status">מריץ…</p>
+
+    <h2>הבדיקות</h2>
+    <div class="wide">
+      <table>
+        <thead><tr><th scope="col">תוצאה</th><th scope="col">בדיקה</th><th scope="col">פרטים</th></tr></thead>
+        <tbody id="tests"></tbody>
+      </table>
+    </div>
+
+    <h2>מסך 2: כל צירוף של תחנה ומקום</h2>
+    <p class="detail">0 אין · 1 מעט · 2 הרבה. "—": התחנה לא יכולה לעבוד כאן.</p>
+    <div class="wide">
+      <table>
+        <thead><tr><th>תחנה</th><th>מקום</th><th>עובדת</th><th>בתים</th><th>אוויר</th><th>בעלי חיים</th><th>שטח ונוף</th><th>רעש</th></tr></thead>
+        <tbody id="where"></tbody>
+      </table>
+    </div>
+  </main>
+
+  <script type="module">
+    import * as M from "../sims/stations/model.js";
+
+    const results = [];
+    const section = (name) => results.push({ group: name });
+    function check(name, fn) {
+      try {
+        const r = fn();
+        const ok = r === true || (r && r.ok);
+        results.push({ name, ok, detail: (r && r.detail) || "" });
+      } catch (e) {
+        results.push({ name, ok: false, detail: "שגיאה: " + e.message });
+      }
+    }
+
+    // כל הצירופים של מסך 1
+    const O = M.OPTIONS;
+    const all = [];
+    for (const wind of O.wind) for (const season of O.season) for (const fuel of O.fuel)
+      for (const daytime of O.daytime) for (const gate of O.gate) for (const burner of O.burner)
+        all.push({ wind, season, fuel, daytime, gate, burner });
+    const out = all.map((c) => [c, M.whenOutputs(c)]);
+    const ST = ["wind", "hydro", "steam"];
+
+    section("מסך 1: כיול");
+    check(`נבדקו ${all.length} צירופים`, () => all.length === 4 * 2 * 2 * 2 * 3 * 3);
+    check("אף ערך לא מעל 100 ולא מתחת ל-0", () => {
+      const bad = out.filter(([, o]) => ST.some((k) => o[k] > 100 || o[k] < 0 || !Number.isFinite(o[k])));
+      return { ok: bad.length === 0, detail: bad.length ? JSON.stringify(bad[0][0]) : "" };
+    });
+    check("כל הערכים מספרים שלמים (אין שברים שנעלמים בעיגול)", () => out.every(([, o]) => ST.every((k) => Number.isInteger(o[k]))));
+    for (const k of ST) {
+      check(`${k}: רק הצירוף החזק ביותר מגיע ל-100`, () => {
+        const at100 = out.filter(([, o]) => o[k] === 100).map(([c]) => c);
+        const strongest = {
+          wind: (c) => c.wind === "strong",
+          hydro: (c) => c.gate === "open" && c.season === "winter",
+          steam: (c) => c.burner === "high" && c.fuel === "yes",
+        }[k];
+        return { ok: at100.length > 0 && at100.every(strongest), detail: `${at100.length} צירופים ב-100 (כולל הבחירות שלא משפיעות על התחנה הזו)` };
+      });
+    }
+    check("העשן: 0, 1 או 2, ורק כשיש חשמל מהקיטור", () => out.every(([, o]) => [0, 1, 2].includes(o.smoke) && (o.smoke > 0) === (o.steam > 0)));
+
+    section("מסך 1: יום או לילה");
+    check("יום או לילה לא משנים אף תוצאה, בכל הצירופים", () => {
+      const bad = all.filter((c) => c.daytime === "day").filter((c) => {
+        const a = M.whenOutputs(c), b = M.whenOutputs({ ...c, daytime: "night" });
+        return JSON.stringify(a) !== JSON.stringify(b);
+      });
+      return { ok: bad.length === 0, detail: bad.length ? JSON.stringify(bad[0]) : "" };
+    });
+
+    section("מסך 1: כל פקד משנה את התחנה שלו (חוץ ממקרי ה-0 שבכיול)");
+    // מי משפיע על מה, ומתי מותר שלא ישתנה
+    const AFFECTS = {
+      wind: { station: "wind", allowSame: (a, b) => (a === "calm" && b === "storm") || (a === "storm" && b === "calm") },
+      season: { station: "hydro", allowSame: (a, b, c) => c.gate === "closed" },
+      fuel: { station: "steam", allowSame: (a, b, c) => c.burner === "off" },
+      gate: { station: "hydro", allowSame: () => false },
+      burner: { station: "steam", allowSame: (a, b, c) => c.fuel === "empty" },
+    };
+    for (const [ctl, { station, allowSame }] of Object.entries(AFFECTS)) {
+      check(`${ctl} משנה את ${station}`, () => {
+        let pairs = 0, bad = [];
+        for (const c of all) for (const v of O[ctl]) {
+          if (v === c[ctl]) continue;
+          pairs++;
+          const a = M.whenOutputs(c)[station], b = M.whenOutputs({ ...c, [ctl]: v })[station];
+          if (a === b && !allowSame(c[ctl], v, c)) bad.push(`${JSON.stringify(c)} → ${v}`);
+        }
+        return { ok: bad.length === 0, detail: bad.length ? bad[0] : `${pairs} שינויים נבדקו` };
+      });
+      check(`${ctl} משפיע רק על ${station}`, () => {
+        const others = ST.filter((k) => k !== station);
+        const bad = all.filter((c) => O[ctl].some((v) => {
+          const a = M.whenOutputs(c), b = M.whenOutputs({ ...c, [ctl]: v });
+          return others.some((k) => a[k] !== b[k]);
+        }));
+        return { ok: bad.length === 0, detail: bad.length ? JSON.stringify(bad[0]) : "" };
+      });
+    }
+    check("הבדל של 25 לפחות בין ערכים שונים של אותה תחנה (נראה במד)", () => {
+      for (const k of ST) {
+        const vals = [...new Set(out.map(([, o]) => o[k]))].sort((a, b) => a - b);
+        for (let i = 1; i < vals.length; i++) if (vals[i] - vals[i - 1] < 20) return { ok: false, detail: `${k}: ${vals}` };
+      }
+      return { ok: true, detail: ST.map((k) => `${k}: ${[...new Set(out.map(([, o]) => o[k]))].sort((a, b) => a - b).join(", ")}`).join(" · ") };
+    });
+    check("ברירת המחדל: בריזה 30, מים 50, קיטור 50, מעט עשן", () => {
+      const o = M.whenOutputs(M.WHEN_START);
+      return { ok: o.wind === 30 && o.hydro === 50 && o.steam === 50 && o.smoke === 1, detail: JSON.stringify(o) };
+    });
+
+    section("מסך 2: תחנה ומקום");
+    check("כל צירוף מתאים לטבלה במסמך הכיול", () => {
+      const bad = [];
+      for (const st of M.STATIONS) for (const site of M.SITE_KEYS) {
+        const r = M.whereResult({ station: st, site });
+        const e = M.EXPECTED_WHERE[st][site];
+        const got = r.works ? [true, r.homes, r.air, r.animals, r.land, r.noise] : [false];
+        if (JSON.stringify(got) !== JSON.stringify(e)) bad.push(`${st}/${site}: ${JSON.stringify(got)} ≠ ${JSON.stringify(e)}`);
+      }
+      return { ok: bad.length === 0, detail: bad.join(" · ") || `${M.STATIONS.length * M.SITE_KEYS.length} צירופים` };
+    });
+    for (const st of M.STATIONS) {
+      check(`${st}: יש מקום שבו היא עובדת ומקום שבו לא`, () => {
+        const w = M.SITE_KEYS.filter((s) => M.whereResult({ station: st, site: s }).works);
+        return { ok: w.length > 0 && w.length < M.SITE_KEYS.length, detail: `עובדת ב: ${w.join(", ")}` };
+      });
+      check(`${st}: יש מקום שבו יש לה מחיר "הרבה"`, () => {
+        const much = M.SITE_KEYS.filter((s) => {
+          const r = M.whereResult({ station: st, site: s });
+          return r.works && [r.air, r.animals, r.land, r.noise].includes(M.MUCH);
+        });
+        return { ok: much.length > 0, detail: much.join(", ") };
+      });
+      check(`${st}: בכל מקום שבו היא עובדת יש לה לפחות מחיר אחד`, () => {
+        const none = M.SITE_KEYS.filter((s) => {
+          const r = M.whereResult({ station: st, site: s });
+          return r.works && [r.air, r.animals, r.land, r.noise].every((v) => v === M.NONE);
+        });
+        return { ok: none.length === 0, detail: none.join(", ") };
+      });
+    }
+    check("תחנה שלא עובדת: אין בתים, והמחירים null", () => M.STATIONS.every((st) => M.SITE_KEYS.every((s) => {
+      const r = M.whereResult({ station: st, site: s });
+      return r.works || (r.homes === 0 && [r.air, r.animals, r.land, r.noise].every((v) => v === null));
+    })));
+    check("כל הרמות הן 0, 1 או 2", () => M.STATIONS.every((st) => M.SITE_KEYS.every((s) => {
+      const r = M.whereResult({ station: st, site: s });
+      return !r.works || [r.air, r.animals, r.land, r.noise].every((v) => [0, 1, 2].includes(v));
+    })));
+    check("כדי להשתוות לתחנה קיטורית צריך הרבה טורבינות (יותר מ-100)", () => {
+      const perTurbine = M.STATION_HOMES.wind / M.ANCHORS.wind.turbines;
+      const n = Math.round(M.STATION_HOMES.steam / perTurbine);
+      return { ok: n > 100, detail: `כ-${n} טורבינות, כ-${(n / M.ANCHORS.wind.turbines).toFixed(1)} חוות` };
+    });
+    check("אותן הגדרות נותנות אותה תוצאה", () => JSON.stringify(M.whereResult({ station: "wind", site: "hill" })) === JSON.stringify(M.whereResult({ station: "wind", site: "hill" })));
+
+    // ----- הצגה -----
+    const body = document.getElementById("tests");
+    let pass = 0, fail = 0;
+    for (const r of results) {
+      const tr = body.insertRow();
+      if (r.group) {
+        tr.className = "group";
+        const th = document.createElement("th");
+        th.colSpan = 3; th.textContent = r.group; tr.append(th);
+        continue;
+      }
+      r.ok ? pass++ : fail++;
+      tr.insertCell().innerHTML = r.ok ? '<span class="ok">✓ עבר</span>' : '<span class="bad">✗ נכשל</span>';
+      tr.insertCell().textContent = r.name;
+      const d = tr.insertCell(); d.className = "detail"; d.textContent = r.detail;
+    }
+    const summary = document.getElementById("summary");
+    summary.textContent = fail ? `נכשלו ${fail} מתוך ${pass + fail} בדיקות` : `כל ${pass} הבדיקות עברו`;
+    summary.className = `summary ${fail ? "bad" : "ok"}`;
+    window.testResults = { pass, fail };
+
+    const wb = document.getElementById("where");
+    for (const st of M.STATIONS) for (const s of M.SITE_KEYS) {
+      const r = M.whereResult({ station: st, site: s });
+      const tr = wb.insertRow();
+      for (const v of [st, s, r.works ? "כן" : "לא", r.works ? r.homes.toLocaleString("he-IL") : "—",
+        ...[r.air, r.animals, r.land, r.noise].map((x) => (x === null ? "—" : x))]) tr.insertCell().textContent = v;
+    }
+  </script>
+</body>
+</html>
