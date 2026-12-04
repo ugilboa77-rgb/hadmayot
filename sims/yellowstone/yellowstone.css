@@ -124,8 +124,8 @@
 .yv-time-btns .btn svg { width: 1.1em; height: 1.1em; }
 #play { min-width: 8.5rem; }
 #speed { flex: 1 1 14rem; max-width: 22rem; }
-/* המהירות היא סקאלה מספרית: עולה משמאל לימין */
-#speed .seg, #level .seg { direction: ltr; }
+/* המהירות, הרמה ועוצמת הציד הן סקאלות: עולות משמאל לימין, כמו מחוון */
+#speed .seg, #level .seg, #hunt .seg { direction: ltr; }
 .btn:disabled { opacity: .45; cursor: not-allowed; }
 .btn:disabled:hover { background: transparent; }
 .btn-primary:disabled:hover { background: var(--accent); }
