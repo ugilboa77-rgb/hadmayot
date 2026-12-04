@@ -75,6 +75,10 @@ export const PARAMS = {
   rainSpread: 0.40,  // כיול: הגורם של המשקעים על KE נע בין 0.82 ל-1.22
   harshChance: 0.15, // כיול: הסיכוי לחורף קשה בכל שנה
   harshKE: 0.60,     // כיול: KE בחורף קשה (חלק מהרגיל)
+  // השלג משפיע גם על הזאבים (אודי אישר, 4.12.2026): בשלג עמוק האילים מתקשים לברוח, והזאבים ניזונים טוב יותר.
+  // הגורם על כושר הנשיאה של הזאבים נע בין 0.67 ל-1.49 (exp של ±snowWolf/2), והממוצע של log שלו הוא 0.
+  // 0.8 ולא יותר: מעל זה ההרצה האמצעית כבר זזה (הערבות ב-2060 יורדות), ולא רק הפיזור גדל
+  snowWolf: 0.80,    // כיול
 };
 
 /** עוצמת הציד: חלק מהאילים שניצוד בכל שנה. 4 מצבים, לבורר ברמה 3 */
@@ -137,7 +141,7 @@ export function mulberry32(seed) {
 }
 
 /** מזג אוויר ממוצע וקבוע: בלי אקראיות */
-export const AVERAGE_WEATHER = { rain: 1, harsh: false, KEfactor: 1 };
+export const AVERAGE_WEATHER = { rain: 1, harsh: false, KEfactor: 1, Wfactor: 1 };
 
 /**
  * מזג האוויר לכל שנה, מ-START_YEAR עד END_YEAR. seed = null: ממוצע וקבוע.
@@ -154,10 +158,11 @@ export function weatherSeries(seed, p = PARAMS) {
     if (!rnd) { out[y] = AVERAGE_WEATHER; continue; }
     const u1 = rnd(), u2 = rnd();
     const rain = 1 + p.rainSpread * (u1 - 0.5);
-    const harsh = u2 < p.harshChance;
+    const harsh = u2 < p.harshChance; // u2 הוא גם עומק השלג: ככל שהוא קטן יותר, השלג עמוק יותר
     // שנה גשומה (rain > 1) מגדילה את KE, שנה יבשה מקטינה
     const lg = (rain - 1) + (harsh ? Math.log(p.harshKE) : mildLog);
-    out[y] = { rain, harsh, KEfactor: Math.exp(lg) };
+    // שלג עמוק (u2 קטן) טוב לזאבים, שלג רדוד (u2 גדול) פחות
+    out[y] = { rain, harsh, KEfactor: Math.exp(lg), Wfactor: Math.exp(p.snowWolf * (0.5 - u2)) };
   }
   return out;
 }
@@ -200,7 +205,8 @@ export function step(s, p, w = AVERAGE_WEATHER, level = 4) {
   const kills = p.aW * s.W * safeDiv(s.E, s.E + p.hE);
   const E = s.E + p.rE * s.E * (1 - safeDiv(s.E, KE)) - kills - p.aP * s.P * s.E - H * s.E;
 
-  let W = s.W + p.rW * s.W * (1 - safeDiv(s.W, Math.min(p.cW * s.E, p.Wmax)));
+  // כושר הנשיאה של הזאבים תלוי באילים, ובשנה של שלג עמוק הוא גדול יותר (Wfactor)
+  let W = s.W + p.rW * s.W * (1 - safeDiv(s.W, Math.min(p.cW * s.E * w.Wfactor, p.Wmax)));
   if (s.control === "all") W -= p.ctrlW * s.W;
   if (!s.wolvesOn) W = 0;
 

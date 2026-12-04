@@ -101,17 +101,17 @@
       return { ok: Math.abs(avg - 1) < 0.05 && harsh > 5, detail: `ממוצע ${avg.toFixed(3)}, ${harsh} חורפים קשים ב-${w.length} שנים` };
     });
     // סבב שיפורים 1: מזג האוויר צריך ליצור הבדל אמיתי בין הרצות בתקופה ההיסטורית
-    check("פיזור בין הרצות: ב-30 הרצות עם מזג אוויר אקראי, ההרצות שונות זו מזו בתקופה ההיסטורית", () => {
+    check("פיזור בין הרצות: ב-30 הרצות עם מזג אוויר אקראי, ההרצות שונות זו מזו בתקופה ההיסטורית (אילים, ערבות וזאבים)", () => {
       const at = (r, y) => r.states.find((s) => s.year === y);
       const runs = Array.from({ length: 30 }, (_, i) => M.simulate({ level: 4, model: "combined", seed: 1000 + i * 7, events: H, endYear: 2025 }));
       const span = (f) => { const v = runs.map(f); return [Math.min(...v), Math.max(...v)]; };
       const e94 = span((r) => at(r, 1994).E), v25 = span((r) => at(r, 2025).V), w25 = span((r) => at(r, 2025).W);
       const base = M.simulate({ level: 4, model: "combined", events: H, endYear: 2025 });
-      const e94b = at(base, 1994).E, v25b = at(base, 2025).V;
+      const e94b = at(base, 1994).E, v25b = at(base, 2025).V, w25b = at(base, 2025).W;
       const f = (x) => x.toFixed(1);
       return {
-        ok: e94[1] - e94[0] >= 5 && v25[1] - v25[0] >= 8 && e94[0] < e94b && e94b < e94[1] && v25[0] < v25b && v25b < v25[1],
-        detail: `אילים ב-1994: ${f(e94[0])}–${f(e94[1])} אלף (ממוצע מזג אוויר: ${f(e94b)}). ערבות ב-2025: ${f(v25[0])}–${f(v25[1])} (ממוצע: ${f(v25b)}). זאבים ב-2025: ${f(w25[0])}–${f(w25[1])}`,
+        ok: e94[1] - e94[0] >= 5 && v25[1] - v25[0] >= 8 && w25[1] - w25[0] >= 6 && e94[0] < e94b && e94b < e94[1] && v25[0] < v25b && v25b < v25[1] && w25[0] < w25b && w25b < w25[1],
+        detail: `אילים ב-1994: ${f(e94[0])}–${f(e94[1])} אלף (ממוצע מזג אוויר: ${f(e94b)}). ערבות ב-2025: ${f(v25[0])}–${f(v25[1])} (ממוצע: ${f(v25b)}). זאבים ב-2025: ${f(w25[0])}–${f(w25[1])} (ממוצע: ${f(w25b)})`,
       };
     });
     check("אותו seed = אותה הרצה. seed אחר = הרצה אחרת", () => {
