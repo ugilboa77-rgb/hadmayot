@@ -71,9 +71,10 @@ export const PARAMS = {
   ctrlW: 0.25, // כיול: זאבים
   ctrlP: 0.10, // כיול: דובים ופומות
   // מזג אוויר אקראי (רמה 4)
-  rainSpread: 0.30,  // כיול: הגורם של המשקעים על KE נע בין 0.85 ל-1.15
+  // סבב שיפורים 1 (4.12.2026, אודי ביקש לחזק את מזג האוויר): היה 0.30 ו-0.70, והנוסחה השתנתה (למטה)
+  rainSpread: 0.40,  // כיול: הגורם של המשקעים על KE נע בין 0.82 ל-1.22
   harshChance: 0.15, // כיול: הסיכוי לחורף קשה בכל שנה
-  harshKE: 0.70,     // כיול: KE בחורף קשה (חלק מהרגיל)
+  harshKE: 0.60,     // כיול: KE בחורף קשה (חלק מהרגיל)
 };
 
 /** עוצמת הציד: חלק מהאילים שניצוד בכל שנה. 4 מצבים, לבורר ברמה 3 */
@@ -145,14 +146,18 @@ export const AVERAGE_WEATHER = { rain: 1, harsh: false, KEfactor: 1 };
 export function weatherSeries(seed, p = PARAMS) {
   const out = {};
   const rnd = seed == null ? null : mulberry32(seed);
-  // בשנה רגילה KE קצת מעל הממוצע, כדי שהממוצע של כל השנים יישאר 1
-  const mildKE = (1 - p.harshChance * p.harshKE) / (1 - p.harshChance);
+  // ההשפעה מאוזנת בכפל: שנה טובה מגדילה את KE פי x, ושנה רעה מקטינה אותו פי x (הממוצע של log KE הוא 0).
+  // כך האקראיות מפזרת את ההרצות בלי להזיז את רובן לאותו כיוון.
+  // בשנה רגילה KE קצת מעל הממוצע, כדי לאזן את החורפים הקשים
+  const mildLog = -p.harshChance * Math.log(p.harshKE) / (1 - p.harshChance);
   for (let y = START_YEAR; y <= END_YEAR; y++) {
     if (!rnd) { out[y] = AVERAGE_WEATHER; continue; }
     const u1 = rnd(), u2 = rnd();
     const rain = 1 + p.rainSpread * (u1 - 0.5);
     const harsh = u2 < p.harshChance;
-    out[y] = { rain, harsh, KEfactor: rain * (harsh ? p.harshKE : mildKE) };
+    // שנה גשומה (rain > 1) מגדילה את KE, שנה יבשה מקטינה
+    const lg = (rain - 1) + (harsh ? Math.log(p.harshKE) : mildLog);
+    out[y] = { rain, harsh, KEfactor: Math.exp(lg) };
   }
   return out;
 }
