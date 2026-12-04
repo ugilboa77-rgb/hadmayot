@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" width="640" height="400">
+  <!-- תמונת השער של השוואת תחנות כוח: שלושה פסים (רוח, מים, קיטור), ובכל אחד אותו מחולל. בלי טקסט -->
+  <defs>
+    <!-- המחולל: זהה בשלושת הפסים -->
+    <g id="gen">
+      <circle r="38" fill="#FFFFFF" stroke="#073E3F" stroke-width="5"/>
+      <rect x="-30" y="-14" width="14" height="28" rx="3" fill="#B8692E" stroke="#7A3C12" stroke-width="2"/>
+      <rect x="16" y="-14" width="14" height="28" rx="3" fill="#B8692E" stroke="#7A3C12" stroke-width="2"/>
+      <rect x="-12" y="-7" width="12" height="14" fill="#C8463C"/>
+      <rect x="0" y="-7" width="12" height="14" fill="#2F6DB5"/>
+    </g>
+    <!-- גלגל הטורבינה -->
+    <g id="wheel">
+      <circle r="30" fill="#E1F0EE" stroke="#0B5C5C" stroke-width="4"/>
+      <g stroke="#0B5C5C" stroke-width="5" stroke-linecap="round">
+        <path d="M0 -24V24M-24 0H24M-17 -17L17 17M-17 17L17 -17"/>
+      </g>
+      <circle r="6" fill="#0B5C5C"/>
+    </g>
+  </defs>
+
+  <rect width="640" height="400" fill="#E8EEEE"/>
+
+  <!-- הפסים -->
+  <g fill="#FFFFFF" stroke="#C9D6D5" stroke-width="2">
+    <rect x="16" y="14" width="608" height="116" rx="12"/>
+    <rect x="16" y="142" width="608" height="116" rx="12"/>
+    <rect x="16" y="270" width="608" height="116" rx="12"/>
+  </g>
+
+  <!-- חוטים וזרם, אותו דבר בכל פס -->
+  <g fill="none" stroke="#A5561F" stroke-width="6" stroke-linecap="round">
+    <path d="M70 72H32M70 200H32M70 328H32"/>
+  </g>
+  <g fill="#FFCF4A" stroke="#9A5B00" stroke-width="2">
+    <circle cx="46" cy="72" r="5"/><circle cx="46" cy="200" r="5"/><circle cx="46" cy="328" r="5"/>
+  </g>
+
+  <!-- ציר מהטורבינה למחולל -->
+  <g stroke="#4A5870" stroke-width="6" stroke-linecap="round">
+    <path d="M110 72H210M110 200H210M110 328H210"/>
+  </g>
+  <use href="#gen" x="110" y="72"/>
+  <use href="#gen" x="110" y="200"/>
+  <use href="#gen" x="110" y="328"/>
+  <use href="#wheel" x="240" y="72"/>
+  <use href="#wheel" x="240" y="200"/>
+  <use href="#wheel" x="240" y="328"/>
+
+  <!-- פס 1: טורבינת רוח וקווי רוח -->
+  <g fill="none" stroke="#7FA9A8" stroke-width="5" stroke-linecap="round">
+    <path d="M560 44H600M540 64H596M566 84H604"/>
+  </g>
+  <path d="M440 122L446 58H452L458 122Z" fill="#B9C6D6"/>
+  <g fill="#FFFFFF" stroke="#4A5870" stroke-width="3" stroke-linejoin="round">
+    <path d="M449 56L455 20L447 18Z"/>
+    <path d="M449 56L482 70L484 62Z"/>
+    <path d="M449 56L418 76L424 82Z"/>
+  </g>
+  <circle cx="449" cy="56" r="6" fill="#4A5870"/>
+  <path d="M290 72H400" stroke="#7FA9A8" stroke-width="4" stroke-dasharray="10 8" stroke-linecap="round"/>
+
+  <!-- פס 2: סכר, מאגר ומים נופלים -->
+  <path d="M470 160H608V246H470Z" fill="#9CC7E4"/>
+  <path d="M470 176H608" stroke="#5E9CC8" stroke-width="3"/>
+  <path d="M440 152H470V250H420Z" fill="#8C99AD"/>
+  <path d="M420 230C380 230 340 222 290 206" fill="none" stroke="#2F6DB5" stroke-width="10" stroke-linecap="round"/>
+
+  <!-- פס 3: ארובה, עשן, להבה וקיטור -->
+  <rect x="520" y="290" width="26" height="88" fill="#8C99AD"/>
+  <g fill="#C7CDD6">
+    <circle cx="540" cy="282" r="12"/><circle cx="560" cy="270" r="14"/><circle cx="586" cy="262" r="12"/>
+  </g>
+  <rect x="420" y="320" width="80" height="56" rx="6" fill="#B9C6D6" stroke="#4A5870" stroke-width="3"/>
+  <path d="M446 368C436 352 450 344 446 332C458 340 470 350 460 368Z" fill="#E8742C"/>
+  <path d="M452 368C448 360 454 354 452 348C458 354 462 360 458 368Z" fill="#FFCF4A"/>
+  <path d="M420 330C380 330 330 326 290 328" fill="none" stroke="#FFFFFF" stroke-width="12" stroke-linecap="round"/>
+  <path d="M420 330C380 330 330 326 290 328" fill="none" stroke="#B9C6D6" stroke-width="4" stroke-dasharray="6 10" stroke-linecap="round"/>
+</svg>

@@ -49,4 +49,13 @@ export const sims = [
     cover: "sims/yellowstone/cover.svg",
     accent: "#2F5232",
   },
+  {
+    name: "השוואת תחנות כוח",
+    grades: ["ו"],
+    topic: "הפקת חשמל",
+    description: "השוו בין טורבינת רוח, תחנה הידרואלקטרית ותחנה קיטורית: באילו תנאים כל אחת מייצרת חשמל, ואיפה אפשר לבנות אותה?",
+    link: "sims/stations/index.html",
+    cover: "sims/stations/cover.svg",
+    accent: "#0B5C5C",
+  },
 ];
