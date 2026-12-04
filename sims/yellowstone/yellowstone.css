@@ -84,15 +84,16 @@
    ========================================================= */
 .yv-main {
   grid-template-columns: minmax(0, 1fr) 18rem;
-  grid-template-rows: auto auto 1fr auto auto auto auto;
+  /* סבב שיפורים 1: השליטה בזמן וקו הזמן נמצאים מתחת לעמק, כדי שלא יישאר שטח ריק מתחת לציור
+     כשעמודת הפקדים גבוהה ממנו (docs/sim-template.md, סעיף 7) */
+  grid-template-rows: auto 1fr auto auto auto auto; /* השורה של "רשמו מדידה" לוקחת את הגובה העודף של הציור */
   grid-template-areas:
     "stage    readings"
     "stage    record"
-    "stage    choices"
-    "primary  primary"
-    "lab      lab"
-    "timeline timeline"
-    "tlfoot   tlfoot";
+    "primary  choices"
+    "timeline choices"
+    "tlfoot   tlfoot"
+    "lab      lab";
 }
 .yv-lab { grid-area: lab; min-width: 0; }
 .yv-tlfoot { grid-area: tlfoot; min-width: 0; }
