@@ -76,7 +76,7 @@ function windLaneSVG() {
     ${lines}
     ${shaft(TX)}
     <path class="ln-tower" d="M${TX - 7} ${GY}L${TX + 7} ${GY}L${TX + 12} 160L${TX - 12} 160Z"/>
-    <g class="ln-rotor">${[0, 120, 240].map((a) => `<path class="ln-blade" transform="rotate(${a})" d="${BLADE}"/>`).join("")}</g>
+    <g class="ln-rotor" transform="translate(${TX} ${GY})">${[0, 120, 240].map((a) => `<path class="ln-blade" transform="rotate(${a})" d="${BLADE}"/>`).join("")}</g>
     <circle class="ln-hub" cx="${TX}" cy="${GY}" r="9"/>
     ${spin(TX, GY, 62)}
     ${generatorSVG()}`;
@@ -101,7 +101,7 @@ function hydroLaneSVG() {
     ${shaft(TX - 30)}
     <circle class="ln-casing" cx="${TX}" cy="${GY}" r="31"/>
     <circle class="ln-wheel" cx="${TX}" cy="${GY}" r="25"/>
-    <g class="ln-rotor">${wheel}</g>
+    <g class="ln-rotor" transform="translate(${TX} ${GY})">${wheel}</g>
     ${spin(TX, GY, 36)}
     <text class="ln-label" x="541" y="${RES_FLOOR + 30}">מאגר</text>
     ${generatorSVG()}`;
@@ -127,7 +127,7 @@ function steamLaneSVG() {
     <path class="ln-arrowhead ln-steam-head" stroke="var(--flow-steam)" d="M${TX + 46} ${GY - 9}L${TX + 34} ${GY}L${TX + 46} ${GY + 9}"/>
     ${shaft(TX - 26)}
     <path class="ln-casing" d="M${TX + 28} ${GY - 18}L${TX + 28} ${GY + 18}L${TX - 26} ${GY + 30}L${TX - 26} ${GY - 30}Z"/>
-    <g class="ln-rotor"><path class="ln-gen-rotor" d="M-18 0H18M0 -18V18M-13 -13L13 13M13 -13L-13 13"/></g>
+    <g class="ln-rotor" transform="translate(${TX} ${GY})"><path class="ln-gen-rotor" d="M-18 0H18M0 -18V18M-13 -13L13 13M13 -13L-13 13"/></g>
     ${spin(TX, GY, 38)}
     ${generatorSVG()}`;
 }
@@ -144,7 +144,7 @@ function skySVG() {
 }
 
 // ===== המסך =====
-export function setupWhen({ sim, live, $ }) {
+export function setupWhen({ sim, live, $, startExplain = false }) {
   const stage = $("when-stage");
   $("sky").innerHTML = skySVG();
   const lanes = {
@@ -309,16 +309,66 @@ export function setupWhen({ sim, live, $ }) {
   }
   createLoop(sim, (dt) => { if (active) frame(dt); });
 
+  // ----- מדידות וגרף -----
+  // בטבלה: שורה אחת למדידה, עם כל ההגדרות ושלושת המדים.
+  // בגרף: כל שורה הופכת לשלוש נקודות, אחת לכל תחנה (בלי לשנות את chart.js).
+  const ok = (names) => (v) => names[v];   // ערך לא מוכר → undefined, ושמירה כזו לא נטענת
+  const num = (v) => (Number.isFinite(v) ? String(v) : undefined);
+  const KEYS = Object.keys(m.OPTIONS);
+  // בגרף כל אפשרות בציר מחולקת לשלושה מקומות צמודים, אחד לכל תחנה (רוח, מים, קיטור משמאל לימין).
+  // כך שתי תחנות עם אותו ערך (למשל 50 ו-50) לא מצוירות זו על זו. השם מופיע רק מתחת למקום האמצעי
+  // (ה-CSS מסתיר את השניים האחרים), ובפרטים של נקודה הוא נכתב תמיד.
+  const sub = (k) => m.OPTIONS[k].flatMap((v) => m.STATIONS.map((st) => [`${v}|${st}`, NAMES[k][v]]));
+  const chart = createChart($("chart-1"), {
+    x: KEYS.map((k) => ({ key: k, label: LABELS[k], name: k === "daytime" ? "יום/לילה" : LABELS[k], categories: sub(k) })),
+    y: { key: "value", label: "כמה מהיכולת שלה", max: 100, step: 25 },
+    series: m.STATIONS.map((k) => STATION_NAMES[k]),
+    seriesOf: (p) => m.STATIONS.indexOf(p.station),
+  });
+  // שש אפשרויות לציר האופקי: רשת 3×2, כדי שלא יישברו
+  $("chart-1").querySelector(".chart-axis-picker .seg")?.classList.add("st-grid3");
+  const table = createMeasurements($("table-1"), {
+    title: "השוואת תחנות כוח: מסך 1, מתי?",
+    storageKey: "stations-when",
+    caption: "המדידות שלי: מסך 1",
+    columns: [
+      ...KEYS.map((k) => ({ key: k, label: k === "daytime" ? "יום/לילה" : k === "gate" ? "שער" : k === "burner" ? "מבער" : LABELS[k], format: ok(NAMES[k]) })),
+      // הכותרות קצרות, כדי שעשר העמודות ייכנסו. בכרטיס של מסך צר הן מופיעות ליד כל ערך
+      { key: "pw", label: "חשמל: רוח", format: num },
+      { key: "ph", label: "חשמל: מים", format: num },
+      { key: "ps", label: "חשמל: קיטור", format: num },
+      { key: "smoke", label: "עשן", format: ok(SMOKE_NAMES) },
+    ],
+    // לשורה אין סדרה אחת (יש בה שלוש תחנות), ולכן עמודת הסימן מוסתרת ב-CSS
+    seriesOf: (row) => (KEYS.every((k) => NAMES[k][row[k]]) ? 0 : -1),
+    live,
+    onChange: (rows) => {
+      chart.draw(rows.flatMap((r) => m.STATIONS.map((st) => ({
+        ...r, ...Object.fromEntries(KEYS.map((k) => [k, `${r[k]}|${st}`])),
+        station: st, value: r[{ wind: "pw", hydro: "ph", steam: "ps" }[st]],
+      }))));
+      $("record-status-1").textContent = rows.length ? `בטבלה: ${rows.length}` : "";
+    },
+  });
+  $("record-1").addEventListener("click", () => {
+    // המדידה מחושבת מההגדרות, כמו המדים (לא מהמחוג שעדיין זז)
+    const o = m.whenOutputs(state);
+    const row = table.add({ ...Object.fromEntries(KEYS.map((k) => [k, state[k]])), pw: o.wind, ph: o.hydro, ps: o.steam, smoke: o.smoke });
+    $("record-status-1").textContent = `מדידה ${row.n} נרשמה`;
+    live.say(`מדידה ${row.n} נרשמה. רוח ${o.wind}, מים ${o.hydro}, קיטור ${o.steam}. עשן: ${SMOKE_NAMES[o.smoke]}.`, 0);
+  });
+
   // ----- איפוס: רק הפקדים של מסך 1, והציור עובר מיד למצב ההתחלה -----
   function reset() {
     Object.assign(state, m.WHEN_START);
     for (const key of Object.keys(controls)) controls[key].set(state[key]);
-    setExplain(false);
+    setExplain(startExplain);   // כמו בלחץ האוויר: חוזר למצב שבכתובת (?explain=1)
     render();
     Object.assign(prev, out);
     for (const k of m.STATIONS) { shown[k] = out[k]; meters[k].set(out[k]); }
   }
 
+  setExplain(startExplain);
   render();
   Object.assign(prev, out);
   return {

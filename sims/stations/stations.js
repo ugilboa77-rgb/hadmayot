@@ -18,7 +18,7 @@ const sim = $("sim");
 const live = createLive(sim);
 const params = new URLSearchParams(location.search);
 
-const when = setupWhen({ sim, live, $ });
+const when = setupWhen({ sim, live, $, startExplain: params.get("explain") === "1" });
 const screens = { 1: when };
 let screen = params.get("screen") === "2" ? 2 : 1;
 
@@ -53,5 +53,4 @@ setupFullscreen($("full"), sim);
 // איפוס: רק הפקדים של המסך הפעיל. המדידות לא נמחקות
 setupReset($("reset"), () => screens[screen]?.reset(), live);
 
-if (params.get("explain") === "1") when.setExplain(true);
 setScreen(screen);
