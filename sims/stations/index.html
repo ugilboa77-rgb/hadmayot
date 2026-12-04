@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>השוואת תחנות כוח | מאגר ההדמיות</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="../../shared/tokens.css">
+  <link rel="stylesheet" href="../../shared/sim.css">
+  <link rel="stylesheet" href="theme.css">
+  <link rel="stylesheet" href="stations.css">
+  <script src="../../shared/kit/embed.js"></script>
+  <script type="module" src="stations.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#sim">דילוג להדמיה</a>
+
+  <header class="site-head">
+    <div class="site-head-in">
+      <a class="brand" href="../../index.html">
+        <svg viewBox="0 0 32 24" aria-hidden="true" focusable="false">
+          <path d="M4 20A12 12 0 0 1 28 20" fill="none" stroke="#FFCF4A" stroke-width="4"/>
+          <path d="M16 20L21 12" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+        </svg>
+        <span>מאגר ההדמיות</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="page">
+    <!-- 1. כותרת, שכבה ונושא   2. שאלת חקר, שאלת המסך וניבוי -->
+    <div class="sim-head">
+      <div class="sim-title">
+        <h1>השוואת תחנות כוח</h1>
+        <p class="sim-meta">כיתה: ו׳. נושא: הפקת חשמל</p>
+      </div>
+      <p class="question">מה היתרונות והמגבלות של כל תחנת כוח?</p>
+      <p class="st-screen-q" data-screen="1">מסך 1: באילו תנאים כל תחנה מייצרת חשמל?</p>
+      <p class="st-screen-q" data-screen="2">מסך 2: איפה אפשר לבנות כל תחנה, ומה המחיר במקום הזה?</p>
+      <p class="prediction" data-screen="1">לפני שמתחילים, כתבו במסמך שלכם: איזו תחנה תמשיך לייצר חשמל בסערה? בקיץ יבש? בלילה?</p>
+      <p class="prediction" data-screen="2">לפני שמתחילים, כתבו במסמך שלכם: לאיזו תחנה יש הכי פחות מחיר לסביבה? האם זה תלוי במקום?</p>
+    </div>
+
+    <!-- 3. ההדמיה -->
+    <section class="sim" id="sim" tabindex="-1" aria-label="ההדמיה" aria-describedby="sim-desc">
+      <p class="visually-hidden" id="sim-desc"></p>
+      <div class="sim-bar">
+        <div class="st-tabs" role="tablist" aria-label="מסכי ההדמיה" id="tabs">
+          <button type="button" role="tab" id="tab-1" aria-controls="screen-1" aria-selected="true">1. מתי?</button>
+          <button type="button" role="tab" id="tab-2" aria-controls="screen-2" aria-selected="false" tabindex="-1">2. איפה?</button>
+        </div>
+        <button type="button" class="btn" id="reset"></button>
+        <button type="button" class="btn" id="full"></button>
+      </div>
+
+      <!-- מסך 1: מתי? -->
+      <div class="sim-main st-main st-when" id="screen-1" role="tabpanel" aria-labelledby="tab-1" data-screen="1">
+        <div class="sim-stage st-stage" id="when-stage">
+          <svg class="st-sky" id="sky" viewBox="0 0 600 44" preserveAspectRatio="none" aria-hidden="true" focusable="false"></svg>
+          <div class="st-lane" id="lane-wind">
+            <p class="st-lane-title">טורבינת רוח</p>
+            <svg class="st-lane-svg" viewBox="0 0 600 175" aria-hidden="true" focusable="false"></svg>
+            <div class="st-meter"></div>
+            <p class="st-note" id="storm-note" hidden>בסערה עוצרים את הטורבינה כדי שלא תישבר.</p>
+          </div>
+          <div class="st-lane" id="lane-hydro">
+            <p class="st-lane-title">תחנה הידרואלקטרית</p>
+            <svg class="st-lane-svg" viewBox="0 0 600 175" aria-hidden="true" focusable="false"></svg>
+            <div class="st-meter"></div>
+          </div>
+          <div class="st-lane" id="lane-steam">
+            <p class="st-lane-title">תחנה קיטורית</p>
+            <svg class="st-lane-svg" viewBox="0 0 600 175" aria-hidden="true" focusable="false"></svg>
+            <div class="st-meter"></div>
+          </div>
+          <p class="st-gen-link" id="gen-link" hidden><a href="../generator/index.html">להדמיית המחולל</a></p>
+        </div>
+        <div class="sim-choices st-choices" id="when-choices">
+          <div class="st-group" role="group" aria-labelledby="g-weather">
+            <h3 class="st-group-title" id="g-weather">מזג האוויר והאספקה</h3>
+            <div id="c-wind"></div>
+            <div id="c-season"></div>
+            <div id="c-fuel"></div>
+            <div id="c-daytime"></div>
+          </div>
+          <div class="st-group" role="group" aria-labelledby="g-operator">
+            <h3 class="st-group-title" id="g-operator">מה המפעיל קובע</h3>
+            <div id="c-gate"></div>
+            <div id="c-burner"></div>
+          </div>
+          <button type="button" class="btn st-explain-btn" id="explain" aria-pressed="false">הצצה פנימה</button>
+        </div>
+        <div class="sim-record">
+          <button type="button" class="btn btn-primary" id="record-1">רשמו מדידה</button>
+          <p class="record-status" id="record-status-1"></p>
+        </div>
+      </div>
+
+      <!-- מסך 2: איפה? -->
+      <div class="sim-main st-main st-where" id="screen-2" role="tabpanel" aria-labelledby="tab-2" data-screen="2" hidden>
+        <div class="sim-stage st-stage st-map-stage" id="where-stage">
+          <svg class="st-map" id="map" viewBox="0 0 640 480" aria-hidden="true" focusable="false"></svg>
+        </div>
+        <div class="sim-choices st-choices" id="where-choices">
+          <div id="c-station"></div>
+          <div id="c-site"></div>
+        </div>
+        <div class="sim-readings st-card" id="card" aria-labelledby="card-title">
+          <h3 class="st-card-title" id="card-title">כרטיס התחנה</h3>
+          <p class="st-card-status" id="card-status"></p>
+          <dl class="st-card-list" id="card-list"></dl>
+        </div>
+        <div class="sim-record">
+          <button type="button" class="btn btn-primary" id="record-2">רשמו מדידה</button>
+          <p class="record-status" id="record-status-2"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. טבלת מדידות וגרף -->
+    <section class="data" aria-labelledby="data-title-1" data-screen="1">
+      <h2 id="data-title-1">המדידות שלי: מסך 1</h2>
+      <div class="data-grid">
+        <div id="table-1"></div>
+        <div id="chart-1"></div>
+      </div>
+    </section>
+    <section class="data st-data-2" aria-labelledby="data-title-2" data-screen="2" hidden>
+      <h2 id="data-title-2">המדידות שלי: מסך 2</h2>
+      <div id="table-2"></div>
+    </section>
+
+    <!-- 5. מה גיליתם? (בלי תשובות) -->
+    <section class="findings" aria-labelledby="findings-title">
+      <h2 id="findings-title">מה גיליתם?</h2>
+      <ul>
+        <li data-screen="1">באילו תנאים כל תחנה הפסיקה לייצר חשמל?</li>
+        <li data-screen="1">באיזו תחנה אפשר לקבוע כמה חשמל יהיה, ובאיזו אי אפשר? איך גיליתם?</li>
+        <li data-screen="1">מה דומה בכל שלוש התחנות?</li>
+        <li data-screen="2" hidden>האם מצאתם מקום שבו לתחנה אין שום מחיר?</li>
+        <li data-screen="2" hidden>למה אותה תחנה פוגעת הרבה במקום אחד ומעט במקום אחר?</li>
+        <li data-screen="2" hidden>אם הייתם צריכים לבחור תחנה למקום אחד על המפה, מה הייתם שוקלים?</li>
+      </ul>
+    </section>
+
+    <!-- 6. הערות למורה -->
+    <p class="teacher-link"><a href="teacher.html">הערות למורה</a></p>
+  </main>
+</body>
+</html>

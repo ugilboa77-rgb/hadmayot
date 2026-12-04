@@ -1,0 +1,219 @@
+/* =========================================================
+   stations.css – הציור והפריסה של השוואת תחנות הכוח
+   1. לשוניות   2. מסך 1: פריסה   3. מסך 1: הפסים   4. פקדים
+   5. מסך 2: מפה וכרטיס   6. מסך צר
+   העיצוב של העמוד ושל הפקדים נמצא ב-shared/sim.css.
+   ההחלטות על הטקסט בציור: כל טקסט בציור נמצא על רקע בהיר של פס
+   (#F8FAF9) גם בלילה. רק פס השמיים מתכהה, ואין בו טקסט.
+   ========================================================= */
+
+/* צבעי הזרימה קבועים בכל הציורים: אוויר, מים, קיטור */
+.sim {
+  --flow-air: #5B88A8;
+  --flow-water: #1F6FB2;
+  --water: #7FB6E0;
+  --water-deep: #4E93CC;
+  --flow-steam: #8A97A6;
+  --smoke: #6F6A64;
+  --fire: #E06A1B;
+  --fire-in: #FFCF4A;
+  --metal: #8C99AD;
+  --metal-dark: #4A5870;
+  --ground: #C9B48A;
+  --grass: #9DBF7E;
+  --lane-bg: #F8FAF9;
+  --copper-wire: #A5561F;
+}
+.st-main [hidden], .st-stage svg [hidden] { display: none !important; }
+
+/* ===== 1. לשוניות המסכים: בראש אזור ההדמיה ===== */
+.st-tabs { display: flex; gap: var(--sp-1); margin-inline-end: auto; }
+.st-tabs [role="tab"] {
+  min-width: var(--tap);
+  min-height: var(--tap);
+  padding: var(--sp-1) var(--sp-4);
+  border: 2px solid var(--accent);
+  border-radius: var(--radius-s);
+  background: var(--surface);
+  color: var(--accent);
+  font-family: var(--font-head);
+  font-size: var(--fs-body);
+  font-weight: 600;
+  cursor: pointer;
+}
+.st-tabs [role="tab"]:hover { background: var(--accent-soft); }
+.st-tabs [role="tab"][aria-selected="true"] { background: var(--accent); color: #fff; }
+
+.st-screen-q { margin: var(--sp-2) 0 0; font-family: var(--font-title); font-size: 1.25rem; font-weight: 600; color: var(--accent-strong); }
+
+/* ===== 2. מסך 1: פריסה ===== */
+.st-when {
+  grid-template-columns: minmax(0, 1fr) 21rem;
+  grid-template-rows: auto 1fr;
+  grid-template-areas:
+    "stage choices"
+    "stage record";
+}
+.st-stage {
+  display: grid;
+  align-content: start;
+  justify-content: stretch;
+  gap: var(--sp-2);
+  padding: 0 var(--sp-2) var(--sp-2);
+  background: var(--stage-bg);
+  transition: background-color 0.6s;
+}
+.st-stage.is-night { background: #1E2B45; }
+
+/* השמיים: פס דק בראש הלוח. בלילה מתכהה ומופיעים כוכבים */
+.st-sky { display: block; width: calc(100% + 2 * var(--sp-2)); height: 2.75rem; margin-inline: calc(-1 * var(--sp-2)); }
+.st-sky .sky-day { fill: #CFE4F2; }
+.st-sky .sky-night { fill: #1E2B45; opacity: 0; transition: opacity 0.6s; }
+.is-night .st-sky .sky-night { opacity: 1; }
+.st-sky .sun { fill: var(--fire-in); stroke: #C98A00; stroke-width: 2; transition: opacity 0.6s; }
+.st-sky .moon { fill: #F2F0E6; opacity: 0; transition: opacity 0.6s; }
+.st-sky .stars { fill: #fff; opacity: 0; transition: opacity 0.6s; }
+.is-night .st-sky .sun { opacity: 0; }
+.is-night .st-sky :is(.moon, .stars) { opacity: 1; }
+
+/* פס של תחנה: כותרת, ציור, מד */
+.st-lane {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 11.5rem;
+  grid-template-areas: "title title" "svg meter" "note note";
+  align-items: center;
+  gap: 0 var(--sp-2);
+  padding: var(--sp-1) var(--sp-3) var(--sp-2);
+  border: 1px solid #C5D0D0;
+  border-radius: var(--radius-s);
+  background: var(--lane-bg);
+}
+.st-lane-title {
+  grid-area: title;
+  margin: 0;
+  font-family: var(--font-head);
+  font-size: var(--fs-body);
+  font-weight: 600;
+  color: var(--stage-ink);
+}
+.st-lane-svg { grid-area: svg; display: block; width: 100%; height: auto; }
+.st-meter { grid-area: meter; }
+.st-meter .control-label { font-size: var(--fs-small); }
+.st-meter .meter-num { font-size: 1.75rem; }
+.st-note {
+  grid-area: note;
+  margin: var(--sp-1) 0 0;
+  padding: var(--sp-1) var(--sp-3);
+  border-inline-start: 4px solid var(--warn);
+  background: #FFF6E5;
+  color: var(--text);
+  font-size: var(--fs-small);
+}
+.st-gen-link { margin: 0; padding: var(--sp-1) var(--sp-3); border-radius: var(--radius-s); background: var(--lane-bg); }
+.st-gen-link a { display: inline-flex; align-items: center; min-height: var(--tap); font-weight: 600; }
+.is-embed .st-gen-link { display: none !important; }
+
+/* ===== 3. מסך 1: הציור בפסים ===== */
+.ln-ground { fill: var(--ground); }
+.ln-grass { fill: var(--grass); }
+.ln-sky { fill: #EAF3F9; }
+.ln-wind-arrow { fill: none; stroke: var(--flow-air); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+.ln-wind-line { fill: none; stroke: var(--flow-air); stroke-width: 3; stroke-linecap: round; stroke-dasharray: 26 34; }
+.ln-tower { fill: #DDE3EA; stroke: var(--metal-dark); stroke-width: 2.5; }
+.ln-blade { fill: #fff; stroke: var(--metal-dark); stroke-width: 2.5; stroke-linejoin: round; }
+.ln-hub { fill: var(--metal); stroke: var(--metal-dark); stroke-width: 2.5; }
+.ln-shaft { fill: none; stroke: var(--metal-dark); stroke-width: 7; stroke-linecap: round; }
+
+.ln-dam { fill: #B7BEC6; stroke: var(--metal-dark); stroke-width: 2.5; stroke-linejoin: round; }
+.ln-water { fill: var(--water); }
+.ln-water-top { fill: none; stroke: var(--water-deep); stroke-width: 3; }
+.ln-gate { fill: var(--metal-dark); }
+.ln-pipe { fill: none; stroke: var(--metal-dark); stroke-width: 18; stroke-linecap: round; stroke-linejoin: round; }
+.ln-pipe-in { fill: none; stroke: #E9EDF1; stroke-width: 12; stroke-linecap: round; stroke-linejoin: round; }
+.ln-flow { fill: none; stroke: var(--flow-water); stroke-linecap: round; stroke-dasharray: 14 12; }
+.ln-river { fill: none; stroke: var(--water-deep); stroke-width: 6; stroke-linecap: round; }
+
+.ln-wheel { fill: #fff; stroke: var(--metal-dark); stroke-width: 3; }
+.ln-wheel-blade { fill: none; stroke: var(--metal-dark); stroke-width: 3; stroke-linecap: round; }
+.ln-casing { fill: #DDE3EA; stroke: var(--metal-dark); stroke-width: 3; stroke-linejoin: round; }
+
+.ln-tank { fill: #E7DCC8; stroke: #6B5634; stroke-width: 2.5; }
+.ln-fuel { fill: #3C3A36; }
+.ln-boiler { fill: #DDE3EA; stroke: var(--metal-dark); stroke-width: 3; }
+.ln-chimney { fill: #B9A99A; stroke: #5E4F42; stroke-width: 2.5; }
+.ln-flame { fill: var(--fire); stroke: #8A3A08; stroke-width: 1.5; stroke-linejoin: round; }
+.ln-flame-in { fill: var(--fire-in); }
+.ln-steam { fill: none; stroke: var(--flow-steam); stroke-linecap: round; stroke-dasharray: 10 10; }
+.ln-smoke { fill: var(--smoke); opacity: 0.8; }
+.ln-arrowhead { fill: none; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+/* חץ סיבוב קבוע: מופיע רק בצמצום תנועה */
+.ln-spin { display: none; fill: none; stroke: var(--copper-wire); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+
+/* המחולל: זהה בשלושת הפסים */
+.ln-gen-body { fill: #fff; stroke: var(--stage-ink); stroke-width: 3; }
+.ln-gen-ring { fill: none; stroke: var(--copper-wire); stroke-width: 6; }
+.ln-gen-rotor { fill: none; stroke: var(--metal-dark); stroke-width: 5; stroke-linecap: round; }
+.ln-gen-hub { fill: var(--metal-dark); }
+.ln-wire { fill: none; stroke: var(--copper-wire); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
+.ln-current { fill: none; stroke: var(--fire-in); stroke-width: 3; stroke-linecap: round; stroke-dasharray: 3 13; }
+
+/* זכוכית מגדלת ("הצצה פנימה"): מגנט בין שני סלילים, כמו בהדמיית המחולל */
+.ln-lens { fill: #fff; stroke: var(--stage-ink); stroke-width: 5; }
+.ln-lens-handle { fill: none; stroke: var(--stage-ink); stroke-width: 9; stroke-linecap: round; }
+.ln-coil { fill: #B8692E; stroke: #7A3C12; stroke-width: 1.5; }
+.ln-core { fill: var(--metal); }
+.ln-north { fill: #B3261E; }
+.ln-south { fill: #1D3A66; }
+.ln-pole { font-family: var(--font-head); font-size: 20px; font-weight: 700; fill: #fff; text-anchor: middle; }
+
+/* טקסט בציור */
+.ln-label {
+  font-family: var(--font-head);
+  font-size: 20px;
+  font-weight: 600;
+  fill: var(--stage-ink);
+  text-anchor: middle;
+  paint-order: stroke;
+  stroke: var(--lane-bg);
+  stroke-width: 5px;
+  stroke-linejoin: round;
+}
+
+/* ===== 4. פקדים ===== */
+.st-choices { gap: var(--sp-4); }
+.st-group { display: grid; gap: var(--sp-3); padding: var(--sp-3); border: 1px solid var(--line); border-radius: var(--radius-s); }
+.st-group-title { margin: 0; font-size: 1.125rem; color: var(--text-2); font-weight: 600; }
+.st-explain-btn[aria-pressed="true"] { background: var(--accent); color: #fff; }
+.st-explain-btn[aria-pressed="true"]::before { content: "✓"; }
+@supports (content: "✓" / "") {
+  .st-explain-btn[aria-pressed="true"]::before { content: "✓" / ""; }
+}
+/* בורר של ארבע מילים ארוכות: רשת 2×2 */
+.seg.st-grid2 { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-1); }
+.seg.st-grid2 span { border-width: 2px !important; border-radius: var(--radius-s) !important; }
+
+/* ===== 6. מסך צר ===== */
+@container sim (max-width: 56rem) {
+  .st-when {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+    grid-template-areas: "stage" "choices" "record";
+  }
+  .st-when .st-choices { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+  .st-when .st-explain-btn { grid-column: 1 / -1; justify-self: start; }
+}
+@container sim (max-width: 35rem) {
+  .st-when .st-choices { grid-template-columns: minmax(0, 1fr); }
+  .st-lane {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "title" "svg" "meter" "note";
+    padding-inline: var(--sp-2);
+  }
+  .st-meter .meter-svg { max-width: 12rem; }
+  /* ברוחב 360 הציור כ-290 פיקסלים מתוך 600: טקסט 31 ≈ 15 על המסך */
+  .ln-label { font-size: 31px; }
+  .ln-pole { font-size: 30px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .st-stage, .st-sky * { transition: none !important; }
+}
