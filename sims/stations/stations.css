@@ -206,12 +206,12 @@
 #table-1 th, #table-1 td { padding-inline: 0.3rem; }
 /* עשר עמודות לא נכנסות בחצי מהרוחב, ולכן במסך 1 הגרף תמיד מתחת לטבלה */
 .data[data-screen="1"] .data-grid { grid-template-columns: minmax(0, 1fr); }
-/* והטבלה הופכת לכרטיסים כבר מתחת ל-38rem (ב-measurements.js ‏30rem), כי היא רחבה יותר.
-   אותם כללים כמו ב-sim.css, רק לטבלה הזו */
-@container measurements (max-width: 38rem) {
-  #table-1 table, #table-1 tbody { display: block; }
-  #table-1 thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  #table-1 tbody tr {
+/* שתי הטבלאות רחבות יותר מהרגיל, ולכן הופכות לכרטיסים כבר מתחת ל-41rem (ב-measurements.js ‏30rem).
+   אותם כללים כמו ב-sim.css, רק לטבלאות האלה */
+@container measurements (max-width: 41rem) {
+  :is(#table-1, #table-2) table, :is(#table-1, #table-2) tbody { display: block; }
+  :is(#table-1, #table-2) thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  :is(#table-1, #table-2) tbody tr {
     position: relative;
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -220,11 +220,12 @@
     padding-inline-end: var(--tap);
     border-bottom: 1px solid var(--line-strong);
   }
-  #table-1 tbody th, #table-1 tbody td { display: flex; flex-wrap: wrap; gap: 0 var(--sp-2); padding: 2px 0; border: 0; }
+  :is(#table-1, #table-2) tbody :is(th, td) { display: flex; flex-wrap: wrap; gap: 0 var(--sp-2); padding: 2px 0; border: 0; }
   #table-1 tbody td:nth-child(2) { display: none; }
-  #table-1 tbody [data-label]::before { content: attr(data-label) ":"; color: var(--text-2); font-weight: 400; }
-  #table-1 tbody .cell-action { position: absolute; top: var(--sp-2); inset-inline-end: 0; }
+  :is(#table-1, #table-2) tbody [data-label]::before { content: attr(data-label) ":"; color: var(--text-2); font-weight: 400; }
+  :is(#table-1, #table-2) tbody .cell-action { position: absolute; top: var(--sp-2); inset-inline-end: 0; }
 }
+
 
 /* ===== 6. מסך צר ===== */
 @container sim (max-width: 56rem) {
@@ -250,4 +251,104 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .st-stage, .st-sky * { transition: none !important; }
+}
+
+/* ===== 5. מסך 2: המפה וכרטיס התחנה ===== */
+.st-where {
+  grid-template-columns: minmax(0, 1fr) 21rem;
+  grid-template-rows: auto auto 1fr;
+  grid-template-areas:
+    "stage   readings"
+    "choices readings"
+    "choices record";
+}
+.st-map-stage { padding: 0; background: #E9E4D2; overflow: hidden; }
+.st-map { display: block; width: 100%; height: auto; }
+.st-where .st-choices { grid-template-columns: minmax(0, 1fr); }
+
+.mp-land { fill: #ECE6D3; }
+.mp-sea { fill: #BCD9EE; }
+.mp-shore { fill: none; stroke: #7FA9C9; stroke-width: 3; }
+.mp-valley { fill: #CFE0B4; }
+.mp-hill { fill: #D6E3BF; stroke: #A9BE8C; stroke-width: 2; }
+.mp-hill-2 { fill: #C7D9A9; }
+.mp-mountain { fill: #B5A68E; stroke: #7D6E58; stroke-width: 2; stroke-linejoin: round; }
+.mp-snow { fill: #F4F1EA; }
+.mp-river { fill: none; stroke: #5D9BD0; stroke-width: 9; stroke-linecap: round; }
+.mp-field { fill: #E3C97A; stroke: #B79A44; stroke-width: 1.5; }
+.mp-field-2 { fill: #B9CF86; stroke: #8EA55A; }
+.mp-house { fill: #fff; stroke: #5E4F42; stroke-width: 2; stroke-linejoin: round; }
+.mp-building { fill: #D9DEE5; stroke: #4A5870; stroke-width: 2; }
+.mp-pier { fill: none; stroke: #5E4F42; stroke-width: 5; stroke-linecap: round; }
+.mp-arrow { fill: none; stroke: var(--flow-air); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+.mp-flyway { fill: none; stroke: #7A6A9E; stroke-width: 3; stroke-dasharray: 2 8; stroke-linecap: round; }
+.mp-bird { fill: none; stroke: #3D3550; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.mp-fish path { fill: #4E7FA6; stroke: #23445E; stroke-width: 1.2; }
+.mp-stop { fill: none; stroke: #8A2A1A; stroke-width: 4; stroke-linecap: round; }
+.mp-noise path { fill: none; stroke: #9A5B00; stroke-width: 3; stroke-linecap: round; }
+.mp-smoke { fill: var(--smoke); }
+.is-flooded .mp-house { opacity: 0.35; }
+
+/* המקומות */
+.mp-spot-ring { fill: #fff; stroke: var(--accent); stroke-width: 3; }
+.mp-spot.is-on .mp-spot-ring { fill: var(--accent); }
+.mp-label, .mp-small {
+  font-family: var(--font-head);
+  font-size: 19px;
+  font-weight: 600;
+  fill: var(--stage-ink);
+  text-anchor: middle;
+  paint-order: stroke;
+  stroke: #FBF9F3;
+  stroke-width: 5px;
+  stroke-linejoin: round;
+}
+.mp-small { font-size: 16px; font-weight: 500; }
+.mp-spot.is-on .mp-label { text-decoration: underline; text-decoration-thickness: 2px; }
+
+/* התחנה על המפה */
+.mp-tower { fill: #fff; stroke: var(--metal-dark); stroke-width: 1.5; }
+.mp-blade { fill: #fff; stroke: var(--metal-dark); stroke-width: 1.4; stroke-linejoin: round; }
+.mp-hub { fill: var(--metal-dark); }
+.mp-lake { fill: #7FB6E0; stroke: #3F7FB6; stroke-width: 2; opacity: 0.88; }
+.mp-dry { fill: #D8CDB4; stroke: #A99B7C; }
+.mp-dam { fill: #9AA3AD; stroke: #3C4654; stroke-width: 2; }
+.mp-plant { fill: #DDE3EA; stroke: #3C4654; stroke-width: 2; }
+.mp-chimney { fill: #B9A99A; stroke: #5E4F42; stroke-width: 2; }
+.mp-tank-s { fill: #E7DCC8; stroke: #6B5634; stroke-width: 1.5; }
+.mp-grab { fill: transparent; cursor: grab; touch-action: none; }
+.is-dragging .mp-grab { cursor: grabbing; }
+/* תחנה שלא יכולה לעבוד כאן: מצוירת, אבל דהויה ואפורה */
+#mp-station-g.is-off .mp-st { opacity: 0.5; filter: grayscale(1); }
+
+/* כרטיס התחנה. רמה = סמל + מילה. הטקסט לא מקבל צבע של רמה */
+.st-card { padding: var(--sp-3); border: 2px solid var(--accent); border-radius: var(--radius-s); background: var(--surface); }
+.st-card-title { margin: 0 0 var(--sp-2); font-size: 1.125rem; }
+.st-card-status { margin: 0 0 var(--sp-2); padding: var(--sp-1) var(--sp-3); border-inline-start: 4px solid var(--warn); background: #FFF6E5; font-weight: 600; }
+.st-card-list { display: grid; margin: 0; }
+.st-card-list > div { display: grid; grid-template-columns: 8.5rem minmax(0, 1fr); gap: var(--sp-2); padding: var(--sp-1) 0; border-bottom: 1px solid var(--line); align-items: center; }
+.st-card-list dt { color: var(--text-2); font-size: var(--fs-small); }
+.st-card-list dd { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-1) var(--sp-2); font-weight: 600; }
+.st-level { width: 2.4rem; height: 1rem; flex: none; }
+.st-level .on { fill: var(--text-2); stroke: var(--text-2); stroke-width: 1.5; }
+.st-level .off { fill: #fff; stroke: var(--line-strong); stroke-width: 1.5; }
+.st-homes { display: flex; flex-wrap: wrap; gap: 2px; flex-basis: 100%; }
+.st-home { width: 14px; height: 14px; fill: var(--accent); }
+.st-card-key { margin: var(--sp-2) 0 0; color: var(--text-2); font-size: var(--fs-small); }
+.st-card-key .st-home { vertical-align: -2px; }
+
+@container sim (max-width: 56rem) {
+  .st-where {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: none;
+    grid-template-areas: "stage stage" "choices readings" "record readings";
+  }
+  .st-where .st-choices { grid-template-columns: minmax(0, 1fr); }
+}
+@container sim (max-width: 35rem) {
+  .st-where { grid-template-columns: minmax(0, 1fr); grid-template-areas: "stage" "readings" "choices" "record"; }
+  /* ברוחב 360 המפה כ-325 פיקסלים מתוך 640: טקסט 29 ≈ 14.7 על המסך */
+  .mp-label { font-size: 29px; }
+  .mp-small { font-size: 28px; }
+  .mp-spot-ring { r: 19px; }
 }

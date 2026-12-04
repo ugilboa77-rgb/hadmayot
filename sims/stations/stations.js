@@ -9,6 +9,7 @@
 // מה ששייך למסך אחד מסומן ב-data-screen, ומוסתר במסך השני.
 // =========================================================
 import { setupWhen } from "./screen-when.js";
+import { setupWhere } from "./screen-where.js";
 import { createLive } from "../../shared/kit/live.js";
 import { setupReset } from "../../shared/kit/reset.js";
 import { setupFullscreen } from "../../shared/kit/fullscreen.js";
@@ -19,7 +20,8 @@ const live = createLive(sim);
 const params = new URLSearchParams(location.search);
 
 const when = setupWhen({ sim, live, $, startExplain: params.get("explain") === "1" });
-const screens = { 1: when };
+const where = setupWhere({ sim, live, $ });
+const screens = { 1: when, 2: where };
 let screen = params.get("screen") === "2" ? 2 : 1;
 
 // ----- לשוניות -----
