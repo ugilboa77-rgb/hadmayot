@@ -30,7 +30,7 @@ const NARROW_STAGE = 560;      // מתחת לרוחב הזה (בפיקסלים) 
 const BEAVERS_ON = 4;          // כמה מושבות בונים חוזרות כשמדליקים "בונים" (כמו שנה אחת בתוכנית ההשבה)
 const MAX_LEVEL = 4;
 const SCENARIO_END = m.HISTORY_END;   // ברמות 1–3 התרחישים נעצרים ב-2025. "חקירה חופשית" ורמה 4: עד 2060
-const START_MODEL = "fear";    // המודל שנבחר כשנכנסים לרמה 4
+const START_MODEL = "combined"; // המודל שנבחר כשנכנסים לרמה 4 (סבב שיפורים 1: המשולב, כמו ברמות 1–3)
 const START_SEED = 1;          // מספר ההגרלה הראשון. אותו מספר = אותה הרצה, כך שמורה יכול לבקש מכולם אותו מספר
 const START_COUNTS = "on";     // הספירות האמיתיות מוצגות בהתחלה (רמה 4)
 const FIVE = 5;                // "הרצה 5 פעמים"
@@ -41,8 +41,8 @@ const MAX_COMPARE = 3;         // כמה הרצות שמורות להשוואה 
 const R = m.PARAM_RANGES;
 const lin = (k) => ({ to: (v) => R[k].min + (R[k].max - R[k].min) * v / 100, from: (x) => (x - R[k].min) / (R[k].max - R[k].min) * 100 });
 const ASSUME = [
-  { key: "aW", label: "כמה אילים כל זאב טורף", startLabel: "מעט", endLabel: "הרבה", base: (md) => m.MODELS[md].aW, ...lin("aW") },
-  { key: "phi", label: "כמה הזאבים מרחיקים את האילים מהגדות (פחד)", startLabel: "בכלל לא", endLabel: "הרבה", base: (md) => m.MODELS[md].phi, ...lin("phi") },
+  { key: "aW", label: "כמה אילים כל זאב טורף", startLabel: "מעט", endLabel: "הרבה", base: (md) => m.paramsFor(md).aW, ...lin("aW") },
+  { key: "phi", label: "כמה הזאבים מרחיקים את האילים מהגדות (פחד)", startLabel: "בכלל לא", endLabel: "הרבה", base: (md) => m.paramsFor(md).phi, ...lin("phi") },
   {
     key: "gw", label: "כמה מהר מי התהום משתנים", startLabel: "לאט", endLabel: "מהר", base: () => 1,
     // 50 = הכיול (1). מתחתיו עד 0.25, מעליו עד 2.5
@@ -52,9 +52,12 @@ const ASSUME = [
   { key: "rE", label: "קצב הגידול של האילים", startLabel: "לאט", endLabel: "מהר", base: () => m.PARAMS.rE, ...lin("rE") },
 ];
 const MODEL_NOTES = {
+  combined: "באמצע בין שתי ההשערות. כמו ברמות ⁦1–3⁩.",
   fear: "ההשערה: הזאבים משנים בעיקר את ההתנהגות של האילים.",
   predation: "ההשערה: הזאבים משנים בעיקר את המספר של האילים.",
 };
+/** השם של מודל לתצוגה. למשולב אין רשומה ב-MODELS, כי הוא הפרמטרים הרגילים */
+const modelName = (md) => m.MODELS[md]?.name ?? "המודל המשולב";
 const FUTURE_CARD = { year: m.HISTORY_END, card: "מכאן והלאה יש רק מודל. אין ספירות אמיתיות להשוות אליהן." };
 
 // ----- הרמות והתרחישים לתלמיד -----
@@ -138,12 +141,12 @@ const hunt = createSegmented($("hunt"), {
 
 // ----- רמה 4: שולחן החוקר -----
 const modelCtl = createSegmented($("model"), {
-  label: "מודל", options: [["fear", "א׳: פחד"], ["predation", "ב׳: טריפה"]], value: model,   // קצר, כדי שייכנס בשורה אחת ב-360
+  label: "מודל", options: [["combined", "משולב"], ["fear", "פחד"], ["predation", "טריפה"]], value: model,   // קצר, כדי ששלוש האפשרויות ייכנסו בשורה אחת ב-360 (השם המלא בהודעה ובהסבר)
   onChange: (v) => {
     model = v;
     // המחוונים של המודל (טריפה ופחד) חוזרים לערכים של המודל שנבחר. קצב מי התהום והאילים נשארים
     delete overrides.aW; delete overrides.phi;
-    labChanged(`${m.MODELS[v].name}. ${MODEL_NOTES[v]}`);
+    labChanged(`${modelName(v)}. ${MODEL_NOTES[v]}`);
   },
 });
 const weatherCtl = createSegmented($("weather"), {
@@ -217,7 +220,7 @@ function syncLab() {
 $("compare-save").addEventListener("click", () => {
   const parts = [`רמה ${level}`, m.SCENARIOS[scenario].name];
   if (level === 4) {
-    parts.push(m.MODELS[model].name);
+    parts.push(modelName(model));
     if (randomWeather) parts.push(`הגרלה ${seed}`);
     if (Object.keys(overrides).length) parts.push("הנחות ששונו");
   }
