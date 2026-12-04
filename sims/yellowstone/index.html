@@ -33,6 +33,8 @@
       <div class="sim-title">
         <h1>הזאבים של ילוסטון</h1>
         <p class="sim-meta">כיתות: ו׳–ח׳. נושא: מערכות אקולוגיות</p>
+        <button type="button" class="yv-about-btn" id="about-btn" aria-expanded="false" aria-controls="about">על ההדמיה</button>
+        <p class="yv-about" id="about" hidden>את ההדמיה בנה מורה, אחרי שצפה בסרטון וקרא מחקרים שתומכים בו ומבקרים אותו. כל מודל נבנה בידי אנשים, עם נקודת מבט.</p>
       </div>
       <p class="question">האם הזאבים שינו את הנהר?</p>
       <p class="prediction">לפני שמתחילים, כתבו במסמך שלכם: מה יקרה לעמק כשהזאבים ייעלמו, ומה יקרה כשהם יחזרו?</p>
@@ -84,21 +86,85 @@
             <div><dt>ערבות בגדות (%)</dt><dd id="r-V"></dd></div>
             <div data-level="2"><dt>בונים (מושבות)</dt><dd id="r-B"></dd></div>
             <div data-level="2"><dt>מי תהום (<bdi dir="ltr">0–100</bdi>)</dt><dd id="r-G"></dd></div>
+            <div data-level="4" class="yv-reading-text"><dt>מזג האוויר השנה</dt><dd id="r-weather"></dd></div>
           </dl>
         </div>
         <div class="sim-choices" id="choices">
           <div id="level"></div>
           <p class="yv-scenario-note yv-level-note" id="level-note"></p>
-          <div class="control">
-            <label class="control-label" for="scenario">תרחיש</label>
-            <select id="scenario" class="yv-select"></select>
-            <p class="yv-scenario-note" id="scenario-note"></p>
+          <div class="yv-ctl" data-info="בתרחישים, השנים של האירועים אמיתיות, אבל עוצמת הציד בכל תקופה ומספר הזאבים שנהרגו בכל שנה הם הנחות של המודל.">
+            <div class="control">
+              <label class="control-label" for="scenario">תרחיש</label>
+              <select id="scenario" class="yv-select"></select>
+            </div>
           </div>
-          <div id="wolves"></div>
-          <div id="beavers" data-level="2"></div>
-          <div id="hunt" data-level="3"></div>
+          <p class="yv-scenario-note" id="scenario-note"></p>
+          <div class="yv-ctl" data-info="המודל מניח שזאבים לא מגיעים לעמק לבד: הם חוזרים רק כשמשחררים אותם."><div id="wolves"></div></div>
+          <div class="yv-ctl" data-level="2" data-info="המודל מניח שבונים מגיעים מבחוץ רק כשיש מספיק ערבות בגדות."><div id="beavers"></div></div>
+          <div class="yv-ctl" data-level="3" data-info="המודל מניח שהציד לוקח בכל שנה אותו חלק מהאילים, בלי קשר למספר שלהם."><div id="hunt"></div></div>
         </div>
+
+        <!-- רמה 4: שולחן החוקר -->
+        <div class="yv-lab" id="lab" data-level="4" role="group" aria-labelledby="lab-title">
+          <h2 class="yv-lab-title" id="lab-title">שולחן החוקר</h2>
+          <div class="yv-lab-grid">
+            <div class="yv-lab-col">
+              <div class="yv-ctl" data-info="בשני המודלים כל המשוואות זהות. ההבדל הוא רק בשני מספרים: כמה הזאבים מרחיקים את האילים מהגדות, וכמה אילים הם טורפים."><div id="model"></div></div>
+              <p class="yv-scenario-note" id="model-note"></p>
+              <div class="yv-ctl" data-info="המודל מגריל בכל שנה כמות גשם וסיכוי לחורף קשה, ושניהם משנים רק את כמות המזון של האילים. אותו מספר הגרלה נותן תמיד אותה הרצה."><div id="weather"></div></div>
+              <div class="yv-seed" id="seed-box">
+                <p class="yv-seed-line">מספר ההגרלה: <bdi id="seed"></bdi></p>
+                <div class="yv-btn-row">
+                  <button type="button" class="btn" id="seed-new">הגרלה חדשה</button>
+                  <button type="button" class="btn" id="five" aria-pressed="false">הרצה 5 פעמים</button>
+                </div>
+              </div>
+              <div class="yv-ctl" data-info="ספירות חורף מהאוויר של עדר האילים הצפוני. לא רואים מהאוויר את כל האילים, ולכן זו ספירה ולא המספר המדויק."><div id="counts"></div></div>
+              <details class="yv-sources">
+                <summary>מאיפה הספירות?</summary>
+                <ul id="counts-list"></ul>
+              </details>
+            </div>
+            <div class="yv-lab-col">
+              <h3 class="yv-assume-title">הנחות המודל</h3>
+              <p class="yv-scenario-note">כל מחוון משנה מספר אחד במודל. ההרצה כולה, גם העבר, מחושבת מחדש.</p>
+              <div id="assume"></div>
+              <p class="yv-scenario-note yv-assume-changed" id="assume-note" hidden>שיניתם הנחות. זה כבר לא המודל המקורי.</p>
+              <button type="button" class="btn" id="assume-reset">חזרה להנחות המקוריות</button>
+            </div>
+          </div>
+        </div>
+
         <div class="yv-timeline" id="timeline" aria-label="קו הזמן" role="group"></div>
+        <div class="yv-tlfoot">
+          <p class="yv-tl-key" id="tl-key" hidden></p>
+          <div class="yv-btn-row">
+            <button type="button" class="btn" id="compare-save">שמירת ההרצה להשוואה</button>
+            <button type="button" class="btn" id="compare-clear" hidden>ניקוי השוואות</button>
+          </div>
+          <ol class="yv-compare-list" id="compare-list" hidden></ol>
+        </div>
+      </div>
+
+      <!-- שכבת הביקורת: מה המודל לא יודע -->
+      <div class="yv-critique">
+        <p class="yv-statement">זה מודל פשוט. הוא מראה מגמות, לא נתונים מדויקים. המספרים בו אינם אמיתיים, חוץ מהנקודות שמסומנות "ספירה אמיתית".</p>
+        <button type="button" class="btn" id="unknown-btn" aria-expanded="false" aria-controls="unknown">מה המודל לא יודע?</button>
+        <div class="yv-unknown" id="unknown" hidden>
+          <div id="unknown-ask">
+            <p>כתבו קודם במסמך שלכם 3 ניחושים: מה המודל הזה לא יודע על העמק האמיתי?</p>
+            <button type="button" class="btn btn-primary" id="unknown-show">כתבנו. הצגת הרשימה</button>
+          </div>
+          <ol id="unknown-list" hidden tabindex="-1">
+            <li>כל הפארק מיוצג כעמק אחד, אבל במציאות כל עמק שונה.</li>
+            <li>אין במודל זאב או איל מסוים, רק מספרים.</li>
+            <li>רוב האילים חורפים מחוץ לפארק, ושם צדים אותם.</li>
+            <li>השפעות שלוקחות שנים מפושטות.</li>
+            <li>גם הספירות האמיתיות הן ספירות מהאוויר, עם טעויות.</li>
+            <li>מחלות, שריפות ושינויי אקלים כמעט לא נמצאים במודל.</li>
+            <li>מה שהחוקרים עצמם עוד לא גילו.</li>
+          </ol>
+        </div>
       </div>
     </section>
   </main>

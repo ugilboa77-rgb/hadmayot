@@ -398,13 +398,21 @@ export const SCENARIOS = {
 
 // =========================================================
 // ספירות אמיתיות (נספח במסמך המשימה). ספירות חורף מהאוויר של העדר הצפוני, לא גודל מדויק.
-// השלמת הסדרה השנתית מהמקורות: שלב 5. לא משלימים נקודות בהערכה.
+// בשלב 5 נוספו רק ספירות שכתובות במפורש בטקסט של המקורות. לא קראנו ערכים מגרפים,
+// ולא השלמנו נקודות בהערכה. שנה בלי מקור לא מופיעה.
 // =========================================================
+const YS24 = "MacNulty et al., Yellowstone Science 24(1)";
+const NPS_ELK = "NPS, Elk (nps.gov/yell/learn/nature/elk.htm)";
 export const REAL_COUNTS = [
-  { year: 1968, count: 3172, note: "הנמוכה ביותר. מחושב: 3,915 פחות 743", source: "MacNulty et al., Yellowstone Science 24(1)" },
-  { year: 1995, count: 17000, approx: true, note: "כ-17,000", source: "NPS, Elk" },
-  { year: 2003, count: 10000, below: true, note: "פחות מ-10,000", source: "NPS, Elk" },
-  { year: 2013, count: 3915, source: "MacNulty et al., Yellowstone Science 24(1)" },
+  { year: 1968, count: 3172, note: "הנמוכה ביותר. מחושב: 3,915 פחות 743", source: YS24 },
+  { year: 1987, count: 17007, source: YS24 },
+  { year: 1988, count: 18913, source: YS24 },
+  { year: 1994, count: 19045, note: "ינואר 1994, השיא שנספר", source: YS24 },
+  { year: 1995, count: 17000, approx: true, note: "כ-17,000", source: NPS_ELK },
+  { year: 2003, count: 10000, below: true, note: "פחות מ-10,000", source: NPS_ELK },
+  { year: 2010, count: 6070, source: NPS_ELK },
+  { year: 2013, count: 3915, source: YS24 },
   { year: 2018, count: 7579, source: "NPS, הודעה לעיתונות 2019" },
   { year: 2019, count: 5800, source: "NPS, הודעה לעיתונות 2019" },
+  { year: 2022, count: 6673, source: NPS_ELK },
 ];

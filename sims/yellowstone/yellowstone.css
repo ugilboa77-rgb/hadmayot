@@ -84,13 +84,17 @@
    ========================================================= */
 .yv-main {
   grid-template-columns: minmax(0, 1fr) 18rem;
-  grid-template-rows: auto 1fr auto auto;
+  grid-template-rows: auto 1fr auto auto auto auto;
   grid-template-areas:
     "stage    readings"
     "stage    choices"
     "primary  primary"
-    "timeline timeline";
+    "lab      lab"
+    "timeline timeline"
+    "tlfoot   tlfoot";
 }
+.yv-lab { grid-area: lab; min-width: 0; }
+.yv-tlfoot { grid-area: tlfoot; min-width: 0; }
 .yv-timeline { grid-area: timeline; min-width: 0; }
 @container sim (max-width: 56rem) {
   .yv-main {
@@ -100,13 +104,15 @@
       "stage    stage"
       "primary  primary"
       "readings choices"
-      "timeline timeline";
+      "lab      lab"
+      "timeline timeline"
+      "tlfoot   tlfoot";
   }
 }
 @container sim (max-width: 35rem) {
   .yv-main {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-areas: "stage" "primary" "readings" "choices" "timeline";
+    grid-template-areas: "stage" "primary" "readings" "choices" "lab" "timeline" "tlfoot";
   }
 }
 
@@ -223,3 +229,81 @@
   .fw-item { width: 100%; padding-inline: var(--sp-2); background: var(--surface); font-size: var(--fs-small); }
   .fw-item[aria-pressed="true"] { border-color: var(--accent-2); background: var(--accent-2-soft); }
 }
+
+/* ----- שלב 5: קו הזמן ברמה 4 ----- */
+.tl-shade { fill: var(--line); fill-opacity: 0.45; }
+.tl-svg .tl-shade-label { fill: var(--text-2); font-weight: 600; }
+.tl-ghost { fill: none; stroke-width: 1.5; stroke-opacity: 0.4; stroke-linejoin: round; }
+.tl-ghost-compare { stroke-width: 2; stroke-opacity: 0.35; }
+.tl-dot { fill: var(--surface, #fff); stroke: var(--text); stroke-width: 2; }
+.tl-dot-arrow { fill: none; stroke: var(--text); stroke-width: 1.8; stroke-linecap: round; }
+
+/* ----- שלב 5: רמה 4 ושכבת הביקורת ----- */
+[data-level][hidden] { display: none !important; }
+
+/* "על ההדמיה": כפתור שנראה כמו קישור, בראש העמוד */
+.yv-about-btn {
+  min-height: var(--tap); padding: 0; border: 0; background: none;
+  color: var(--accent-strong); font: 600 var(--fs-body) var(--font-body);
+  text-decoration: underline; text-underline-offset: 3px; cursor: pointer;
+}
+.yv-about-btn:focus-visible { outline: 3px solid var(--accent-2); outline-offset: 2px; }
+.yv-about { max-width: 46rem; margin: 0 0 var(--sp-2); padding: var(--sp-2) var(--sp-3); border-inline-start: 4px solid var(--accent); background: var(--accent-soft); }
+
+/* פקד עם כפתור "i" שפותח משפט על מה שהמודל מניח */
+.yv-ctl { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--sp-1); align-items: start; }
+.yv-ctl > .control, .yv-ctl > div:first-child { min-width: 0; }
+.yv-i {
+  display: grid; place-items: center; width: var(--tap); height: var(--tap);
+  padding: 0; border: 0; background: none; cursor: pointer; color: var(--accent-strong);
+}
+.yv-i span {
+  display: grid; place-items: center; width: 1.7rem; height: 1.7rem;
+  border: 2px solid currentColor; border-radius: 50%;
+  font: 700 1rem/1 var(--font-head);
+}
+.yv-i:hover span { background: var(--accent-soft); }
+.yv-i[aria-expanded="true"] span { background: var(--accent); color: #fff; border-color: var(--accent); }
+.yv-i:focus-visible { outline: 3px solid var(--accent-2); outline-offset: -2px; border-radius: 50%; }
+.yv-i-text {
+  grid-column: 1 / -1; margin: var(--sp-1) 0 0; padding: var(--sp-2) var(--sp-3);
+  border-inline-start: 4px solid var(--accent-2); background: var(--accent-2-soft); font-size: var(--fs-small);
+}
+
+/* מספר כתוב במקום מספר (מזג האוויר) */
+.yv-readings .yv-reading-text dd { direction: rtl; text-align: start; font-size: 1.2rem; }
+
+/* שולחן החוקר */
+.yv-lab { padding: var(--sp-3) var(--sp-4); border: 2px solid var(--line-strong); border-radius: var(--radius-s); background: var(--bg); }
+.yv-lab-title { margin: 0 0 var(--sp-2); font: 700 1.25rem var(--font-head); color: var(--accent-strong); }
+.yv-lab-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); gap: var(--sp-3) var(--sp-5); }
+.yv-lab-col { display: grid; gap: var(--sp-3); align-content: start; min-width: 0; }
+.yv-lab-col > .yv-scenario-note { margin-top: calc(-1 * var(--sp-2)); }
+.yv-assume-title { margin: 0; font: 600 1.1rem var(--font-head); color: var(--accent-strong); }
+#assume { display: grid; gap: var(--sp-3); }
+.yv-assume-changed { color: var(--warn, #9A5B00); font-weight: 600; }
+.yv-seed { display: grid; gap: var(--sp-2); }
+.yv-seed[hidden] { display: none; }
+.yv-seed-line { margin: 0; }
+.yv-seed-line bdi { font-family: var(--font-head); font-weight: 700; font-variant-numeric: tabular-nums; }
+.yv-btn-row { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
+.yv-btn-row .btn[aria-pressed="true"] { border-color: var(--accent-2); background: var(--accent-2-soft); }
+.yv-sources summary { min-height: var(--tap); display: flex; align-items: center; cursor: pointer; color: var(--accent-strong); font-weight: 600; }
+.yv-sources summary:focus-visible { outline: 3px solid var(--accent-2); outline-offset: 2px; }
+.yv-sources ul { margin: 0; padding-inline-start: 1.2em; font-size: var(--fs-small); }
+
+/* מתחת לקו הזמן: מקרא והשוואות */
+.yv-tlfoot { display: grid; gap: var(--sp-2); }
+.yv-tl-key { margin: 0; color: var(--text-2); font-size: var(--fs-small); }
+.yv-compare-list { margin: 0; padding-inline-start: 1.4em; font-size: var(--fs-small); }
+
+/* שכבת הביקורת, בתחתית אזור ההדמיה */
+.yv-critique { display: grid; gap: var(--sp-2); justify-items: start; margin-top: var(--sp-4); padding-top: var(--sp-3); border-top: 2px solid var(--line); }
+.yv-statement { margin: 0; max-width: 52rem; font-weight: 600; }
+.yv-unknown { max-width: 52rem; padding: var(--sp-3) var(--sp-4); border: 2px solid var(--line-strong); border-radius: var(--radius-s); background: var(--surface); }
+.yv-unknown p { margin: 0 0 var(--sp-2); }
+.yv-unknown ol { margin: 0; padding-inline-start: 1.4em; }
+.yv-unknown ol:focus-visible { outline: 3px solid var(--accent-2); outline-offset: 4px; }
+.yv-unknown li + li { margin-top: var(--sp-1); }
+/* כשעמודת הפקדים ארוכה מהציור, הציור לא נמתח (בלי שטח ריק בצבע הנייר) */
+.yv-main > .yv-stage { align-self: start; }

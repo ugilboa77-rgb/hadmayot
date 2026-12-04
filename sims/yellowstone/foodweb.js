@@ -8,6 +8,7 @@
 // לחיצה על חץ (או Enter) מציגה משפט אחד: מה המודל מניח. בלי פרשנות על התוצאה.
 //
 //   const web = createFoodWeb(svg, infoBox, refRuns, p);
+//   web.update(s, level, narrow, pNow)   pNow: הפרמטרים של ההרצה עכשיו (רמה 4: מודל והנחות)
 //   web.update(state, level);
 // =========================================================
 const NS = "http://www.w3.org/2000/svg";
@@ -101,7 +102,8 @@ function geometry(link) {
 
 export function createFoodWeb(svg, info, refRuns, p) {
   // הייחוס: העוצמה הגדולה ביותר של כל קשר, בהרצות הייחוס (קבוע, לא תלוי בהרצה של התלמיד)
-  const ref = LINKS.map((l) => Math.max(1e-9, ...refRuns.flatMap((r) => r.states.map((s) => l.f(s, p)))));
+  // להרצת ייחוס אפשר לצרף p משלה (למשל המודלים של רמה 4)
+  const ref = LINKS.map((l) => Math.max(1e-9, ...refRuns.flatMap((r) => r.states.map((s) => l.f(s, r.p || p)))));
   const intro = "לחצו על חץ כדי לקרוא מה המודל מניח על הקשר.";
 
   svg.setAttribute("viewBox", "0 0 960 490");
@@ -192,7 +194,7 @@ export function createFoodWeb(svg, info, refRuns, p) {
   let lastLevel = 0;
 
   return {
-    update(s, level, narrow = false) {
+    update(s, level, narrow = false, pNow = p) {
       layout(narrow);
       if (level !== lastLevel) {
         lastLevel = level;
@@ -204,7 +206,7 @@ export function createFoodWeb(svg, info, refRuns, p) {
         const shown = link.level <= level && NODES[link.from].level <= level && NODES[link.to].level <= level;
         g.toggleAttribute("hidden", !shown);
         item.hidden = !shown;
-        const k = Math.max(0, Math.min(1, link.f(s, p) / ref[i]));
+        const k = Math.max(0, Math.min(1, link.f(s, pNow) / ref[i]));
         line.style.strokeWidth = (MIN_W + (MAX_W - MIN_W) * k).toFixed(1);
         // קשר שאין לו השפעה השנה (למשל אין זאבים): קו דק ומקווקו
         line.classList.toggle("is-zero", k < 0.01);

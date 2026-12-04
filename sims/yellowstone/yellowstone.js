@@ -1,12 +1,14 @@
 // =========================================================
 // yellowstone.js – החיבור בין המודל, הציור, קו הזמן, רשת המזון והפקדים
 //
-// רמות 1–3 (רמה 4 תתווסף בשלב 5). הרמה והתרחיש נקבעים גם בכתובת:
+// רמות 1–4. הרמה והתרחיש נקבעים גם בכתובת:
 //   index.html?level=2&scenario=history
 //
 // התערבויות התלמיד נשמרות כרשימת אירועים עם שנה ({year, type, value}).
 // אחרי כל שינוי מריצים מחדש את כל ההרצה: העבר לא משתנה (המודל דטרמיניסטי),
 // ורק העתיד מחושב מחדש. שינוי רמה או תרחיש מתחיל מחדש מ-1900.
+// ברמה 4 (שולחן החוקר) שינוי של מודל, מזג אוויר או הנחה משנה את כל ההרצה, גם את העבר,
+// והשנה הנוכחית נשארת. כך רואים מיד אם ההנחה החדשה עדיין מתאימה לעבר.
 // =========================================================
 import * as m from "./model.js";
 import { setupValley, drawValley, drawLegend } from "./valley.js";
@@ -15,6 +17,7 @@ import { createFoodWeb } from "./foodweb.js";
 import { createLoop } from "../../shared/kit/loop.js";
 import { createLive } from "../../shared/kit/live.js";
 import { createSegmented } from "../../shared/kit/segmented.js";
+import { createSlider } from "../../shared/kit/slider.js";
 import { setupReset } from "../../shared/kit/reset.js";
 import { setupFullscreen } from "../../shared/kit/fullscreen.js";
 
@@ -23,11 +26,37 @@ const SPEEDS = [["1", "1"], ["2", "2"], ["5", "5"]];   // שנים בשנייה
 const START_SPEED = "2";
 const NARROW_STAGE = 560;      // מתחת לרוחב הזה (בפיקסלים) הסמלים בעמק גדולים יותר
 const BEAVERS_ON = 4;          // כמה מושבות בונים חוזרות כשמדליקים "בונים" (כמו שנה אחת בתוכנית ההשבה)
-const MAX_LEVEL = 3;           // רמה 4 תתווסף בשלב 5
-const SCENARIO_END = m.HISTORY_END;   // ברמות 1–3 התרחישים נעצרים ב-2025. "חקירה חופשית" עד 2060
+const MAX_LEVEL = 4;
+const SCENARIO_END = m.HISTORY_END;   // ברמות 1–3 התרחישים נעצרים ב-2025. "חקירה חופשית" ורמה 4: עד 2060
+const START_MODEL = "fear";    // המודל שנבחר כשנכנסים לרמה 4
+const START_SEED = 1;          // מספר ההגרלה הראשון. אותו מספר = אותה הרצה, כך שמורה יכול לבקש מכולם אותו מספר
+const START_COUNTS = "on";     // הספירות האמיתיות מוצגות בהתחלה (רמה 4)
+const FIVE = 5;                // "הרצה 5 פעמים"
+const MAX_COMPARE = 3;         // כמה הרצות שמורות להשוואה (הישנה נמחקת)
+
+// ----- לוח "הנחות המודל" (רמה 4). כל מחוון 0–100, והמספר במודל מחושב ממנו -----
+// base(model): הערך המקורי. to(v): המספר במודל. from(x): המיקום של המחוון
+const R = m.PARAM_RANGES;
+const lin = (k) => ({ to: (v) => R[k].min + (R[k].max - R[k].min) * v / 100, from: (x) => (x - R[k].min) / (R[k].max - R[k].min) * 100 });
+const ASSUME = [
+  { key: "aW", label: "כמה אילים כל זאב טורף", startLabel: "מעט", endLabel: "הרבה", base: (md) => m.MODELS[md].aW, ...lin("aW") },
+  { key: "phi", label: "כמה הזאבים מרחיקים את האילים מהגדות (פחד)", startLabel: "בכלל לא", endLabel: "הרבה", base: (md) => m.MODELS[md].phi, ...lin("phi") },
+  {
+    key: "gw", label: "כמה מהר מי התהום משתנים", startLabel: "לאט", endLabel: "מהר", base: () => 1,
+    // 50 = הכיול (1). מתחתיו עד 0.25, מעליו עד 2.5
+    to: (v) => (v <= 50 ? R.gw.min + (1 - R.gw.min) * v / 50 : 1 + (R.gw.max - 1) * (v - 50) / 50),
+    from: (x) => (x <= 1 ? (x - R.gw.min) / (1 - R.gw.min) * 50 : 50 + (x - 1) / (R.gw.max - 1) * 50),
+  },
+  { key: "rE", label: "קצב הגידול של האילים", startLabel: "לאט", endLabel: "מהר", base: () => m.PARAMS.rE, ...lin("rE") },
+];
+const MODEL_NOTES = {
+  fear: "ההשערה: הזאבים משנים בעיקר את ההתנהגות של האילים.",
+  predation: "ההשערה: הזאבים משנים בעיקר את המספר של האילים.",
+};
+const FUTURE_CARD = { year: m.HISTORY_END, card: "מכאן והלאה יש רק מודל. אין ספירות אמיתיות להשוות אליהן." };
 
 // ----- הרמות והתרחישים לתלמיד -----
-const LEVEL_OPTIONS = [["1", "1"], ["2", "2"], ["3", "3"]];   // השם של הרמה מופיע מתחת לבורר
+const LEVEL_OPTIONS = [["1", "1"], ["2", "2"], ["3", "3"], ["4", "4"]];   // השם של הרמה מופיע מתחת לבורר
 const SCENARIO_LIST = [
   // [מפתח, מאיזו רמה, הסבר קצר מתחת לבורר]
   ["free", 1, "העמק כמו ב-1900, בלי אירועים. אתם מחליטים מה לשנות."],
@@ -44,7 +73,7 @@ const sim = $("sim");
 const live = createLive(sim);
 const stage = $("stage");
 const svg = setupValley($("valley"));
-const p = m.paramsFor(m.DEFAULT_MODEL);
+let p = m.paramsFor(m.DEFAULT_MODEL);   // הפרמטרים של ההרצה עכשיו
 
 // ----- הכתובת -----
 const params = new URLSearchParams(location.search);
@@ -59,11 +88,30 @@ let year = m.START_YEAR;
 let playing = false;
 let carry = 0;                 // חלק של שנה שהצטבר בין פריימים
 let resumeAfterCard = false;
+// רמה 4
+let model = START_MODEL;
+let randomWeather = false;
+let seed = START_SEED;
+let five = false;              // "הרצה 5 פעמים" פועל
+let fiveRuns = [];
+let overrides = {};            // ההנחות ששונו: { aW: 0.03, ... }
+let compares = [];             // הרצות שמורות: { states, upTo, desc }
 
-const endYear = () => (scenario === "free" ? m.END_YEAR : SCENARIO_END);
+const endYear = () => (scenario === "free" || level === 4 ? m.END_YEAR : SCENARIO_END);
 const scenarioEvents = () => m.SCENARIOS[scenario].events;
 function recompute() {
-  run = m.simulate({ level, events: [...scenarioEvents(), ...events], endYear: endYear() });
+  const opts = { level, events: [...scenarioEvents(), ...events], endYear: endYear() };
+  if (level === 4) {
+    Object.assign(opts, { model, params: overrides, seed: randomWeather ? seed : null });
+    p = m.paramsFor(model, overrides);
+  } else {
+    p = m.paramsFor(m.DEFAULT_MODEL);
+  }
+  run = m.simulate(opts);
+  // 5 הרצות נוספות, כל אחת עם מספר הגרלה אחר (קבוע לפי מספר ההגרלה הראשי)
+  fiveRuns = level === 4 && randomWeather && five
+    ? Array.from({ length: FIVE }, (_, k) => m.simulate({ ...opts, seed: seed + k + 1 }))
+    : [];
 }
 
 // ----- הפקדים -----
@@ -86,6 +134,149 @@ const hunt = createSegmented($("hunt"), {
   onChange: (v) => intervene("hunt", Number(v)),
 });
 
+// ----- רמה 4: שולחן החוקר -----
+const modelCtl = createSegmented($("model"), {
+  label: "מודל", options: [["fear", "א׳: פחד"], ["predation", "ב׳: טריפה"]], value: model,   // קצר, כדי שייכנס בשורה אחת ב-360
+  onChange: (v) => {
+    model = v;
+    // המחוונים של המודל (טריפה ופחד) חוזרים לערכים של המודל שנבחר. קצב מי התהום והאילים נשארים
+    delete overrides.aW; delete overrides.phi;
+    labChanged(`${m.MODELS[v].name}. ${MODEL_NOTES[v]}`);
+  },
+});
+const weatherCtl = createSegmented($("weather"), {
+  label: "מזג אוויר", options: [["avg", "ממוצע וקבוע"], ["random", "אקראי"]], value: "avg",
+  onChange: (v) => {
+    randomWeather = v === "random";
+    labChanged(randomWeather ? `מזג אוויר אקראי. מספר ההגרלה: ${seed}.` : "מזג אוויר ממוצע וקבוע.");
+  },
+});
+const countsCtl = createSegmented($("counts"), {
+  label: "ספירות אמיתיות בקו הזמן", options: [["on", "כן"], ["off", "לא"]], value: START_COUNTS,
+  onChange: (v) => { applyPanels(); show(); live.say(v === "on" ? "הספירות האמיתיות מוצגות בקו הזמן." : "הספירות האמיתיות הוסתרו.", 0); },
+});
+$("seed-new").addEventListener("click", () => {
+  seed = 1 + Math.floor(Math.random() * 99999);
+  labChanged(`הגרלה חדשה. מספר ההגרלה: ${seed}.`);
+});
+$("five").addEventListener("click", () => {
+  five = !five;
+  labChanged(five ? `נוספו 5 הרצות, כל אחת עם מזג אוויר אחר. הן מופיעות בקו הזמן כקווים דקים.` : "5 ההרצות הוסתרו.");
+});
+const sliders = ASSUME.map((a) => {
+  const sl = createSlider(document.getElementById("assume"), {
+    label: a.label, min: 0, max: 100, step: 1, value: Math.round(a.from(a.base(model))),
+    startLabel: a.startLabel, endLabel: a.endLabel,
+    onInput: (v) => {
+      const x = a.to(v);
+      // הערך המקורי לא נשמר כשינוי
+      if (Math.abs(v - Math.round(a.from(a.base(model)))) < 0.5) delete overrides[a.key];
+      else overrides[a.key] = x;
+      labChanged(`${a.label}: ${v}. ההרצה כולה חושבה מחדש.`, 600);
+    },
+  });
+  return { a, sl };
+});
+$("assume-reset").addEventListener("click", () => {
+  overrides = {};
+  labChanged("ההנחות חזרו להנחות המקוריות של המודל.");
+});
+// רשימת הספירות והמקורות
+$("counts-list").replaceChildren(...m.REAL_COUNTS.map((r) => {
+  const li = document.createElement("li");
+  const n = r.note || r.count.toLocaleString("he-IL");
+  li.innerHTML = `<strong>${r.year}:</strong> ${n}. מקור: <bdi dir="ltr"></bdi>`;
+  li.querySelector("bdi").textContent = r.source;
+  return li;
+}));
+
+/** שינוי בשולחן החוקר: ההרצה כולה מחושבת מחדש, והשנה נשארת */
+function labChanged(msg, delay = 0) {
+  syncLab();
+  hideCard();
+  recompute();
+  show();
+  live.say(msg, delay);
+}
+/** הפקדים של שולחן החוקר לפי המצב */
+function syncLab() {
+  modelCtl.set(model);
+  weatherCtl.set(randomWeather ? "random" : "avg");
+  $("model-note").textContent = MODEL_NOTES[model];
+  $("seed-box").hidden = !randomWeather;
+  $("seed").textContent = seed;
+  $("five").setAttribute("aria-pressed", String(five));
+  $("five").textContent = five ? "הסתרת 5 ההרצות" : "הרצה 5 פעמים";
+  for (const { a, sl } of sliders) sl.set(Math.round(a.from(overrides[a.key] ?? a.base(model))));
+  $("assume-note").hidden = Object.keys(overrides).length === 0;
+}
+
+// ----- השוואת הרצות (בכל הרמות) -----
+$("compare-save").addEventListener("click", () => {
+  const parts = [`רמה ${level}`, m.SCENARIOS[scenario].name];
+  if (level === 4) {
+    parts.push(m.MODELS[model].name);
+    if (randomWeather) parts.push(`הגרלה ${seed}`);
+    if (Object.keys(overrides).length) parts.push("הנחות ששונו");
+  }
+  if (events.length) parts.push("עם שינויים שלכם");
+  compares.push({ states: run.states, upTo: year, desc: `${parts.join(", ")}, עד ${year}` });
+  if (compares.length > MAX_COMPARE) compares.shift();
+  showCompares();
+  show();
+  live.say(`ההרצה נשמרה להשוואה. היא תופיע בקו הזמן כקו דק ושקוף. שמורות ${compares.length} מתוך ${MAX_COMPARE}.`, 0);
+});
+$("compare-clear").addEventListener("click", () => {
+  compares = [];
+  showCompares();
+  show();
+  $("compare-save").focus();
+  live.say("ההשוואות נמחקו.", 0);
+});
+function showCompares() {
+  const list = $("compare-list");
+  list.hidden = $("compare-clear").hidden = compares.length === 0;
+  list.replaceChildren(...compares.map((c) => Object.assign(document.createElement("li"), { textContent: c.desc })));
+}
+
+// ----- כפתורי "i": משפט אחד על מה שהמודל מניח -----
+document.querySelectorAll("#sim .yv-ctl[data-info]").forEach((ctl, i) => {
+  const btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = "yv-i";
+  btn.innerHTML = '<span aria-hidden="true">i</span>';
+  const name = ctl.querySelector(".control-label")?.textContent || "";
+  btn.setAttribute("aria-label", `מה המודל מניח: ${name}`);
+  btn.setAttribute("aria-expanded", "false");
+  const text = document.createElement("p");
+  text.className = "yv-i-text";
+  text.id = `info-${i}`;
+  text.hidden = true;
+  text.textContent = ctl.dataset.info;
+  btn.setAttribute("aria-controls", text.id);
+  btn.addEventListener("click", () => {
+    text.hidden = !text.hidden;
+    btn.setAttribute("aria-expanded", String(!text.hidden));
+  });
+  ctl.append(btn, text);
+});
+
+// ----- "על ההדמיה" ו"מה המודל לא יודע" -----
+function disclosure(btn, box) {
+  btn.addEventListener("click", () => {
+    box.hidden = !box.hidden;
+    btn.setAttribute("aria-expanded", String(!box.hidden));
+  });
+}
+disclosure($("about-btn"), $("about"));
+disclosure($("unknown-btn"), $("unknown"));
+$("unknown-show").addEventListener("click", () => {
+  // קודם כותבים 3 ניחושים, ורק אחר כך הרשימה
+  $("unknown-ask").hidden = true;
+  $("unknown-list").hidden = false;
+  $("unknown-list").focus();
+});
+
 /** התערבות של התלמיד בשנה הנוכחית. שינוי חוזר באותה שנה מחליף את הקודם */
 function intervene(type, value) {
   const same = (ev) => ev.type === type || (type === "beavers" && ev.type === "beaverRelease");
@@ -104,11 +295,24 @@ function intervene(type, value) {
 }
 
 // ----- התצוגה -----
-const out = { year: $("r-year"), W: $("r-W"), E: $("r-E"), V: $("r-V"), B: $("r-B"), G: $("r-G") };
+const out = { year: $("r-year"), W: $("r-W"), E: $("r-E"), V: $("r-V"), B: $("r-B"), G: $("r-G"), weather: $("r-weather") };
+/** מזג האוויר של השנה, במילים (רמה 4) */
+function weatherText(s) {
+  if (!randomWeather || !s.weather) return "ממוצע";
+  if (s.weather.harsh) return "חורף קשה";
+  if (s.weather.rain > 1.05) return "שנה גשומה";
+  if (s.weather.rain < 0.95) return "שנה יבשה";
+  return "רגיל";
+}
 const fmt1 = (v) => v.toLocaleString("he-IL", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 
 const PANELS = {
-  elk: { title: "אילים (אלפים)", max: 25, ticks: [0, 10, 20], series: [{ label: "אילים", color: "var(--series-1)", value: (s) => s.E }] },
+  elk: (lv, counts) => ({
+    title: counts ? "אילים (אלפים). מעוין: ספירה אמיתית" : "אילים (אלפים)", max: 25, ticks: [0, 10, 20],
+    series: [{ label: "אילים", color: "var(--series-1)", value: (s) => s.E }],
+    // הספירות האמיתיות: באותה יחידה (אלפים)
+    dots: counts ? m.REAL_COUNTS.map((r) => ({ year: r.year, value: r.count / 1000, below: !!r.below })) : [],
+  }),
   pred: (lv) => ({
     title: lv >= 3 ? "טורפים (זאבים בפרטים, השאר במדד)" : "טורפים (פרטים)", max: 150, ticks: [0, 50, 100, 150],
     series: [
@@ -134,13 +338,19 @@ const PANELS = {
 };
 const timeline = createTimeline($("timeline"), {
   start: m.START_YEAR, end: m.END_YEAR,
-  panels: [PANELS.elk, PANELS.pred(1), PANELS.home(1)],
+  panels: [PANELS.elk(1, false), PANELS.pred(1), PANELS.home(1)],
 });
+const countsOn = () => level === 4 && countsCtl.value === "on";
+function applyPanels() {
+  timeline.setPanels([PANELS.elk(level, countsOn()), PANELS.pred(level), PANELS.home(level)]);
+}
 
 // רשת המזון: הייחוס לעובי החצים הוא ההיסטוריה וההרצה החופשית, ברמה 3
 const web = createFoodWeb($("web"), $("web-info"), [
   m.simulate({ level: 3, events: m.SCENARIOS.history.events }),
   m.simulate({ level: 3 }),
+  // רמה 4: שני המודלים (לכל אחד הפרמטרים שלו), כדי שהחצים לא יגיעו לעובי המקסימלי מוקדם מדי
+  ...Object.keys(m.MODELS).map((k) => Object.assign(m.simulate({ level: 4, model: k, events: m.SCENARIOS.history.events }), { p: m.paramsFor(k) })),
 ], p);
 
 /** סימונים בקו הזמן: אירועים של התרחיש (רק הראשון בכל רצף של שנים) והתערבויות של התלמיד */
@@ -160,20 +370,40 @@ function show() {
   const s = m.at(run, year);
   const d = m.display(s);
   drawValley(svg, { ...s, year, level, fear: p.phi * s.W / (s.W + p.W50), big: stage.clientWidth < NARROW_STAGE });
-  web.update(s, level, stage.clientWidth < NARROW_STAGE);
+  web.update(s, level, stage.clientWidth < NARROW_STAGE, p);
   out.year.textContent = year;
   out.W.textContent = d.W;
   out.E.textContent = fmt1(d.E);
   out.V.textContent = d.V;
   out.B.textContent = d.B;
   out.G.textContent = d.G;
+  out.weather.textContent = weatherText(s);
   wolves.set(s.wolvesOn ? "on" : "off");
   beavers.set(s.beaversOn ? "on" : "off");
   hunt.set(String(s.hunt));
-  timeline.update({ states: run.states, year, marks: marks() });
+  timeline.update({
+    states: run.states, year, marks: marks(),
+    ghosts: [
+      ...compares.map((c) => ({ states: c.states, upTo: c.upTo, kind: "compare" })),
+      ...fiveRuns.map((r) => ({ states: r.states, kind: "five" })),
+    ],
+    shade: level === 4 ? { from: m.HISTORY_END, label: "עתיד: רק מודל" } : null,
+  });
+  showKey();
   const atEnd = year >= endYear();
   step1.disabled = step10.disabled = playBtn.disabled = atEnd;
   if (atEnd && playing) setPlaying(false, true);
+}
+
+/** המקרא מתחת לקו הזמן: מה כל סימון מיוחד */
+function showKey() {
+  const t = [];
+  if (level === 4) t.push(`אזור אפור: אחרי ${m.HISTORY_END}, עתיד שיש בו רק מודל.`);
+  if (countsOn()) t.push("מעוין: ספירה אמיתית (חץ למטה: פחות מהמספר).");
+  if (fiveRuns.length) t.push("קווים דקים: 5 הרצות נוספות, כל אחת עם מזג אוויר אחר.");
+  if (compares.length) t.push("קווים דקים ושקופים: הרצות ששמרתם להשוואה.");
+  $("tl-key").textContent = t.join(" ");
+  $("tl-key").hidden = t.length === 0;
 }
 
 /** משפט קצר לקורא המסך: רק מה רואים, בלי הסבר */
@@ -187,7 +417,9 @@ function summary() {
 // ----- כרטיסי אירועים (בתרחישים) -----
 const card = $("card");
 function cardIn(from, to) {
-  return scenarioEvents().filter((ev) => ev.card && ev.year > from && ev.year <= to).sort((a, b) => a.year - b.year)[0];
+  // ברמה 4 התרחישים ממשיכים אחרי 2025, ושם יש כרטיס: מכאן רק מודל
+  const extra = level === 4 && scenario !== "free" ? [FUTURE_CARD] : [];
+  return [...scenarioEvents(), ...extra].filter((ev) => ev.card && ev.year > from && ev.year <= to).sort((a, b) => a.year - b.year)[0];
 }
 function showCard(ev) {
   $("card-year").textContent = ev.year;
@@ -278,7 +510,8 @@ function applyLevel() {
   $("tabs").hidden = level < 2;
   if (level < 2) selectTab(0);
   drawLegend($("legend"), level);
-  timeline.setPanels([PANELS.elk, PANELS.pred(level), PANELS.home(level)]);
+  applyPanels();
+  syncLab();
   // התרחישים של הרמה
   scenarioSel.replaceChildren(...SCENARIO_LIST.filter(([, lv]) => lv <= level).map(([k]) => new Option(m.SCENARIOS[k].name, k)));
   if (!SCENARIO_LIST.some(([k, lv]) => k === scenario && lv <= level)) scenario = "free";
@@ -313,7 +546,11 @@ new ResizeObserver(() => show()).observe(stage);
 
 setupFullscreen($("full"), sim);
 setupReset($("reset"), () => {
-  // איפוס: השנה וההתערבויות חוזרות להתחלה. הרמה והתרחיש נשארים
+  // איפוס: השנה, ההתערבויות והפקדים של רמה 4 חוזרים להתחלה. הרמה, התרחיש וההשוואות נשארים
+  model = START_MODEL; randomWeather = false; seed = START_SEED; five = false; overrides = {};
+  countsCtl.set(START_COUNTS);
+  applyPanels();
+  syncLab();
   restart();
   speed.set(START_SPEED);
   selectTab(0);

@@ -9,12 +9,18 @@
 //   כדי שהמידע לא יעבור בצבע בלבד. הטקסט עצמו בצבע טקסט רגיל.
 // - קווים אנכיים דקים בשנים של התערבויות.
 // - לכל פאנל כפתור "הצגה כטבלה" (כל 10 שנים), חלופה לקורא מסך.
+// - רמה 4: אזור מוצלל ("עתיד: רק מודל"), קווים דקים ושקופים (5 הרצות, השוואות)
+//   ונקודות של ספירות אמיתיות.
 // הציור נעשה בפיקסלים אמיתיים (ולא viewBox שמתכווץ), כדי שהטקסט יישאר בגודל קריא.
 //
 //   const tl = createTimeline(host, { start: 1900, end: 2060, panels: [...] });
 //   tl.update({ states, year, marks: [{ year: 1926, kind: "scenario" }, { year: 1995, kind: "student" }] });
 //   panel: { title, max, ticks: [0, 50, 100], series: [{ label, color, value: (s) => number }] }
 //   בסדרה אפשר גם tableLabel ו-tableValue: מה שמופיע בטבלה, אם הוא שונה מהקו (למשל בונים במושבות)
+//   בפאנל אפשר גם dots: [{ year, value, below }] – ספירות אמיתיות (מעוין). below: "פחות מ-"
+//   ב-update אפשר גם:
+//     ghosts: [{ states, upTo, kind: "five" | "compare" }]  קווים דקים ושקופים, עד השנה upTo
+//     shade: { from: 2025, label: "עתיד: רק מודל" }        אזור מוצלל מהשנה from ועד הסוף
 // =========================================================
 
 const NS = "http://www.w3.org/2000/svg";
@@ -78,6 +84,8 @@ export function createTimeline(host, { start, end, panels }) {
     if (last) draw();
   }
 
+  const firstShown = () => parts.find((p) => !p.fig.hidden)?.panel;
+
   function draw() {
     if (!last || !width) return;
     parts.forEach((part) => { if (!part.fig.hidden) drawPanel(part); });
@@ -85,7 +93,7 @@ export function createTimeline(host, { start, end, panels }) {
   }
 
   function drawPanel({ svg, cap, panel }) {
-    const { states, year, marks = [] } = last;
+    const { states, year, marks = [], ghosts = [], shade = null } = last;
     cap.textContent = panel.title;
     const W = width, H = PANEL_H;
     const x0 = PAD.left, x1 = W - PAD.right, y0 = H - PAD.bottom, y1 = PAD.top;
@@ -95,6 +103,17 @@ export function createTimeline(host, { start, end, panels }) {
     svg.setAttribute("height", H);
     svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
     svg.replaceChildren();
+
+    // אזור מוצלל: העתיד שיש בו רק מודל
+    if (shade) {
+      svg.append(svgEl("rect", { class: "tl-shade", x: X(shade.from), y: y1 - 4, width: x1 - X(shade.from), height: y0 - y1 + 4 }));
+      // התווית רק כשיש לה מקום. בכל מקרה יש גם מקרא מתחת לקו הזמן
+      if (shade.label && panel === firstShown() && x1 - X(shade.from) > 120) {
+        const t = svgEl("text", { class: "tl-shade-label", x: X(shade.from) + 6, y: y1 + 12 });
+        t.textContent = shade.label;
+        svg.append(t);
+      }
+    }
 
     // רשת וציר אנכי
     for (const t of panel.ticks) {
@@ -117,6 +136,27 @@ export function createTimeline(host, { start, end, panels }) {
     for (const m of marks) if (m.year <= year) svg.append(svgEl("line", { class: `tl-mark tl-mark-${m.kind}`, x1: X(m.year), x2: X(m.year), y1: y1 - 4, y2: y0 }));
     // השנה הנוכחית
     svg.append(svgEl("line", { class: "tl-now", x1: X(year), x2: X(year), y1: y1 - 4, y2: y0 }));
+
+    // קווים דקים ושקופים: 5 הרצות עם מזג אוויר אחר, והרצות שנשמרו להשוואה
+    for (const g of ghosts) {
+      const upTo = g.upTo ?? year;
+      const gs = g.states.filter((s) => s.year <= upTo);
+      panel.series.forEach((ser, k) => {
+        const d = gs.map((s, j) => `${j ? "L" : "M"}${X(s.year).toFixed(1)} ${Y(ser.value(s)).toFixed(1)}`).join("");
+        const path = svgEl("path", { class: `tl-ghost tl-ghost-${g.kind}`, d, style: `stroke:${ser.color}` });
+        if (DASHES[k]) path.setAttribute("stroke-dasharray", DASHES[k]);
+        svg.append(path);
+      });
+    }
+
+    // ספירות אמיתיות: מעוין חלול בצבע טקסט, רק עד השנה הנוכחית
+    for (const dot of panel.dots || []) {
+      if (dot.year > year) continue;
+      const cx = X(dot.year), cy = Y(dot.value), r = 5.5;
+      svg.append(svgEl("path", { class: "tl-dot", d: `M${cx} ${cy - r}L${cx + r} ${cy}L${cx} ${cy + r}L${cx - r} ${cy}Z` }));
+      // "פחות מ-": חץ קטן למטה
+      if (dot.below) svg.append(svgEl("path", { class: "tl-dot-arrow", d: `M${cx} ${cy + r + 1}V${cy + r + 11}M${cx - 3.5} ${cy + r + 7}L${cx} ${cy + r + 11}L${cx + 3.5} ${cy + r + 7}` }));
+    }
 
     // הקווים, עד השנה הנוכחית בלבד
     const shown = states.filter((s) => s.year <= year);
