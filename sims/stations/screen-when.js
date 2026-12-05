@@ -35,7 +35,8 @@ const GX = 110, GY = 105;   // מרכז המחולל בכל פס
 const TX = 330;             // מרכז הטורבינה בכל פס
 
 // ===== הציור =====
-/** המחולל: אותו ציור בשלושת הפסים. בתוכו זכוכית מגדלת עם מגנט וסלילים */
+/** המחולל: אותו ציור בשלושת הפסים. בתוכו זכוכית מגדלת עם מגנט וסלילים.
+ *  התווית "מחולל" ליד המחולל ומעל קו הקרקע, ומצוירת אחרי הזכוכית המגדלת כדי שהידית לא תסתיר אותה */
 function generatorSVG() {
   return `
     <path class="ln-wire" d="M${GX - 44} ${GY}H6"/>
@@ -46,7 +47,6 @@ function generatorSVG() {
     <g class="ln-gen-rotor-g"><path class="ln-gen-rotor" d="M${GX - 26} ${GY}H${GX + 26}M${GX} ${GY - 26}V${GY + 26}"/></g>
     <circle class="ln-gen-hub" cx="${GX}" cy="${GY}" r="7"/>
     <path class="ln-spin" d="M${GX + 30} ${GY - 52}A60 60 0 0 1 ${GX + 56} ${GY - 22}M${GX + 44} ${GY - 24}L${GX + 57} ${GY - 20}L${GX + 60} ${GY - 34}"/>
-    <text class="ln-label ln-gen-label" x="${GX}" y="172">מחולל</text>
     <g class="ln-lens-g" hidden>
       <path class="ln-lens-handle" d="M${GX + 46} ${GY + 34}L${GX + 70} ${GY + 58}"/>
       <circle class="ln-lens" cx="${GX}" cy="${GY - 14}" r="64"/>
@@ -61,7 +61,8 @@ function generatorSVG() {
           <text class="ln-pole" data-upright x="15" y="7">ד</text>
         </g>
       </g>
-    </g>`;
+    </g>
+    <text class="ln-label ln-gen-label" x="${GX + 92}" y="${GY + 38}">מחולל</text>`;
 }
 const shaft = (from) => `<path class="ln-shaft" d="M${from} ${GY}H${GX + 40}"/>`;
 const spin = (cx, cy, r) => `<path class="ln-spin" d="M${cx + r * 0.5} ${cy - r}A${r * 1.12} ${r * 1.12} 0 0 1 ${cx + r} ${cy - r * 0.4}M${cx + r - 12} ${cy - r * 0.42}L${cx + r + 1} ${cy - r * 0.38}L${cx + r + 4} ${cy - r * 0.38 - 14}"/>`;
@@ -353,7 +354,14 @@ export function setupWhen({ sim, live, $, startExplain = false }) {
   // בגרף כל אפשרות בציר מחולקת לשלושה מקומות צמודים, אחד לכל תחנה (רוח, מים, קיטור משמאל לימין).
   // כך שתי תחנות עם אותו ערך (למשל 50 ו-50) לא מצוירות זו על זו. השם מופיע רק מתחת למקום האמצעי
   // (ה-CSS מסתיר את השניים האחרים), ובפרטים של נקודה הוא נכתב תמיד.
-  const sub = (k) => m.OPTIONS[k].flatMap((v) => m.STATIONS.map((st) => [`${v}|${st}`, NAMES[k][v]]));
+  // בין אפשרות לאפשרות יש שני מקומות ריקים, כדי שיהיה ברור לאיזו אפשרות שייכת כל נקודה.
+  const GAP = 2;
+  // בגרף שם הציר כבר כתוב ("רוח"), ולכן אפשר "חזקה" במקום "רוח חזקה": השמות לא נוגעים זה בזה ברוחב 360
+  const CHART_NAMES = { ...NAMES, wind: { ...NAMES.wind, strong: "חזקה" } };
+  const sub = (k) => m.OPTIONS[k].flatMap((v, i) => [
+    ...(i ? Array.from({ length: GAP }, (_, j) => [`gap${i}-${j}`, ""]) : []),
+    ...m.STATIONS.map((st) => [`${v}|${st}`, CHART_NAMES[k][v]]),
+  ]);
   const chart = createChart($("chart-1"), {
     x: KEYS.map((k) => ({ key: k, label: LABELS[k], name: k === "daytime" ? "יום/לילה" : LABELS[k], categories: sub(k) })),
     y: { key: "value", label: "כמה מהיכולת שלה", max: 100, step: 25 },

@@ -35,13 +35,22 @@ const COOLING_TABLE = { sea: "מי ים", towers: "מגדלי קירור" };
 
 // ----- המפה: המקומות, השמות הקצרים על המפה ומקום השם -----
 const SPOTS = {
-  ridge:  { x: 545, y: 100, label: "רכס פתוח", lx: 545, ly: 52 },
-  flyway: { x: 425, y: 80,  label: "רכס הנדידה", lx: 405, ly: 34 },
-  hill:   { x: 262, y: 178, label: "גבעה ליד הכפר", lx: 268, ly: 128 },
+  ridge:  { x: 545, y: 100, label: "רכס פתוח", lx: 545, ly: 46 },
+  flyway: { x: 425, y: 80,  label: "רכס הנדידה", lx: 392, ly: 34 },
+  hill:   { x: 262, y: 178, label: "גבעה ליד הכפר", lx: 275, ly: 124 },
   canyon: { x: 568, y: 262, label: "ערוץ צר", lx: 568, ly: 312 },
-  valley: { x: 462, y: 380, label: "עמק רחב", lx: 462, ly: 462 },
-  coast:  { x: 118, y: 300, label: "חוף ליד הנמל", lx: 140, ly: 350 },
+  valley: { x: 462, y: 380, label: "עמק רחב", lx: 462, ly: 472 },
+  coast:  { x: 118, y: 300, label: "חוף ליד הנמל", lx: 140, ly: 392 },
   plain:  { x: 330, y: 318, label: "מישור", lx: 330, ly: 366 },
+};
+// תחנה קיטורית רחוק מהים: מסילה שמביאה דלק מקצה המפה (או מהנמל). המסלולים לא עוברים על תוויות
+const RAIL = {
+  ridge: "M560 108H640",
+  flyway: "M442 92H475V0",
+  hill: "M228 196L150 204L92 206",
+  canyon: "M588 268H640",
+  valley: "M488 390H640",
+  plain: "M354 334H640",
 };
 const RIVER = "M640 236C612 240 590 252 568 262C548 272 536 300 512 326C496 344 478 364 462 380C440 402 400 420 350 430C290 442 240 452 190 458C150 462 120 466 84 470";
 
@@ -70,9 +79,9 @@ function baseSVG() {
     ${fields}
     <g id="mp-village-valley">${house(470, 404)}${house(492, 418)}${house(448, 420)}${house(476, 432)}</g>
     <g>${house(146, 128)}${house(168, 118)}${house(156, 148)}${house(182, 140)}${house(134, 150)}</g>
-    <text class="mp-small" x="158" y="102">כפר</text>
+    <text class="mp-small" x="140" y="102">כפר</text>
     <g>${[[170, 262, 1.5], [196, 250, 1.6], [222, 266, 1.5], [180, 290, 1.6], [208, 290, 1.5], [234, 290, 1.4], [196, 318, 1.5], [224, 316, 1.5]].map(([x, y, s]) => `<rect class="mp-building" x="${x - 9 * s / 1.5}" y="${y - 9 * s / 1.5}" width="${18 * s / 1.5}" height="${18 * s / 1.5}" rx="2"/>`).join("")}</g>
-    <text class="mp-small" x="272" y="296">עיר</text>
+    <text class="mp-small" x="198" y="232">עיר</text>
     <path class="mp-pier" d="M86 306H50M64 306V292"/>
     <g class="mp-wind-key"><path class="mp-arrow" d="M18 250H66M56 242L66 250L56 258"/><text class="mp-small mp-key-text" x="40" y="236">רוח</text></g>
     <g id="mp-flyway">
@@ -101,7 +110,11 @@ function stationSVG(station, site, works) {
     return `<g class="mp-st">${works ? lake : lake}<path class="mp-dam" d="M-12 -22L4 -18L4 22L-12 18Z"/><rect class="mp-plant" x="-30" y="-6" width="16" height="14" rx="2"/></g>`;
   }
   // תחנה קיטורית: מבנה וארובה. העשן מצויר בנפרד (נסחף ברוח)
-  return `<g class="mp-st"><rect class="mp-plant" x="-24" y="-12" width="40" height="28" rx="3"/><rect class="mp-chimney" x="8" y="-38" width="9" height="30"/><rect class="mp-tank-s" x="-36" y="0" width="12" height="16" rx="3"/></g>`;
+  // בחוף: מיכל דלק ליד הרציף. בשאר המקומות: מגדל קירור
+  const side = m.SITES[site].sea
+    ? `<rect class="mp-tank-s" x="-36" y="0" width="12" height="16" rx="3"/>`
+    : `<path class="mp-cooling" d="M-48 16C-43 6 -43 -6 -47 -20H-29C-33 -6 -33 6 -28 16Z"/>`;
+  return `<g class="mp-st"><rect class="mp-plant" x="-24" y="-12" width="40" height="28" rx="3"/><rect class="mp-chimney" x="8" y="-38" width="9" height="30"/>${side}</g>`;
 }
 
 const levelIcon = (v) => `<svg class="st-level" viewBox="0 0 34 14" aria-hidden="true" focusable="false">${[0, 1].map((i) => `<rect x="${i * 18}" y="1" width="16" height="12" rx="2" class="${v > i ? "on" : "off"}"/>`).join("")}</svg>`;
@@ -115,13 +128,14 @@ export function setupWhere({ sim, live, $ }) {
   svg.innerHTML = `${baseSVG()}
     <g id="mp-effects"></g>
     <g id="mp-spots"></g>
-    <g id="mp-station-g"><g id="mp-station"></g><circle class="mp-grab" id="mp-grab" r="44"/></g>`;
+    <g id="mp-station-g"><g id="mp-station"></g><circle class="mp-grab" id="mp-grab" r="44"/></g>
+    <g id="mp-labels"></g>`;
+  // השמות של המקומות מעל התחנה, כדי שהתחנה לא תסתיר אותם (ולא חוסמים את הגרירה)
   const spotsG = svg.querySelector("#mp-spots");
   spotsG.innerHTML = Object.entries(SPOTS).map(([k, s]) => `
-    <g class="mp-spot" data-site="${k}">
-      <circle class="mp-spot-ring" cx="${s.x}" cy="${s.y}" r="15"/>
-      <text class="mp-label" x="${s.lx}" y="${s.ly}">${s.label}</text>
-    </g>`).join("");
+    <g class="mp-spot" data-site="${k}"><circle class="mp-spot-ring" cx="${s.x}" cy="${s.y}" r="15"/></g>`).join("");
+  svg.querySelector("#mp-labels").innerHTML = Object.entries(SPOTS).map(([k, s]) =>
+    `<text class="mp-label" data-site="${k}" x="${s.lx}" y="${s.ly}">${s.label}</text>`).join("");
   const stationG = svg.querySelector("#mp-station-g");
   const stationEl = svg.querySelector("#mp-station");
   const effects = svg.querySelector("#mp-effects");
@@ -149,10 +163,15 @@ export function setupWhere({ sim, live, $ }) {
       const big = result.air === m.MUCH;
       out += `<g id="mp-smoke">${[0, 1, 2, 3, 4, 5].map((i) => `<circle class="mp-smoke" data-i="${i}" r="10"/>`).join("")}</g>`;
       if (big) out += "";
+      // הדלק: אונייה ליד הרציף בחוף, או מסילה מקצה המפה
+      if (m.SITES[state.site].sea) out += `<path class="mp-ship" d="M24 300H60L54 312H30Z"/><rect class="mp-ship" x="34" y="292" width="14" height="8"/>`;
+      else if (RAIL[state.site]) out += `<path class="mp-rail-ties" d="${RAIL[state.site]}"/><path class="mp-rail" d="${RAIL[state.site]}"/>`;
     }
     if (state.station === "wind" && result.noise > 0) {
-      // גלי רעש מהטורבינות לכיוון הבתים
-      out += `<g class="mp-noise">${[16, 28, 40].map((r) => `<path d="M${s.x - 42} ${s.y - r * 0.9 - 30}A${r} ${r} 0 0 0 ${s.x - 42} ${s.y + r * 0.9 - 30}"/>`).join("")}</g>`;
+      // גלי רעש מהטורבינות לכיוון הבתים: בגבעה הכפר במערב, בחוף העיר במזרח
+      const dir = state.site === "coast" ? 1 : -1;
+      const x = s.x + dir * 42, sweep = dir > 0 ? 1 : 0;
+      out += `<g class="mp-noise">${[16, 28, 40].map((r) => `<path d="M${x} ${s.y - r * 0.9 - 8}A${r} ${r} 0 0 ${sweep} ${x} ${s.y + r * 0.9 - 8}"/>`).join("")}</g>`;
     }
     if (state.station === "hydro" && state.site === "valley") {
       // הדגים נעצרים מול הסכר
@@ -172,7 +191,7 @@ export function setupWhere({ sim, live, $ }) {
     const flooded = state.station === "hydro" && state.site === "valley";
     svg.querySelector("#mp-village-valley").classList.toggle("is-flooded", flooded);
     svg.querySelector("#mp-fish-up").toggleAttribute("hidden", flooded);
-    spotsG.querySelectorAll(".mp-spot").forEach((g) => g.classList.toggle("is-on", g.dataset.site === state.site));
+    svg.querySelectorAll(".mp-spot, .mp-label").forEach((g) => g.classList.toggle("is-on", g.dataset.site === state.site));
     renderCard();
   }
 
