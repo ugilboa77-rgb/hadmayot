@@ -332,6 +332,7 @@
 .st-level { width: 2.4rem; height: 1rem; flex: none; }
 .st-level .on { fill: var(--text-2); stroke: var(--text-2); stroke-width: 1.5; }
 .st-level .off { fill: #fff; stroke: var(--line-strong); stroke-width: 1.5; }
+.st-level-unknown rect { fill: #fff; stroke: var(--text-2); stroke-width: 1.5; stroke-dasharray: 3 2.5; }
 .st-homes { display: flex; flex-wrap: wrap; gap: 2px; flex-basis: 100%; }
 .st-home { width: 14px; height: 14px; fill: var(--accent); }
 .st-card-key { margin: var(--sp-2) 0 0; color: var(--text-2); font-size: var(--fs-small); }

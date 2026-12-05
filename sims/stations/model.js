@@ -75,46 +75,56 @@ export const STATIONS = ["wind", "hydro", "steam"];
 //   wind: עוצמת הרוח 0 חלשה · 0.5 בינונית · 1 חזקה
 //   river: נהר עם הפרש גובה   sea: מי ים לקירור ודלק באונייה
 //   flyway: נתיב נדידה של ציפורים   fishRun: דגים שנודדים בנהר
-//   floods: מאגר יציף כפר ושדות   homes: בתים קרובים   toCity: הרוח נושבת מהמקום לעיר
+//   floods: מאגר יציף כפר ושדות   homes: בתים קרובים
+//   smokeOverHomes: הרוח (בכיוון החץ במפה, מערב למזרח) מסיעה את העשן מעל בתים. נקבע לפי הציור
 export const SITES = {
-  ridge:  { wind: 1,   river: false, sea: false, flyway: false, fishRun: false, floods: false, homes: false, toCity: false },
-  flyway: { wind: 1,   river: false, sea: false, flyway: true,  fishRun: false, floods: false, homes: false, toCity: false },
-  hill:   { wind: 0.5, river: false, sea: false, flyway: false, fishRun: false, floods: false, homes: true,  toCity: false },
-  canyon: { wind: 0,   river: true,  sea: false, flyway: false, fishRun: false, floods: false, homes: false, toCity: false },
-  valley: { wind: 0,   river: true,  sea: false, flyway: false, fishRun: true,  floods: true,  homes: true,  toCity: false },
-  coast:  { wind: 0,   river: false, sea: true,  flyway: false, fishRun: false, floods: false, homes: false, toCity: true },
-  plain:  { wind: 0,   river: false, sea: false, flyway: false, fishRun: false, floods: false, homes: false, toCity: false },
+  ridge:  { wind: 1,   river: false, sea: false, flyway: false, fishRun: false, floods: false, homes: false, smokeOverHomes: false },
+  flyway: { wind: 1,   river: false, sea: false, flyway: true,  fishRun: false, floods: false, homes: false, smokeOverHomes: false },
+  hill:   { wind: 0.5, river: false, sea: false, flyway: false, fishRun: false, floods: false, homes: true,  smokeOverHomes: false },
+  canyon: { wind: 0,   river: true,  sea: false, flyway: false, fishRun: false, floods: false, homes: false, smokeOverHomes: false },
+  valley: { wind: 0,   river: true,  sea: false, flyway: false, fishRun: true,  floods: true,  homes: true,  smokeOverHomes: false },
+  coast:  { wind: 0.5, river: false, sea: true,  flyway: false, fishRun: false, floods: false, homes: true,  smokeOverHomes: true },
+  plain:  { wind: 0,   river: false, sea: false, flyway: false, fishRun: false, floods: false, homes: false, smokeOverHomes: false },
 };
 export const SITE_KEYS = Object.keys(SITES);
 
 // רמות המחיר
 export const NONE = 0, LITTLE = 1, MUCH = 2;
+// "לא נבדק": לא מצאנו מקור. ערך מיוחד, לא 0, כדי ש"אין" לא ייכתב בגלל חוסר מקור
+export const UNKNOWN = "unknown";
+// המחירים, לפי הסדר בכרטיס ובטבלה
+export const COST_KEYS = ["air", "animals", "land", "view", "noise"];
 
 // הכללים. כל כלל מקבל את המקום ומחזיר רמה. הנימוק והמקור של כל כלל במסמך הכיול.
+// רעש: "אין" רק כשאין בתים קרובים. ליד בתים, בלי מקור: "לא נבדק"
 export const RULES = {
   wind: {
     works: (s) => s.wind > 0,                       // צריך רוח בינונית או חזקה
     output: (s) => s.wind,                          // רוח בינונית: חצי מהחשמל
     air: () => NONE,
     animals: (s) => (s.flyway ? MUCH : LITTLE),     // ציפורים ועטלפים נפגעים מהלהבים; על נתיב נדידה הרבה יותר
-    land: () => MUCH,                               // חוות רוח מתפרסת על שטח גדול ונראית מרחוק
-    noise: (s) => (s.homes ? MUCH : NONE),          // רעש הלהבים ליד בתים קרובים
+    land: () => LITTLE,                             // השטח שנפגע ישירות קטן (NREL)
+    view: () => MUCH,                               // טורבינות גבוהות שנראות מרחוק
+    noise: (s) => (s.homes ? MUCH : NONE),          // רעש הלהבים ליד בתים קרובים (DOE)
   },
   hydro: {
     works: (s) => s.river,                          // צריך נהר עם הפרש גובה
     output: () => 1,
     air: () => NONE,
     animals: (s) => (s.fishRun ? MUCH : LITTLE),    // הסכר חוסם דגים; טורבינות פוגעות בדגים
-    land: (s) => (s.floods ? MUCH : LITTLE),        // המאגר מכסה שטח; בעמק הוא מציף כפר ושדות
-    noise: () => NONE,
+    land: (s) => (s.floods ? MUCH : LITTLE),        // בעמק המאגר מציף כפר ושדות
+    view: (s) => (s.floods ? MUCH : LITTLE),        // סכר ומאגר גדול בעמק; בערוץ צר מעט
+    noise: (s) => (s.homes ? UNKNOWN : NONE),       // לא מצאנו מקור לרעש ליד בתים
   },
   steam: {
-    works: (s) => s.sea,                            // צריך מי קירור ודלק שמגיע באונייה
-    output: () => 1,
-    air: (s) => (s.toCity ? MUCH : LITTLE),         // העשן נסחף ברוח
-    animals: () => LITTLE,                          // מי הקירור: דגים ויצורים קטנים נשאבים ונפגעים
-    land: () => LITTLE,                             // שטח תעשייה ליד הנמל
-    noise: () => NONE,
+    works: () => true,                              // דלק אפשר להוביל, ואפשר לקרר במגדלי קירור
+    output: () => 1,                                // בלי מספר להפרש ביעילות (אין מקור אחד)
+    air: (s) => (s.smokeOverHomes ? MUCH : LITTLE), // העשן נסחף ברוח
+    animals: () => LITTLE,                          // מי הקירור: מהים, או מים ממקור מקומי למגדלי הקירור (EPA)
+    land: () => LITTLE,                             // שטח תעשייה
+    view: () => LITTLE,                             // ארובה ומבנה תעשייה
+    noise: (s) => (s.homes ? UNKNOWN : NONE),       // לא מצאנו מקור לרעש ליד בתים
+    cooling: (s) => (s.sea ? "sea" : "towers"),     // מי ים ודלק באונייה, או מגדלי קירור ודלק ברכבת או בצינור
   },
 };
 
@@ -123,33 +133,39 @@ export function whereResult({ station, site }) {
   const s = SITES[site];
   const r = RULES[station];
   if (!s || !r) return null;
-  if (!r.works(s)) return { works: false, homes: 0, air: null, animals: null, land: null, noise: null };
+  const cooling = r.cooling ? r.cooling(s) : null;
+  if (!r.works(s)) return { works: false, homes: 0, ...Object.fromEntries(COST_KEYS.map((k) => [k, null])), cooling: null };
   return {
     works: true,
     homes: roundHomes(STATION_HOMES[station] * r.output(s)),
-    air: r.air(s),
-    animals: r.animals(s),
-    land: r.land(s),
-    noise: r.noise(s),
+    ...Object.fromEntries(COST_KEYS.map((k) => [k, r[k](s)])),
+    cooling,
   };
 }
 
 // הטבלה הצפויה במסמך הכיול (docs/calibration-stations.md). הבדיקות משוות אליה.
-// [עובדת, בתים, זיהום אוויר, בעלי חיים, שטח ונוף, רעש]
+// [עובדת, בתים, זיהום אוויר, בעלי חיים, שטח שנפגע, נוף, רעש, קירור ודלק]
+const U = UNKNOWN;
 export const EXPECTED_WHERE = {
   wind: {
-    ridge:  [true, 37000, 0, 1, 2, 0],
-    flyway: [true, 37000, 0, 2, 2, 0],
-    hill:   [true, 19000, 0, 1, 2, 2],
-    canyon: [false], valley: [false], coast: [false], plain: [false],
+    ridge:  [true, 37000, 0, 1, 1, 2, 0, null],
+    flyway: [true, 37000, 0, 2, 1, 2, 0, null],
+    hill:   [true, 19000, 0, 1, 1, 2, 2, null],
+    coast:  [true, 19000, 0, 1, 1, 2, 2, null],
+    canyon: [false], valley: [false], plain: [false],
   },
   hydro: {
-    canyon: [true, 14000, 0, 1, 1, 0],
-    valley: [true, 14000, 0, 2, 2, 0],
+    canyon: [true, 14000, 0, 1, 1, 1, 0, null],
+    valley: [true, 14000, 0, 2, 2, 2, U, null],
     ridge: [false], flyway: [false], hill: [false], coast: [false], plain: [false],
   },
   steam: {
-    coast: [true, 310000, 2, 1, 1, 0],
-    ridge: [false], flyway: [false], hill: [false], canyon: [false], valley: [false], plain: [false],
+    ridge:  [true, 310000, 1, 1, 1, 1, 0, "towers"],
+    flyway: [true, 310000, 1, 1, 1, 1, 0, "towers"],
+    hill:   [true, 310000, 1, 1, 1, 1, U, "towers"],
+    canyon: [true, 310000, 1, 1, 1, 1, 0, "towers"],
+    valley: [true, 310000, 1, 1, 1, 1, U, "towers"],
+    coast:  [true, 310000, 2, 1, 1, 1, U, "sea"],
+    plain:  [true, 310000, 1, 1, 1, 1, 0, "towers"],
   },
 };

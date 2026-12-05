@@ -35,10 +35,10 @@
     </div>
 
     <h2>מסך 2: כל צירוף של תחנה ומקום</h2>
-    <p class="detail">0 אין · 1 מעט · 2 הרבה. "—": התחנה לא יכולה לעבוד כאן.</p>
+    <p class="detail">0 אין · 1 מעט · 2 הרבה · "לא נבדק": אין מקור. "—": התחנה לא יכולה לעבוד כאן.</p>
     <div class="wide">
       <table>
-        <thead><tr><th>תחנה</th><th>מקום</th><th>עובדת</th><th>בתים</th><th>אוויר</th><th>בעלי חיים</th><th>שטח ונוף</th><th>רעש</th></tr></thead>
+        <thead><tr><th>תחנה</th><th>מקום</th><th>עובדת</th><th>בתים</th><th>אוויר</th><th>בעלי חיים</th><th>שטח שנפגע</th><th>נוף</th><th>רעש</th><th>קירור ודלק</th></tr></thead>
         <tbody id="where"></tbody>
       </table>
     </div>
@@ -139,43 +139,77 @@
     });
 
     section("מסך 2: תחנה ומקום");
+    const C = M.COST_KEYS;
+    const costs = (r) => C.map((k) => r[k]);
     check("כל צירוף מתאים לטבלה במסמך הכיול", () => {
       const bad = [];
       for (const st of M.STATIONS) for (const site of M.SITE_KEYS) {
         const r = M.whereResult({ station: st, site });
         const e = M.EXPECTED_WHERE[st][site];
-        const got = r.works ? [true, r.homes, r.air, r.animals, r.land, r.noise] : [false];
+        const got = r.works ? [true, r.homes, ...costs(r), r.cooling] : [false];
         if (JSON.stringify(got) !== JSON.stringify(e)) bad.push(`${st}/${site}: ${JSON.stringify(got)} ≠ ${JSON.stringify(e)}`);
       }
       return { ok: bad.length === 0, detail: bad.join(" · ") || `${M.STATIONS.length * M.SITE_KEYS.length} צירופים` };
     });
+    const worksAt = (st) => M.SITE_KEYS.filter((s) => M.whereResult({ station: st, site: s }).works);
+    check("התחנה הקיטורית עובדת ביותר מקומות מחוות הרוח ומהתחנה ההידרואלקטרית", () => {
+      const n = Object.fromEntries(M.STATIONS.map((st) => [st, worksAt(st).length]));
+      return { ok: n.steam > n.wind && n.steam > n.hydro, detail: JSON.stringify(n) };
+    });
     for (const st of M.STATIONS) {
-      check(`${st}: יש מקום שבו היא עובדת ומקום שבו לא`, () => {
-        const w = M.SITE_KEYS.filter((s) => M.whereResult({ station: st, site: s }).works);
-        return { ok: w.length > 0 && w.length < M.SITE_KEYS.length, detail: `עובדת ב: ${w.join(", ")}` };
+      check(`${st}: יש מקום שבו היא עובדת`, () => {
+        const w = worksAt(st);
+        return { ok: w.length > 0, detail: `עובדת ב: ${w.join(", ")}` };
       });
       check(`${st}: יש מקום שבו יש לה מחיר "הרבה"`, () => {
         const much = M.SITE_KEYS.filter((s) => {
           const r = M.whereResult({ station: st, site: s });
-          return r.works && [r.air, r.animals, r.land, r.noise].includes(M.MUCH);
+          return r.works && costs(r).includes(M.MUCH);
         });
         return { ok: much.length > 0, detail: much.join(", ") };
       });
       check(`${st}: בכל מקום שבו היא עובדת יש לה לפחות מחיר אחד`, () => {
         const none = M.SITE_KEYS.filter((s) => {
           const r = M.whereResult({ station: st, site: s });
-          return r.works && [r.air, r.animals, r.land, r.noise].every((v) => v === M.NONE);
+          return r.works && !costs(r).some((v) => v === M.LITTLE || v === M.MUCH);
         });
         return { ok: none.length === 0, detail: none.join(", ") };
       });
     }
+    check("רוח וקיטור עובדות בחוף (אותו מקום, שתי תחנות להשוואה)", () => ["wind", "steam"].every((st) => M.whereResult({ station: st, site: "coast" }).works));
+    check("רעש \"אין\" רק במקום בלי בתים קרובים (\"אין\" לא נובע מחוסר מקור)", () => {
+      const bad = [];
+      for (const st of M.STATIONS) for (const s of M.SITE_KEYS) {
+        const r = M.whereResult({ station: st, site: s });
+        if (r.works && r.noise === M.NONE && M.SITES[s].homes) bad.push(`${st}/${s}`);
+      }
+      return { ok: bad.length === 0, detail: bad.join(", ") };
+    });
+    check("\"לא נבדק\" מסומן בערך מיוחד, לא 0 ולא null", () => {
+      const u = [];
+      for (const st of M.STATIONS) for (const s of M.SITE_KEYS) {
+        const r = M.whereResult({ station: st, site: s });
+        if (r.works) C.forEach((k) => { if (r[k] === M.UNKNOWN) u.push(`${st}/${s}/${k}`); });
+      }
+      return { ok: M.UNKNOWN !== 0 && M.UNKNOWN !== null && typeof M.UNKNOWN !== "number", detail: `${u.length} מקומות: ${u.join(", ")}` };
+    });
+    check("זיהום אוויר \"אין\" רק לתחנות שלא שורפות דלק", () => M.SITE_KEYS.every((s) => {
+      const r = M.whereResult({ station: "steam", site: s });
+      return r.air !== M.NONE;
+    }));
+    check("קירור ודלק: רק לתחנה הקיטורית. מי ים רק בחוף", () => M.SITE_KEYS.every((s) => {
+      const st = M.whereResult({ station: "steam", site: s });
+      const others = ["wind", "hydro"].every((k) => M.whereResult({ station: k, site: s }).cooling === null);
+      return others && st.cooling === (M.SITES[s].sea ? "sea" : "towers");
+    }));
+    check("התחנה הקיטורית: אותו מספר בתים בכל המקומות (בלי מספר להפרש ביעילות)", () => new Set(M.SITE_KEYS.map((s) => M.whereResult({ station: "steam", site: s }).homes)).size === 1);
     check("תחנה שלא עובדת: אין בתים, והמחירים null", () => M.STATIONS.every((st) => M.SITE_KEYS.every((s) => {
       const r = M.whereResult({ station: st, site: s });
-      return r.works || (r.homes === 0 && [r.air, r.animals, r.land, r.noise].every((v) => v === null));
+      return r.works || (r.homes === 0 && costs(r).every((v) => v === null) && r.cooling === null);
     })));
-    check("כל הרמות הן 0, 1 או 2", () => M.STATIONS.every((st) => M.SITE_KEYS.every((s) => {
+    check("כל הרמות הן 0, 1, 2 או \"לא נבדק\"", () => M.STATIONS.every((st) => M.SITE_KEYS.every((s) => {
       const r = M.whereResult({ station: st, site: s });
-      return !r.works || [r.air, r.animals, r.land, r.noise].every((v) => [0, 1, 2].includes(v));
+      return !r.works || costs(r).every((v) => [0, 1, 2, M.UNKNOWN].includes(v));
     })));
     check("כדי להשתוות לתחנה קיטורית צריך הרבה טורבינות (יותר מ-100)", () => {
       const perTurbine = M.STATION_HOMES.wind / M.ANCHORS.wind.turbines;
@@ -210,7 +244,8 @@
       const r = M.whereResult({ station: st, site: s });
       const tr = wb.insertRow();
       for (const v of [st, s, r.works ? "כן" : "לא", r.works ? r.homes.toLocaleString("he-IL") : "—",
-        ...[r.air, r.animals, r.land, r.noise].map((x) => (x === null ? "—" : x))]) tr.insertCell().textContent = v;
+        ...M.COST_KEYS.map((k) => r[k]).map((x) => (x === null ? "—" : x === M.UNKNOWN ? "לא נבדק" : x)),
+        r.cooling ?? "—"]) tr.insertCell().textContent = v;
     }
   </script>
 </body>

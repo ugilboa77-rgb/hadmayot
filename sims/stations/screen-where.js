@@ -25,7 +25,13 @@ export const SITE_NAMES = {
   canyon: "ערוץ צר בהרים", valley: "עמק רחב עם כפר", coast: "חוף ליד הנמל", plain: "מישור באמצע",
 };
 const LEVELS = ["אין", "מעט", "הרבה"];
-const COSTS = [["air", "זיהום אוויר"], ["animals", "בעלי חיים"], ["land", "שטח ונוף"], ["noise", "רעש ליד בתים"]];
+const UNKNOWN_TEXT = "לא נבדק";
+const levelName = (v) => (v === m.UNKNOWN ? UNKNOWN_TEXT : LEVELS[v]);
+const COST_NAMES = { air: "זיהום אוויר", animals: "בעלי חיים", land: "שטח שנפגע", view: "נוף", noise: "רעש ליד בתים" };
+const COSTS = m.COST_KEYS.map((k) => [k, COST_NAMES[k]]);
+// קירור ודלק (רק לתחנה הקיטורית)
+const COOLING_CARD = { sea: "מי ים. הדלק מגיע באונייה.", towers: "מגדלי קירור. הדלק מגיע ברכבת או בצינור. יקר יותר ויעיל פחות." };
+const COOLING_TABLE = { sea: "מי ים", towers: "מגדלי קירור" };
 
 // ----- המפה: המקומות, השמות הקצרים על המפה ומקום השם -----
 const SPOTS = {
@@ -99,6 +105,8 @@ function stationSVG(station, site, works) {
 }
 
 const levelIcon = (v) => `<svg class="st-level" viewBox="0 0 34 14" aria-hidden="true" focusable="false">${[0, 1].map((i) => `<rect x="${i * 18}" y="1" width="16" height="12" rx="2" class="${v > i ? "on" : "off"}"/>`).join("")}</svg>`;
+// "לא נבדק": מסגרת מקווקווה בלי מילוי, כדי שלא ייראה כמו "אין"
+const unknownIcon = '<svg class="st-level st-level-unknown" viewBox="0 0 34 14" aria-hidden="true" focusable="false"><rect x="1" y="1" width="32" height="12" rx="2"/></svg>';
 const homeIcon = '<svg class="st-home" viewBox="-10 -9 20 20" aria-hidden="true" focusable="false"><path d="M-9 2L0 -7L9 2V10H-9Z"/></svg>';
 
 // ===== המסך =====
@@ -181,12 +189,16 @@ export function setupWhere({ sim, live, $ }) {
     rows.push(["חשמל", result.works
       ? `<span class="st-homes-num">לכ-${result.homes.toLocaleString("he-IL")} בתים</span><span class="st-homes" aria-hidden="true">${homeIcon.repeat(icons)}</span>`
       : "אין"]);
+    if (state.station === "steam" && result.works) rows.push(["קירור ודלק", COOLING_CARD[result.cooling]]);
+    let unknown = false;
     for (const [k, name] of COSTS) {
       const v = result[k];
-      rows.push([name, v === null ? "—" : `${levelIcon(v)}<span>${LEVELS[v]}</span>`]);
+      if (v === m.UNKNOWN) unknown = true;
+      rows.push([name, v === null ? "—" : v === m.UNKNOWN ? `${unknownIcon}<span>${UNKNOWN_TEXT}</span>` : `${levelIcon(v)}<span>${LEVELS[v]}</span>`]);
     }
     $("card-list").innerHTML = rows.map(([dt, dd]) => `<div><dt>${dt}</dt><dd>${dd}</dd></div>`).join("");
     $("card-key").hidden = !result.works;
+    $("card-unknown").hidden = !unknown;
   }
 
   function say() {
@@ -266,10 +278,10 @@ export function setupWhere({ sim, live, $ }) {
   });
 
   // ----- טבלת המדידות (בלי גרף: כמעט כל העמודות הן רמות) -----
-  const lv = (v) => (v === -1 ? "—" : LEVELS[v]);   // -1: התחנה לא עובדת
+  const lv = (v) => (v === -1 ? "—" : levelName(v));   // -1: התחנה לא עובדת
   const table = createMeasurements($("table-2"), {
     title: "השוואת תחנות כוח: מסך 2, איפה?",
-    storageKey: "stations-where",
+    storageKey: "stations-where-2",   // העמודות השתנו בסבב שיפורים 1, ולכן שמירה ישנה לא נטענת
     caption: "המדידות שלי: מסך 2",
     columns: [
       { key: "station", label: "תחנה", format: (v) => STATION_SHORT[v] },
@@ -277,6 +289,7 @@ export function setupWhere({ sim, live, $ }) {
       { key: "works", label: "עובדת", format: (v) => ({ 1: "כן", 0: "לא" })[v] },
       { key: "homes", label: "בתים", result: true, format: (v) => (Number.isFinite(v) ? v.toLocaleString("he-IL") : undefined) },
       ...COSTS.map(([k, name]) => ({ key: k, label: k === "noise" ? "רעש" : name, format: lv })),
+      { key: "cooling", label: "קירור ודלק", format: (v) => (v === "-" ? "—" : COOLING_TABLE[v]) },
     ],
     seriesOf: (row) => m.STATIONS.indexOf(row.station),
     live,
@@ -287,6 +300,7 @@ export function setupWhere({ sim, live, $ }) {
     const row = table.add({
       station: state.station, site: state.site, works: r.works ? 1 : 0, homes: r.homes,
       ...Object.fromEntries(COSTS.map(([k]) => [k, r[k] ?? -1])),
+      cooling: r.cooling ?? "-",
     });
     $("record-status-2").textContent = `מדידה ${row.n} נרשמה`;
     live.say(`מדידה ${row.n} נרשמה. ${STATION_NAMES[state.station]}, ${SITE_NAMES[state.site]}.`, 0);
@@ -303,6 +317,6 @@ export function setupWhere({ sim, live, $ }) {
   return {
     reset,
     setActive(on) { active = on; },
-    describe: () => "מפה בדיונית במבט מלמעלה: ים וחוף עם נמל ועיר, מישור באמצע, גבעה ליד כפר, רכסים גבוהים, ובהם רכס שציפורים עוברות בו בנדידה, ונהר שיוצא מערוץ צר בהרים ועובר בעמק רחב עם כפר ושדות. בוחרים תחנה ומקום, או גוררים את התחנה למקום על המפה. כרטיס התחנה מראה אם היא עובדת, לכמה בתים יש ממנה חשמל, ואת המחירים: זיהום אוויר, בעלי חיים, שטח ונוף ורעש, ברמות אין, מעט או הרבה.",
+    describe: () => "מפה בדיונית במבט מלמעלה: ים וחוף עם נמל ועיר, מישור באמצע, גבעה ליד כפר, רכסים גבוהים, ובהם רכס שציפורים עוברות בו בנדידה, ונהר שיוצא מערוץ צר בהרים ועובר בעמק רחב עם כפר ושדות. בוחרים תחנה ומקום, או גוררים את התחנה למקום על המפה. כרטיס התחנה מראה אם היא עובדת, לכמה בתים יש ממנה חשמל, ואת המחירים: זיהום אוויר, בעלי חיים, שטח שנפגע, נוף ורעש, ברמות אין, מעט או הרבה, או \"לא נבדק\" כשלא מצאנו מקור. לתחנה הקיטורית מופיע גם איך היא מתקררת ואיך הדלק מגיע.",
   };
 }
