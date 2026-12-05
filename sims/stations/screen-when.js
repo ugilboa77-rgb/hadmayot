@@ -3,6 +3,7 @@
 //
 // כל פס: מקור ← טורבינה ← מחולל ← מד. שלושת המחוללים זהים ובאותו טור
 // (אותה פונקציה מציירת אותם), כי זה הרעיון המרכזי של הציור.
+// לא כותבים לתלמיד (גם לא לקורא מסך) שהמחוללים זהים: את זה מגלים.
 // החישוב עצמו נמצא ב-model.js. כאן רק הציור והחיבור.
 // =========================================================
 import * as m from "./model.js";
@@ -13,6 +14,7 @@ import { createMeasurements } from "../../shared/kit/measurements.js";
 import { createChart } from "../../shared/kit/chart.js";
 
 // ----- הגדרות שאפשר לשנות -----
+const PITCH_TIME = 0.8;   // כמה שניות לוקח לסובב את הלהבים כך שהקצה פונה לרוח (בסערה)
 const TURNS = { wind: 0.5, hydro: 1.1, steam: 1.6 };   // סיבובים בשנייה כשהתחנה ב-100 (רק למראה)
 const FLOW_SPEED = 60;                                  // מהירות הזרימה בחוטים ובצינורות (יחידות ציור בשנייה)
 
@@ -65,6 +67,8 @@ const shaft = (from) => `<path class="ln-shaft" d="M${from} ${GY}H${GX + 40}"/>`
 const spin = (cx, cy, r) => `<path class="ln-spin" d="M${cx + r * 0.5} ${cy - r}A${r * 1.12} ${r * 1.12} 0 0 1 ${cx + r} ${cy - r * 0.4}M${cx + r - 12} ${cy - r * 0.42}L${cx + r + 1} ${cy - r * 0.38}L${cx + r + 4} ${cy - r * 0.38 - 14}"/>`;
 
 const BLADE = "M0 -6C10 -20 8 -44 0 -60C-6 -44 -9 -20 0 -6Z";
+const BRAKE_X = 270;               // הבלם על הציר, בין הטורבינה למחולל
+const BL_X = 520, BL_Y = 106;      // הזכוכית המגדלת הקטנה של הלהב ("הצצה פנימה")
 function windLaneSVG() {
   const lines = [36, 66, 96, 126].map((y, i) => `
     <g class="ln-wind" data-i="${i}">
@@ -76,10 +80,22 @@ function windLaneSVG() {
     ${lines}
     ${shaft(TX)}
     <path class="ln-tower" d="M${TX - 7} ${GY}L${TX + 7} ${GY}L${TX + 12} 160L${TX - 12} 160Z"/>
-    <g class="ln-rotor" transform="translate(${TX} ${GY})">${[0, 120, 240].map((a) => `<path class="ln-blade" transform="rotate(${a})" d="${BLADE}"/>`).join("")}</g>
+    <g class="ln-rotor" transform="translate(${TX} ${GY})">${[0, 120, 240].map((a) => `<path class="ln-blade" data-a="${a}" transform="rotate(${a})" d="${BLADE}"/>`).join("")}</g>
     <circle class="ln-hub" cx="${TX}" cy="${GY}" r="9"/>
     ${spin(TX, GY, 62)}
-    ${generatorSVG()}`;
+    <g class="ln-brake-g" hidden>
+      <rect class="ln-brake" x="${BRAKE_X - 9}" y="${GY - 14}" width="18" height="28" rx="4"/>
+      <path class="ln-brake-pad" d="M${BRAKE_X - 9} ${GY - 5}H${BRAKE_X + 9}M${BRAKE_X - 9} ${GY + 5}H${BRAKE_X + 9}"/>
+      <text class="ln-label" x="${BRAKE_X}" y="${GY - 24}">בלם</text>
+    </g>
+    ${generatorSVG()}
+    <g class="ln-blade-lens-g" hidden>
+      <path class="ln-lens-handle ln-lens-handle-s" d="M${BL_X - 26} ${BL_Y + 26}L${BL_X - 42} ${BL_Y + 42}"/>
+      <circle class="ln-lens" cx="${BL_X}" cy="${BL_Y}" r="36"/>
+      <path class="ln-lens-wind" d="M${BL_X + 30} ${BL_Y - 16}H${BL_X + 14}M${BL_X + 30} ${BL_Y + 16}H${BL_X + 14}"/>
+      <path class="ln-lens-wind" d="M${BL_X + 19} ${BL_Y - 21}L${BL_X + 14} ${BL_Y - 16}L${BL_X + 19} ${BL_Y - 11}M${BL_X + 19} ${BL_Y + 11}L${BL_X + 14} ${BL_Y + 16}L${BL_X + 19} ${BL_Y + 21}"/>
+      <path class="ln-airfoil" id="w-airfoil" d="M-20 0C-14 -6 8 -6 20 0C8 4 -14 4 -20 0Z" transform="translate(${BL_X - 4} ${BL_Y})"/>
+    </g>`;
 }
 
 // מאגר: הקרקע גבוהה בצד ימין. גובה המים לפי העונה
@@ -181,11 +197,12 @@ export function setupWhen({ sim, live, $, startExplain = false }) {
     explain = on;
     explainBtn.setAttribute("aria-pressed", String(on));
     for (const svg of Object.values(lanes)) svg.querySelector(".ln-lens-g").toggleAttribute("hidden", !on);
+    lanes.wind.querySelector(".ln-blade-lens-g").toggleAttribute("hidden", !on);
     $("gen-link").hidden = !on;
   }
   explainBtn.addEventListener("click", () => {
     setExplain(!explain);
-    live.say(explain ? "נפתחה זכוכית מגדלת מעל כל מחולל: מגנט שמסתובב בין שני סלילים." : "הזכוכית המגדלת נסגרה.", 0);
+    live.say(explain ? "נפתחה זכוכית מגדלת מעל כל מחולל: מגנט שמסתובב בין שני סלילים. בפס הרוח זכוכית מגדלת נוספת מראה להב אחד מהצד." : "הזכוכית המגדלת נסגרה.", 0);
   });
 
   // ----- מה רואים בכל רגע -----
@@ -248,7 +265,7 @@ export function setupWhen({ sim, live, $, startExplain = false }) {
       if (prev[k] > 0 && out[k] === 0) msgs.push(`${STATION_NAMES[k]} הפסיקה לייצר חשמל.`);
       else if (prev[k] === 0 && out[k] > 0) msgs.push(`${STATION_NAMES[k]} התחילה לייצר חשמל.`);
     }
-    if (key === "wind" && state.wind === "storm") msgs.push("טורבינת הרוח נעצרה.");
+    if (key === "wind" && state.wind === "storm") msgs.push("הלהבים הסתובבו כך שהקצה פונה לרוח, והבלם עצר את הטורבינה.");
     msgs.push(`המדים: רוח ${out.wind}, מים ${out.hydro}, קיטור ${out.steam}. עשן: ${SMOKE_NAMES[out.smoke]}.`);
     Object.assign(prev, out);
     live.say(msgs.join(" "));
@@ -259,6 +276,19 @@ export function setupWhen({ sim, live, $, startExplain = false }) {
   const angle = { wind: 0, hydro: 0, steam: 0 };
   const shown = { wind: 0, hydro: 0, steam: 0 };
   let flowOffset = 0, windOffset = 0, smokeT = 0;
+  // בסערה: 0 הלהבים פונים לרוח · 1 הקצה פונה לרוח, והבלם עוצר
+  let pitch = state.wind === "storm" ? 1 : 0;
+  const blades = [...lanes.wind.querySelectorAll(".ln-blade")];
+  const airfoil = lanes.wind.querySelector("#w-airfoil");
+  const brake = lanes.wind.querySelector(".ln-brake-g");
+  function drawPitch() {
+    // מבט מלפנים: להב שמסתובב על הציר הארוך שלו נראה צר יותר
+    const k = (1 - 0.8 * pitch).toFixed(3);
+    blades.forEach((b) => b.setAttribute("transform", `rotate(${b.dataset.a}) scale(${k} 1)`));
+    // בזכוכית המגדלת: חתך של להב. ברוח רגילה הצד הרחב פונה לרוח, בסערה הקצה
+    airfoil.setAttribute("transform", `translate(${BL_X - 4} ${BL_Y}) rotate(${(70 * (1 - pitch)).toFixed(1)})`);
+    brake.toggleAttribute("hidden", pitch < 0.98);
+  }
   const pivot = { wind: [TX, GY], hydro: [TX, GY], steam: [TX, GY] };
   const parts = Object.fromEntries(m.STATIONS.map((k) => [k, {
     rotor: lanes[k].querySelector(".ln-rotor"),
@@ -274,6 +304,11 @@ export function setupWhen({ sim, live, $, startExplain = false }) {
 
   function frame(dt) {
     const calm = reducedMotion();
+    const pitchTarget = state.wind === "storm" ? 1 : 0;
+    if (pitch !== pitchTarget) {
+      pitch = calm ? pitchTarget : pitchTarget > pitch ? Math.min(1, pitch + dt / PITCH_TIME) : Math.max(0, pitch - dt / PITCH_TIME);
+      drawPitch();
+    }
     for (const k of m.STATIONS) {
       const target = out[k];
       shown[k] = calm || Math.abs(target - shown[k]) < 0.2 ? target : shown[k] + (target - shown[k]) * Math.min(1, dt * 6);
@@ -366,16 +401,18 @@ export function setupWhen({ sim, live, $, startExplain = false }) {
     render();
     Object.assign(prev, out);
     for (const k of m.STATIONS) { shown[k] = out[k]; meters[k].set(out[k]); }
+    pitch = 0; drawPitch();
   }
 
   setExplain(startExplain);
   render();
+  drawPitch();
   Object.assign(prev, out);
   return {
     reset,
     setActive(on) { active = on; },
     setExplain,
     state, out: () => out,
-    describe: () => "שלושה פסים של תחנות כוח, זה מתחת לזה: טורבינת רוח, תחנה הידרואלקטרית ותחנה קיטורית. בכל פס יש מקור, טורבינה, מחולל ומד שמראה כמה מהיכולת של התחנה היא מייצרת, מ-0 עד 100. שלושת המחוללים זהים. משנים את מזג האוויר, העונה, הדלק, יום או לילה, ואת מה שהמפעיל קובע: שער הסכר והמבער.",
+    describe: () => "שלושה פסים של תחנות כוח, זה מתחת לזה: טורבינת רוח, תחנה הידרואלקטרית ותחנה קיטורית. בכל פס יש מקור, טורבינה, מחולל ומד שמראה כמה מהיכולת של התחנה היא מייצרת, מ-0 עד 100. משנים את מזג האוויר, העונה, הדלק, יום או לילה, ואת מה שהמפעיל קובע: שער הסכר והמבער.",
   };
 }

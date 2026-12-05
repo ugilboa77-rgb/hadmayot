@@ -166,6 +166,13 @@
 .ln-south { fill: #1D3A66; }
 .ln-pole { font-family: var(--font-head); font-size: 20px; font-weight: 700; fill: #fff; text-anchor: middle; }
 
+/* בסערה: בלם על הציר, וזכוכית מגדלת קטנה עם חתך של להב */
+.ln-brake { fill: #F3E3D6; stroke: #8A2A1A; stroke-width: 3; }
+.ln-brake-pad { fill: none; stroke: #8A2A1A; stroke-width: 3; stroke-linecap: round; }
+.ln-lens-handle-s { stroke-width: 7; }
+.ln-lens-wind { fill: none; stroke: var(--flow-air); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.ln-airfoil { fill: #fff; stroke: var(--metal-dark); stroke-width: 2.5; stroke-linejoin: round; }
+
 /* טקסט בציור */
 .ln-label {
   font-family: var(--font-head);
